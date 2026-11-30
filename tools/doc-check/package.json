@@ -1,0 +1,18 @@
+{
+  "name": "@boardy/doc-check",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Documentation gate: every diagnostic code in the registry has a section in docs/diagnostics.md",
+  "bin": {
+    "doc-check": "./src/cli.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "echo 'no unit tests'"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.4",
+    "typescript": "7.0.2"
+  }
+}

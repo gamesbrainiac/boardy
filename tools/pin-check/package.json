@@ -1,0 +1,20 @@
+{
+  "name": "@boardy/pin-check",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Supply-chain guardrails: exact dependency versions, SHA-pinned actions, audit allowlist",
+  "bin": {
+    "pin-check": "./src/cli.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@boardy/vitest-preset": "workspace:*",
+    "@types/node": "24.19.4",
+    "typescript": "7.0.2",
+    "vitest": "5.1.2"
+  }
+}

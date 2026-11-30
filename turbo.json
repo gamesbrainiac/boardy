@@ -17,6 +17,10 @@
     "test": {
       "dependsOn": ["^build"],
       "outputs": ["coverage/**"]
+    },
+    "bdd": {
+      "dependsOn": ["build", "^build"],
+      "outputs": ["reports/bdd*.json"]
     }
   }
 }

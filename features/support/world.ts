@@ -3,6 +3,7 @@ import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { After, setWorldConstructor, World } from '@cucumber/cucumber';
+import type { Board, DerivedState, Diagnostic } from '../../packages/core/src/index.ts';
 
 export interface CommandResult {
   exitCode: number;
@@ -13,6 +14,19 @@ export interface CommandResult {
 export class BoardyWorld extends World {
   tmpDir: string | undefined;
   result: CommandResult | undefined;
+
+  // Board-format / board-validation shared state
+  boardText: string | undefined;
+  board: Board | undefined;
+  diagnostics: Diagnostic[] = [];
+  derived: Map<string, DerivedState> | undefined;
+  error: Error | undefined;
+
+  // CLI harness state
+  cliEnv: Record<string, string> = {};
+  cliUnsetEnv: Set<string> = new Set();
+  cliNow: string | undefined;
+  cliCwd: string | undefined;
 
   /** Create (once) and return the scenario's temporary directory. */
   async createTmpDir(): Promise<string> {
@@ -30,9 +44,14 @@ export class BoardyWorld extends World {
   }
 
   /** Run a command (no shell) and capture exit code, stdout and stderr. */
-  runCommand(command: string, args: string[], cwd?: string): Promise<CommandResult> {
+  runCommand(
+    command: string,
+    args: string[],
+    cwd?: string,
+    env?: Record<string, string | undefined>,
+  ): Promise<CommandResult> {
     return new Promise((resolve, reject) => {
-      const child = spawn(command, args, { cwd: cwd ?? this.tmpDir });
+      const child = spawn(command, args, { cwd: cwd ?? this.tmpDir, ...(env ? { env } : {}) });
       let stdout = '';
       let stderr = '';
       child.stdout.on('data', (chunk) => {

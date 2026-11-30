@@ -6,3 +6,9 @@ coverage/
 packages/jetbrains/build/
 packages/jetbrains/.gradle/
 *.board.md.lock
+.features-gen/
+test-results/
+packages/jetbrains/.intellijPlatform
+.vscode-test
+reports/
+.coverage/

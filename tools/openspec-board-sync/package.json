@@ -1,0 +1,23 @@
+{
+  "name": "@boardy/openspec-board-sync",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Dogfooding: converts active OpenSpec tasks.md task lists into boardy.board.md and keeps done status in sync",
+  "bin": {
+    "openspec-board-sync": "./src/cli.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@boardy/core": "workspace:*"
+  },
+  "devDependencies": {
+    "@boardy/vitest-preset": "workspace:*",
+    "@types/node": "24.19.4",
+    "typescript": "7.0.2",
+    "vitest": "5.1.2"
+  }
+}

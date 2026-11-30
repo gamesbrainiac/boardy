@@ -58,6 +58,11 @@ Every Gherkin scenario that is traced to a spec scenario SHALL execute and pass.
 - **WHEN** the acceptance tests run
 - **THEN** the run exits non-zero and names the undefined step
 
+#### Scenario: Traced scenario that did not run
+- **GIVEN** a Gherkin scenario traced to a spec scenario, with no passing result in any runner's result report
+- **WHEN** the traceability check runs with `--results`
+- **THEN** it exits non-zero and lists the scenario as not executed
+
 ### Requirement: Pre-commit guardrails
 The repository SHALL install git hooks on `pnpm install`. The pre-commit hook SHALL format-check and lint staged files and run the typecheck. The commit-msg hook SHALL reject messages that are not Conventional Commits.
 

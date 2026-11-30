@@ -14,7 +14,9 @@
       "!**/dist",
       "!**/coverage",
       "!**/node_modules",
-      "!**/.turbo"
+      "!**/.turbo",
+      "!**/*.board.md",
+      "!packages/core/corpus"
     ]
   },
   "formatter": {

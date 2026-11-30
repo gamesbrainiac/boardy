@@ -1,0 +1,17 @@
+{
+  "name": "@boardy/size-check",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Bundle size budget: gzipped renderer IIFE and CSS must stay within 90 KB",
+  "bin": {
+    "size-check": "./src/cli.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.4",
+    "typescript": "7.0.2"
+  }
+}
