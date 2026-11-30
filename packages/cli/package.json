@@ -1,6 +1,7 @@
 {
   "name": "@boardy/cli",
   "version": "0.0.0",
+  "license": "MIT",
   "private": true,
   "description": "Boardy command-line tool: agent-safe read and write access to *.board.md files",
   "type": "module",

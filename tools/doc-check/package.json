@@ -1,6 +1,7 @@
 {
   "name": "@boardy/doc-check",
   "version": "0.0.0",
+  "license": "MIT",
   "private": true,
   "type": "module",
   "description": "Documentation gate: every diagnostic code in the registry has a section in docs/diagnostics.md",

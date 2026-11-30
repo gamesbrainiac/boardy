@@ -1,6 +1,7 @@
 {
   "name": "@boardy/size-check",
   "version": "0.0.0",
+  "license": "MIT",
   "private": true,
   "type": "module",
   "description": "Bundle size budget: gzipped renderer IIFE and CSS must stay within 90 KB",

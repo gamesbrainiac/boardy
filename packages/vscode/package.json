@@ -3,9 +3,9 @@
   "displayName": "Boardy",
   "description": "Live preview and diagnostics for Boardy markdown kanban boards (*.board.md)",
   "version": "0.0.0",
+  "license": "MIT",
   "private": true,
   "publisher": "boardy",
-  "license": "MIT",
   "categories": [
     "Other"
   ],

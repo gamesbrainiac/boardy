@@ -1,6 +1,7 @@
 {
   "name": "boardy-jetbrains",
   "version": "0.0.0",
+  "license": "MIT",
   "private": true,
   "description": "Boardy JetBrains plugin (Kotlin, IntelliJ Platform Gradle Plugin)",
   "scripts": {

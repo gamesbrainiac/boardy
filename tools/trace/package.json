@@ -1,6 +1,7 @@
 {
   "name": "@boardy/trace",
   "version": "0.0.0",
+  "license": "MIT",
   "private": true,
   "type": "module",
   "description": "Traceability checker: joins OpenSpec scenarios to Gherkin scenarios by capability and name",

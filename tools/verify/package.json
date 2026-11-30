@@ -1,6 +1,7 @@
 {
   "name": "@boardy/verify",
   "version": "0.0.0",
+  "license": "MIT",
   "private": true,
   "type": "module",
   "description": "Single verification command: runs every gate in order and summarises the results",

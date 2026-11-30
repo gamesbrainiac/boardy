@@ -1,6 +1,7 @@
 {
   "name": "@boardy/pin-check",
   "version": "0.0.0",
+  "license": "MIT",
   "private": true,
   "type": "module",
   "description": "Supply-chain guardrails: exact dependency versions, SHA-pinned actions, audit allowlist",

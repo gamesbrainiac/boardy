@@ -1,6 +1,7 @@
 {
   "name": "@boardy/renderer",
   "version": "0.0.0",
+  "license": "MIT",
   "private": true,
   "description": "Boardy read-only live renderer: Lit web component, ESM library and IIFE bundle",
   "type": "module",

@@ -13,3 +13,4 @@ packages/jetbrains/.intellijPlatform
 reports/
 .coverage/
 .playwright-mcp/
+.openidea/
