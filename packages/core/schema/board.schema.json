@@ -1,0 +1,254 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://boardy.dev/schema/board.schema.json",
+  "title": "Boardy board model",
+  "description": "Canonical JSON model of a parsed .board.md document, produced by toJSON() in @boardy/core. All line numbers are 1-based. Optional values are omitted, never null. Contains no syntax tree.",
+  "type": "object",
+  "required": ["modelVersion", "board", "columns", "agents", "tasks", "diagnostics"],
+  "additionalProperties": false,
+  "properties": {
+    "modelVersion": {
+      "description": "Version of this model shape (not the board format version).",
+      "const": 1
+    },
+    "board": {
+      "description": "Board metadata from the frontmatter. Defaults apply when the frontmatter is missing or invalid.",
+      "type": "object",
+      "required": ["leaseMs", "idPrefix", "extensions"],
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "description": "Declared major format version, when readable.",
+          "type": "integer"
+        },
+        "title": {
+          "description": "Board title from the frontmatter `title` key.",
+          "type": "string"
+        },
+        "leaseMs": {
+          "description": "Default claim lease duration in milliseconds (default 30 minutes).",
+          "type": "integer",
+          "minimum": 1
+        },
+        "idPrefix": {
+          "description": "Prefix for generated task ids (default `T`).",
+          "type": "string"
+        },
+        "extensions": {
+          "description": "Frontmatter extension keys (those starting with `x-`), with their values as written.",
+          "type": "object"
+        }
+      }
+    },
+    "columns": {
+      "description": "Board columns in display order.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "kind"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "description": "Column id; task `status` values refer to it.",
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "kind": {
+            "description": "Fixed column kind that drives derived states.",
+            "enum": ["backlog", "ready", "active", "review", "done", "cancelled"]
+          },
+          "name": { "description": "Display name.", "type": "string" },
+          "wip": { "description": "Work-in-progress limit.", "type": "integer", "minimum": 1 }
+        }
+      }
+    },
+    "agents": {
+      "description": "The agent registry in source order.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "description": "Agent id.", "type": "string" },
+          "model": { "type": "string" },
+          "role": { "type": "string" },
+          "name": { "description": "Display name.", "type": "string" }
+        }
+      }
+    },
+    "tasks": {
+      "description": "Tasks in document order.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "title", "fields", "unknownFields", "acceptance", "log", "lines"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "description": "Task id, e.g. `T-001`.", "type": "string" },
+          "title": { "description": "Heading text after the id.", "type": "string" },
+          "fields": {
+            "description": "Recognised field lines. Values are raw text; their validity is reported in `diagnostics`.",
+            "type": "object",
+            "required": ["depends", "tags"],
+            "additionalProperties": false,
+            "properties": {
+              "status": { "description": "Column id.", "type": "string" },
+              "agent": { "description": "Agent holding the claim.", "type": "string" },
+              "lease": {
+                "description": "ISO-8601 UTC claim expiry, as written.",
+                "type": "string"
+              },
+              "depends": {
+                "description": "Ids of tasks this task depends on.",
+                "type": "array",
+                "items": { "type": "string" }
+              },
+              "group": { "type": "string" },
+              "priority": {
+                "description": "low, medium, high or urgent when valid.",
+                "type": "string"
+              },
+              "tags": { "type": "array", "items": { "type": "string" } },
+              "created": { "description": "ISO-8601 UTC timestamp, as written.", "type": "string" },
+              "updated": { "description": "ISO-8601 UTC timestamp, as written.", "type": "string" }
+            }
+          },
+          "unknownFields": {
+            "description": "Field lines with keys the format does not define, in source order.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["key", "value", "line"],
+              "additionalProperties": false,
+              "properties": {
+                "key": { "type": "string" },
+                "value": { "type": "string" },
+                "line": { "description": "1-based source line.", "type": "integer", "minimum": 1 }
+              }
+            }
+          },
+          "acceptance": {
+            "description": "The task's Acceptance checklist.",
+            "type": "object",
+            "required": ["items", "progress"],
+            "additionalProperties": false,
+            "properties": {
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": ["text", "checked", "line"],
+                  "additionalProperties": false,
+                  "properties": {
+                    "text": { "type": "string" },
+                    "checked": { "type": "boolean" },
+                    "line": {
+                      "description": "1-based source line.",
+                      "type": "integer",
+                      "minimum": 1
+                    }
+                  }
+                }
+              },
+              "progress": {
+                "type": "object",
+                "required": ["done", "total"],
+                "additionalProperties": false,
+                "properties": {
+                  "done": { "description": "Checked items.", "type": "integer", "minimum": 0 },
+                  "total": { "description": "All items.", "type": "integer", "minimum": 0 }
+                }
+              }
+            }
+          },
+          "log": {
+            "description": "Well-formed Log entries in source order; malformed ones are diagnostics (BD103).",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["timestamp", "agent", "message", "line"],
+              "additionalProperties": false,
+              "properties": {
+                "timestamp": {
+                  "description": "ISO-8601 UTC timestamp, as written.",
+                  "type": "string"
+                },
+                "agent": { "type": "string" },
+                "message": { "type": "string" },
+                "line": { "description": "1-based source line.", "type": "integer", "minimum": 1 }
+              }
+            }
+          },
+          "lines": {
+            "description": "1-based source line range of the task.",
+            "type": "object",
+            "required": ["heading", "start", "end"],
+            "additionalProperties": false,
+            "properties": {
+              "heading": {
+                "description": "Line of the `### <ID> <title>` heading.",
+                "type": "integer",
+                "minimum": 1
+              },
+              "start": {
+                "description": "First line of the task (equals `heading`).",
+                "type": "integer",
+                "minimum": 1
+              },
+              "end": {
+                "description": "Last line of the task, inclusive; trailing blank lines are included.",
+                "type": "integer",
+                "minimum": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    "diagnostics": {
+      "description": "Parse and validation diagnostics, ordered by position.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["code", "name", "severity", "message", "line", "column"],
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "description": "Stable code, `BDnnn`.",
+            "type": "string",
+            "pattern": "^BD[0-9]{3}$"
+          },
+          "name": { "description": "Stable kebab-case name.", "type": "string" },
+          "severity": { "enum": ["error", "warning"] },
+          "message": { "type": "string" },
+          "line": { "description": "1-based line.", "type": "integer", "minimum": 1 },
+          "column": {
+            "description": "1-based column (UTF-16 code units).",
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      }
+    },
+    "derived": {
+      "description": "Derived task states; present only when computed for a given `now`.",
+      "type": "object",
+      "required": ["now", "states"],
+      "additionalProperties": false,
+      "properties": {
+        "now": {
+          "description": "The instant the states were computed for, ISO-8601 UTC.",
+          "type": "string"
+        },
+        "states": {
+          "description": "Derived state per task id (first task wins for duplicate ids).",
+          "type": "object",
+          "additionalProperties": {
+            "enum": ["done", "stale", "claimed", "blocked", "ready", "idle"]
+          }
+        }
+      }
+    }
+  }
+}

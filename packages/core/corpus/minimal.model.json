@@ -1,0 +1,43 @@
+{
+  "modelVersion": 1,
+  "board": {
+    "version": 1,
+    "title": "Plan",
+    "leaseMs": 1800000,
+    "idPrefix": "T",
+    "extensions": {}
+  },
+  "columns": [
+    {
+      "id": "backlog",
+      "kind": "backlog"
+    },
+    {
+      "id": "ready",
+      "kind": "ready"
+    },
+    {
+      "id": "doing",
+      "kind": "active"
+    },
+    {
+      "id": "review",
+      "kind": "review"
+    },
+    {
+      "id": "done",
+      "kind": "done"
+    },
+    {
+      "id": "cancelled",
+      "kind": "cancelled"
+    }
+  ],
+  "agents": [],
+  "tasks": [],
+  "diagnostics": [],
+  "derived": {
+    "now": "2026-11-30T22:00:00.000Z",
+    "states": {}
+  }
+}

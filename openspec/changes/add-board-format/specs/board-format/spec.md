@@ -19,6 +19,11 @@ A board document SHALL be a UTF-8 markdown file whose name ends in `.board.md`. 
 - **WHEN** it is parsed
 - **THEN** parsing fails with diagnostic `BD001 missing-frontmatter` at line 1
 
+#### Scenario: Malformed frontmatter YAML
+- **GIVEN** a board whose frontmatter is not valid YAML
+- **WHEN** it is parsed
+- **THEN** parsing reports error `BD003 invalid-frontmatter` at the offending line and still parses the tasks in the document body
+
 #### Scenario: Unsupported major version
 - **GIVEN** a board with frontmatter `boardy: 2`
 - **WHEN** it is parsed
@@ -56,6 +61,16 @@ Frontmatter SHALL support `boardy` (required), `title` (required string), `colum
 - **WHEN** the board is validated
 - **THEN** validation reports error `BD010 invalid-column-kind` at that column's line
 
+#### Scenario: Invalid column id
+- **GIVEN** a column `{ id: In-Progress, kind: active }`
+- **WHEN** the board is validated
+- **THEN** validation reports error `BD011 invalid-column-id` at that column's line and the column is ignored
+
+#### Scenario: Duplicate column id
+- **GIVEN** two columns with id `todo`
+- **WHEN** the board is validated
+- **THEN** validation reports error `BD012 duplicate-column-id` at the second column's line
+
 ### Requirement: Agent registry
 `agents` SHALL be an optional map from agent id (`[a-z0-9][a-z0-9_-]*`) to `{ model?, role?, name? }`. When a non-empty registry is present, task `agent` values not in it SHALL produce warning `BD110 unknown-agent`.
 
@@ -63,6 +78,11 @@ Frontmatter SHALL support `boardy` (required), `title` (required string), `colum
 - **GIVEN** `agents: { backend-1: { model: sonnet, role: backend } }`
 - **WHEN** the board is parsed
 - **THEN** agent `backend-1` has model "sonnet" and role "backend"
+
+#### Scenario: Invalid agent id
+- **GIVEN** `agents: { "Backend 1": { model: sonnet } }`
+- **WHEN** the board is validated
+- **THEN** validation reports error `BD013 invalid-agent-id` at that entry's line
 
 ### Requirement: Task heading syntax
 Each task SHALL start with a level-3 heading `### <ID> <title>`. `<ID>` SHALL match `[A-Za-z][A-Za-z0-9]*-[0-9]+` and be unique within the board. A task SHALL extend until the next level-2 or level-3 heading or end of file. Level-1 and level-2 headings SHALL carry no task semantics and SHALL be preserved.

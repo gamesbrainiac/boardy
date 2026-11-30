@@ -24,7 +24,7 @@
 - **Pure functional API.** `parse(text, opts?) → Board`, `serialize(board) → string`, `derive(board, now) → Map<id, DerivedState>`, `validate(board, {now?}) → Diagnostic[]`, and mutations `setField`, `removeField`, `appendLog`, `toggleAcceptance`, `addTask` that return a new Board. Immutability makes the CLI's read-modify-write-under-lock straightforward.
 - **Diagnostics registry.** `src/diagnostics.ts` defines every code once (code, name, severity, message template). The docs check walks this registry, so no code can go undocumented.
 - **Conformance corpus.** `packages/core/corpus/*.board.md` with golden `*.model.json` and `*.diagnostics.json`. The corpus drives the Gherkin round-trip and schema scenarios plus a property-based test (fast-check) that generates boards and asserts that serializing the parsed board returns the original text.
-- **ID generation.** It uses `id_prefix` plus (the highest existing numeric suffix for that prefix + 1), with no zero-padding. Appended at end of file.
+- **ID generation.** It uses `id_prefix` plus (the highest existing numeric suffix for that prefix + 1), keeping the digit width of that highest existing id (`T-012` → `T-013`, `T-9` → `T-10`; never adds padding a board did not already use). Appended at end of file.
 - **Build.** `tsc` emits ESM with `.d.ts`. An `esbuild --platform=browser` smoke bundle in tests fails if Node built-ins leak into the package.
 - **Test layers.** Gherkin acceptance for every spec scenario, under `features/board-format/` and `features/board-validation/`. Vitest unit tests for the tokenizer, ID generation, and cycle detection. fast-check property tests for round-trip and minimal diff.
 

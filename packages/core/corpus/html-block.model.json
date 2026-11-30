@@ -1,0 +1,93 @@
+{
+  "modelVersion": 1,
+  "board": {
+    "version": 1,
+    "title": "HTML Blocks",
+    "leaseMs": 1800000,
+    "idPrefix": "T",
+    "extensions": {}
+  },
+  "columns": [
+    {
+      "id": "backlog",
+      "kind": "backlog"
+    },
+    {
+      "id": "ready",
+      "kind": "ready"
+    },
+    {
+      "id": "doing",
+      "kind": "active"
+    },
+    {
+      "id": "review",
+      "kind": "review"
+    },
+    {
+      "id": "done",
+      "kind": "done"
+    },
+    {
+      "id": "cancelled",
+      "kind": "cancelled"
+    }
+  ],
+  "agents": [],
+  "tasks": [
+    {
+      "id": "T-1",
+      "title": "Task with HTML",
+      "fields": {
+        "status": "ready",
+        "depends": [],
+        "tags": []
+      },
+      "unknownFields": [],
+      "acceptance": {
+        "items": [],
+        "progress": {
+          "done": 0,
+          "total": 0
+        }
+      },
+      "log": [],
+      "lines": {
+        "heading": 8,
+        "start": 8,
+        "end": 23
+      }
+    },
+    {
+      "id": "T-2",
+      "title": "Next task",
+      "fields": {
+        "status": "backlog",
+        "depends": [],
+        "tags": []
+      },
+      "unknownFields": [],
+      "acceptance": {
+        "items": [],
+        "progress": {
+          "done": 0,
+          "total": 0
+        }
+      },
+      "log": [],
+      "lines": {
+        "heading": 24,
+        "start": 24,
+        "end": 25
+      }
+    }
+  ],
+  "diagnostics": [],
+  "derived": {
+    "now": "2026-11-30T22:00:00.000Z",
+    "states": {
+      "T-1": "ready",
+      "T-2": "ready"
+    }
+  }
+}

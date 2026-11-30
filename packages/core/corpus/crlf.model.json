@@ -1,0 +1,113 @@
+{
+  "modelVersion": 1,
+  "board": {
+    "version": 1,
+    "title": "CRLF Board",
+    "leaseMs": 1800000,
+    "idPrefix": "T",
+    "extensions": {}
+  },
+  "columns": [
+    {
+      "id": "backlog",
+      "kind": "backlog"
+    },
+    {
+      "id": "ready",
+      "kind": "ready"
+    },
+    {
+      "id": "doing",
+      "kind": "active"
+    },
+    {
+      "id": "review",
+      "kind": "review"
+    },
+    {
+      "id": "done",
+      "kind": "done"
+    },
+    {
+      "id": "cancelled",
+      "kind": "cancelled"
+    }
+  ],
+  "agents": [],
+  "tasks": [
+    {
+      "id": "T-1",
+      "title": "First task",
+      "fields": {
+        "status": "ready",
+        "depends": [],
+        "tags": []
+      },
+      "unknownFields": [],
+      "acceptance": {
+        "items": [
+          {
+            "text": "One",
+            "checked": false,
+            "line": 12
+          },
+          {
+            "text": "Two",
+            "checked": true,
+            "line": 13
+          }
+        ],
+        "progress": {
+          "done": 1,
+          "total": 2
+        }
+      },
+      "log": [
+        {
+          "timestamp": "2026-11-30T21:04:00Z",
+          "agent": "backend-1",
+          "message": "claimed",
+          "line": 16
+        }
+      ],
+      "lines": {
+        "heading": 6,
+        "start": 6,
+        "end": 17
+      }
+    },
+    {
+      "id": "T-2",
+      "title": "Second task",
+      "fields": {
+        "status": "backlog",
+        "depends": [
+          "T-1"
+        ],
+        "tags": []
+      },
+      "unknownFields": [],
+      "acceptance": {
+        "items": [],
+        "progress": {
+          "done": 0,
+          "total": 0
+        }
+      },
+      "log": [],
+      "lines": {
+        "heading": 18,
+        "start": 18,
+        "end": 20
+      }
+    }
+  ],
+  "diagnostics": [],
+  "derived": {
+    "now": "2026-11-30T22:00:00.000Z",
+    "states": {
+      "T-1": "ready",
+      "T-2": "blocked"
+    }
+  }
+}
