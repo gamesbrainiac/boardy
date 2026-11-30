@@ -1,0 +1,51 @@
+schema: spec-driven
+
+context: |
+  Boardy is a markdown-based kanban file format (`*.board.md`) designed to be written by
+  AI agents and read by humans, plus tooling: a TypeScript core library, a `boardy` CLI,
+  a read-only live renderer web component, a VS Code extension and a JetBrains plugin.
+  MVP-first: ship the core loop end to end, then extend via later changes.
+
+  Fixed architecture decisions (do not relitigate in artifacts):
+  - pnpm + Turborepo monorepo, TypeScript strict, Node >= 22. Packages: packages/core,
+    packages/cli, packages/renderer (Lit web component, Vite build), packages/vscode,
+    packages/jetbrains (Kotlin, IntelliJ Platform Gradle Plugin 2.x, hosts the renderer
+    bundle in JCEF).
+  - Format: task-per-heading (`### <ID> <title>` + `key: value` field lines), YAML
+    frontmatter for board config; columns have custom ids mapped to fixed kinds
+    (backlog|ready|active|review|done|cancelled); flat tasks with optional `group:`;
+    claims carry a lease extended by heartbeat.
+  - The renderer is read-only and live-updating; it MUST NOT make network requests.
+  - Repo is local-only for now (no remote); CI is authored as GitHub Actions workflows and
+    must also be runnable locally via `pnpm ci:local`.
+
+  BDD is mandatory: every OpenSpec scenario has a matching Gherkin scenario in
+  `features/<capability>/*.feature` (same scenario name, Feature tagged `@<capability>`).
+  The traceability check fails the build when a spec scenario has no Gherkin counterpart
+  or a Gherkin scenario references an unknown spec scenario.
+
+rules:
+  proposal:
+    - Always include an explicit "Out of scope" list.
+    - Keep under 600 words.
+  specs:
+    - Scenario names MUST be unique within a capability; they are the join key for Gherkin traceability.
+    - Prefer GIVEN/WHEN/THEN scenarios that map 1:1 onto Gherkin steps.
+    - Include error and edge-case scenarios, not just happy paths.
+  design:
+    - Name the test layer (unit / Gherkin acceptance / e2e) used for each capability.
+  tasks:
+    - |
+      Every task line MUST use this exact shape so the orchestrator can schedule it:
+      `- [ ] N.M [model:<haiku|sonnet|opus>] [after:<ids or ->] <description>; verify: <how>`
+      where `after` lists task ids (e.g. `1.2,2.1` or `bootstrap-dev-workflow#3.1` across changes) that must be done first.
+    - Tasks are atomic - one agent, one session, one concern, ideally touching < 6 files.
+    - BDD order inside a task - write or extend the Gherkin scenarios for the requirement first (red), then implement until green. Test and implementation for one requirement stay in the same task.
+    - Model tiers - haiku for scaffolding/config/mechanical edits/docs; sonnet for normal feature implementation with clear specs; opus only for ambiguous design-heavy work (parser grammar, concurrency/locking, cross-host integration).
+    - Never create a trailing "write tests" or "write docs" group.
+
+operations:
+  apply:
+    guidance:
+      - Run `pnpm verify` (lint, typecheck, unit, gherkin, traceability) before ticking a task.
+      - Keep test summaries concise.
