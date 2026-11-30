@@ -29,3 +29,14 @@ export function initials(agentId: string): string {
   const chars = second === undefined ? [...first].slice(0, 2) : [[...first][0], [...second][0]];
   return chars.join('').toUpperCase();
 }
+
+/**
+ * `ref` callback that sets `--chip-color` through the CSSOM. A `style="..."` attribute (which
+ * Lit's `styleMap` emits on first render) is blocked by a nonce-based `style-src`; CSSOM
+ * property writes are not.
+ */
+export function chipColorRef(agent: string): (el?: Element) => void {
+  return (el) => {
+    if (el instanceof HTMLElement) el.style.setProperty('--chip-color', agentColor(agent));
+  };
+}

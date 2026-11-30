@@ -1,6 +1,7 @@
 import type { Board } from '@boardy/core';
 import { type Diagnostic, validate } from '@boardy/core';
 import { css, html, LitElement, nothing } from 'lit';
+import { themeStyles } from './theme.js';
 
 /** Validation diagnostics for a board, split by severity. */
 export function splitDiagnostics(
@@ -28,14 +29,17 @@ export class BoardyDiagnostics extends LitElement {
     warnings: { attribute: false },
   };
 
-  static override styles = css`
+  static override styles = [
+    themeStyles,
+    css`
     :host { display: block; }
     ul { margin: 0.25rem 0; padding-left: 1.25rem; }
-    .errors { border: 1px solid #c0392b; background: #fdecea; color: #7b1d13; padding: 0.5rem 0.75rem; border-radius: 4px; }
-    .warnings { margin-top: 0.5rem; color: #6b4e00; }
+    .errors { border: 1px solid var(--_error-border); background: var(--_error-bg); color: var(--_error-fg); padding: 0.5rem 0.75rem; border-radius: 4px; }
+    .warnings { margin-top: 0.5rem; color: var(--_warning-fg); }
     summary { cursor: pointer; }
     code { font-weight: 600; }
-  `;
+  `,
+  ];
 
   declare errors: Diagnostic[];
   declare warnings: Diagnostic[];

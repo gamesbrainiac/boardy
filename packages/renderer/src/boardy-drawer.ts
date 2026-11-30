@@ -6,6 +6,7 @@
 import type { Line, Task } from '@boardy/core';
 import { css, html, LitElement, nothing } from 'lit';
 import { renderMarkdown } from './markdown.js';
+import { themeStyles } from './theme.js';
 
 type LogEntry = Task['log'][number];
 
@@ -33,48 +34,51 @@ export function logNewestFirst(entries: readonly LogEntry[]): LogEntry[] {
 const drawerStyles = css`
   :host {
     display: block;
+    color: var(--_fg);
+    font-family: var(--_font-family);
+    font-size: var(--_font-size);
   }
   .drawer {
-    border: 1px solid var(--boardy-border, light-dark(#d1d9e0, #3c3c3c));
-    border-radius: var(--boardy-radius, 6px);
-    padding: var(--boardy-space, 8px) calc(2 * var(--boardy-space, 8px));
-    margin: var(--boardy-space, 8px);
+    border: 1px solid var(--_border);
+    border-radius: var(--_radius);
+    padding: var(--_space) calc(2 * var(--_space));
+    margin: var(--_space);
     overflow-wrap: anywhere;
   }
   .drawer-header {
     display: flex;
     justify-content: space-between;
     align-items: baseline;
-    gap: var(--boardy-space, 8px);
+    gap: var(--_space);
   }
   h3 {
     margin: 0;
   }
   .drawer-id {
-    color: var(--boardy-muted, light-dark(#59636e, #9da5ae));
+    color: var(--_muted);
     margin-right: 4px;
   }
   dl {
     display: grid;
     grid-template-columns: max-content 1fr;
-    gap: 2px var(--boardy-space, 8px);
+    gap: 2px var(--_space);
   }
   dt {
-    color: var(--boardy-muted, light-dark(#59636e, #9da5ae));
+    color: var(--_muted);
   }
   dd {
     margin: 0;
   }
   pre {
     overflow-x: auto;
-    padding: var(--boardy-space, 8px);
-    background: var(--boardy-card-bg, light-dark(#f6f8fa, #252526));
+    padding: var(--_space);
+    background: var(--_card-bg);
   }
   .img-placeholder {
     display: inline-block;
-    border: 1px dashed var(--boardy-border, light-dark(#d1d9e0, #3c3c3c));
+    border: 1px dashed var(--_border);
     padding: 0 4px;
-    color: var(--boardy-muted, light-dark(#59636e, #9da5ae));
+    color: var(--_muted);
   }
   .acceptance,
   .log {
@@ -86,10 +90,10 @@ const drawerStyles = css`
     width: 1.5em;
   }
   time {
-    color: var(--boardy-muted, light-dark(#59636e, #9da5ae));
+    color: var(--_muted);
   }
   a {
-    color: var(--boardy-accent, light-dark(#0969da, #4da3ff));
+    color: var(--_accent);
   }
 `;
 
@@ -117,7 +121,7 @@ export class BoardyDrawer extends LitElement {
     lines: { attribute: false },
   };
 
-  static override styles = [drawerStyles];
+  static override styles = [themeStyles, drawerStyles];
 
   declare task: Task | undefined;
   declare lines: readonly Line[];
@@ -144,6 +148,7 @@ export class BoardyDrawer extends LitElement {
       class="drawer"
       data-drawer=${task.id}
       aria-labelledby="drawer-title"
+      tabindex="-1"
       @keydown=${this.onKeydown}
     >
       <div class="drawer-header">

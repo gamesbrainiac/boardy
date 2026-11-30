@@ -70,8 +70,9 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Test plugin
-        run: pnpm --filter boardy-jetbrains test
-
+      # Verify first: the "Plugin Verifier passes" scenario reads the verifier reports that this step writes.
       - name: Verify plugin
         run: pnpm --filter boardy-jetbrains verify-plugin
+
+      - name: Test plugin
+        run: pnpm --filter boardy-jetbrains test

@@ -33,3 +33,7 @@ The renderer runs in three kinds of host: a plain browser page (`boardy view`), 
 - [`fs.watch` behaves differently across macOS, Linux, and Windows] → Watch the directory, compare mtime/size before pushing, and run live-preview scenarios across the CI OS matrix.
 - [Playwright browsers add install weight to `pnpm verify`] → Install Chromium only, and cache it in CI.
 - [The hand-rolled markdown subset diverges from CommonMark] → Acceptable for a read-only preview. Bodies are short, and an unsupported construct degrades to text.
+
+## Addendum: watcher safety poll
+
+`fs.watch` can drop events. For example, macOS FSEvents misses writes made while its stream is still starting, and that window is longer on a loaded machine. `boardy view` therefore also runs a cheap 1s `stat`-fingerprint poll, so every change surfaces within one second even when an event is lost. Unchanged fingerprints emit nothing, so the poll adds no extra pushes. Concurrent test runs found this; see board task T-1.

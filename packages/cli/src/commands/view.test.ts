@@ -1,10 +1,16 @@
-import { mkdtempSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, unlinkSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { CliError } from '../errors.js';
-import { buildCsp, defaultAssetsDir, startViewServer, type ViewServer } from './view.js';
+import {
+  buildCsp,
+  defaultAssetsDir,
+  sseMessage,
+  startViewServer,
+  type ViewServer,
+} from './view.js';
 
 const dir = mkdtempSync(join(tmpdir(), 'boardy-view-unit-'));
 writeFileSync(join(dir, 'boardy-renderer.iife.js'), '/* js */');
@@ -73,7 +79,68 @@ describe('startViewServer', () => {
   });
 });
 
+describe('live updates', () => {
+  it('streams the current state, then changes, deletion and recreation', async () => {
+    const liveDir = mkdtempSync(join(tmpdir(), 'boardy-view-live-'));
+    writeFileSync(join(liveDir, 'plan.board.md'), 'v1');
+    const v = await start({ cwd: liveDir });
+    const page = await (await fetch(v.url)).text();
+    expect(page).toContain("new EventSource('/events')");
+    expect(page).toContain('"v1"');
+    const res = await fetch(`${v.url}events`);
+    expect(res.headers.get('content-type')).toMatch(/^text\/event-stream/);
+    const reader = (res.body as ReadableStream<Uint8Array>).getReader();
+    const decoder = new TextDecoder();
+    let received = '';
+    const pump = (async () => {
+      for (;;) {
+        const { value, done } = await reader.read();
+        if (done) return;
+        received += decoder.decode(value);
+      }
+    })();
+    await vi.waitFor(() => expect(received).toContain(sseMessage({ kind: 'content', text: 'v1' })));
+    writeFileSync(join(liveDir, 'plan.board.md'), 'v2\nline');
+    await vi.waitFor(() => expect(received).toContain('data: {"text":"v2\\nline"}'));
+    unlinkSync(join(liveDir, 'plan.board.md'));
+    await vi.waitFor(() => expect(received).toContain('event: missing'));
+    // The page still loads while the file is gone; its stream reports the missing state.
+    expect((await fetch(v.url)).status).toBe(200);
+    writeFileSync(join(liveDir, 'plan.board.md'), 'v3');
+    await vi.waitFor(() => expect(received).toContain('"text":"v3"'));
+    await v.close();
+    await pump;
+  });
+
+  it('answers HEAD like GET', async () => {
+    const v = await start();
+    expect((await fetch(`${v.url}boardy-renderer.css`, { method: 'HEAD' })).status).toBe(200);
+  });
+});
+
 describe('helpers', () => {
+  it('relays valid reveals and rejects malformed bodies with 400', async () => {
+    const seen: string[] = [];
+    const v = await start({ onReveal: (l) => seen.push(l) });
+    const post = (body: string, type = 'application/json') =>
+      fetch(`${v.url}reveal`, { method: 'POST', headers: { 'Content-Type': type }, body });
+    expect((await post('{"taskId":"T-1","line":7}')).status).toBe(204);
+    for (const bad of [
+      '{',
+      '[]',
+      'null',
+      '{"taskId":1,"line":7}',
+      '{"taskId":"T-1","line":0}',
+      '{"taskId":"T-1","line":1.5}',
+      '{"taskId":"T-1","line":"7"}',
+      JSON.stringify({ taskId: 'x'.repeat(5000), line: 1 }),
+    ]) {
+      expect((await post(bad)).status).toBe(400);
+    }
+    expect((await post('{"taskId":"T-1","line":7}', 'text/plain')).status).toBe(400);
+    expect(seen).toEqual(['plan.board.md:7']);
+  });
+
   it('builds a strict CSP and a default assets dir', () => {
     expect(buildCsp('abc')).toContain("script-src 'self' 'nonce-abc'");
     expect(defaultAssetsDir()).toMatch(/assets\/$/);

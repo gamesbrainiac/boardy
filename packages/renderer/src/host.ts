@@ -7,12 +7,17 @@ interface BoardElement extends HTMLElement {
 interface VsCodeApi {
   postMessage(message: unknown): void;
 }
-type Win = Window & { acquireVsCodeApi?: () => VsCodeApi };
+type Win = Window & { acquireVsCodeApi?: () => VsCodeApi; boardyVsCodeApi?: VsCodeApi };
 
 let vscodeApi: VsCodeApi | null | undefined;
 
-/** VS Code throws on a second acquireVsCodeApi() call, so acquire once and cache. */
-function getVsCodeApi(win: Win): VsCodeApi | null {
+/**
+ * VS Code throws on a second acquireVsCodeApi() call, so acquire once and cache. A host bridge
+ * that already acquired the API hands it over as `window.boardyVsCodeApi`; prefer that, since
+ * re-assigning `window.acquireVsCodeApi` is not guaranteed to be possible in every webview.
+ */
+export function getVsCodeApi(win: Win): VsCodeApi | null {
+  if (vscodeApi === undefined && win.boardyVsCodeApi) vscodeApi = win.boardyVsCodeApi;
   if (vscodeApi === undefined) {
     try {
       vscodeApi = typeof win.acquireVsCodeApi === 'function' ? win.acquireVsCodeApi() : null;

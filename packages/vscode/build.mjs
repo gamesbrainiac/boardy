@@ -1,6 +1,7 @@
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
+import { copyRendererAssets } from './copy-renderer.mjs';
 
 const root = dirname(fileURLToPath(import.meta.url));
 
@@ -17,3 +18,5 @@ await build({
   sourcemap: true,
   logLevel: 'info',
 });
+
+copyRendererAssets();

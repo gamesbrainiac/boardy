@@ -23,6 +23,17 @@ const harness = {
     mount.append(el);
     await el.updateComplete;
   },
+  /** Re-sets the mounted board's source and returns ms until the render has completed. */
+  async update(source: string): Promise<number> {
+    const el = document.querySelector('boardy-board') as BoardyElement | null;
+    if (!el) throw new Error('no mounted board');
+    const start = performance.now();
+    el.source = source;
+    await el.updateComplete;
+    // Include style, layout and paint of the update, not just the Lit commit.
+    await new Promise((r) => requestAnimationFrame(() => r(null)));
+    return performance.now() - start;
+  },
 };
 
 (window as unknown as { __harness: typeof harness }).__harness = harness;

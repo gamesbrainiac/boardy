@@ -1,5 +1,6 @@
 package dev.boardy
 
+import com.intellij.openapi.application.ApplicationManager
 import com.intellij.openapi.fileEditor.FileEditor
 import com.intellij.openapi.fileEditor.FileEditorPolicy
 import com.intellij.openapi.fileEditor.FileEditorProvider
@@ -18,7 +19,14 @@ class BoardEditorProvider : FileEditorProvider, DumbAware {
         if (!project.getService(JcefSupport::class.java).isSupported()) return text
         val browser = project.getService(BoardBrowserFactory::class.java).create()
         val preview = BoardPreviewFileEditor(project, file, browser)
-        return TextEditorWithPreview(text, preview, "Boardy Editor", TextEditorWithPreview.Layout.SHOW_EDITOR_AND_PREVIEW)
+        val composite = TextEditorWithPreview(text, preview, "Boardy Editor", TextEditorWithPreview.Layout.SHOW_EDITOR_AND_PREVIEW)
+        browser.onReveal { _, line ->
+            // Bridge messages may arrive off the EDT (JCEF query thread); navigate on the EDT.
+            val app = ApplicationManager.getApplication()
+            val navigate = { if (!composite.editor.isDisposed) BoardReveal.reveal(composite, line) }
+            if (app.isDispatchThread) navigate() else app.invokeLater(navigate)
+        }
+        return composite
     }
 
     override fun getEditorTypeId() = "boardy-board-editor"

@@ -1,7 +1,7 @@
 /** Agent roster sidebar templates. Lit templates only, no innerHTML. */
 import { css, html, nothing } from 'lit';
-import { styleMap } from 'lit/directives/style-map.js';
-import { agentColor, initials } from './agent-chip.js';
+import { ref } from 'lit/directives/ref.js';
+import { chipColorRef, initials } from './agent-chip.js';
 import type { RosterEntry } from './roster-model.js';
 
 export const rosterStyles = css`
@@ -44,7 +44,7 @@ export const rosterStyles = css`
 function entry(e: RosterEntry) {
   const detail = [e.role, e.model].filter((v) => v !== undefined).join(' · ');
   return html`<li class="roster-entry" data-agent-id=${e.id}>
-    <span class="chip" role="img" aria-label=${`Agent ${e.id}`} style=${styleMap({ '--chip-color': agentColor(e.id) })}
+    <span class="chip" role="img" aria-label=${`Agent ${e.id}`} ${ref(chipColorRef(e.id))}
       ><span aria-hidden="true">${initials(e.id)}</span></span
     >
     <span class="roster-name"><strong>${e.name ?? e.id}</strong>${e.name === undefined ? nothing : html` <span class="roster-detail">${e.id}</span>`}

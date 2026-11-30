@@ -6,6 +6,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { runTests } from '@vscode/test-electron';
 import { build } from 'esbuild';
+import { copyRendererAssets } from '../copy-renderer.mjs';
 
 const pkgRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const outDir = join(pkgRoot, '.test-out');
@@ -42,6 +43,8 @@ await build({
   outfile: 'dist/extension.js',
   external: ['vscode'],
 });
+
+copyRendererAssets();
 
 const passthrough = Object.fromEntries(
   Object.entries(process.env).filter(([k]) => k.startsWith('BOARDY_')),

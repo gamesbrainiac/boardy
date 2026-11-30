@@ -20,10 +20,17 @@ export interface HtmlOptions {
   nonce: string;
   bridgeSrc: string;
   rendererSrc: string;
+  stylesheetSrc: string;
 }
 
 /** Static HTML shell. Board content is never embedded; it arrives via `update` messages. */
-export function buildHtml({ cspSource, nonce, bridgeSrc, rendererSrc }: HtmlOptions): string {
+export function buildHtml({
+  cspSource,
+  nonce,
+  bridgeSrc,
+  rendererSrc,
+  stylesheetSrc,
+}: HtmlOptions): string {
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -31,11 +38,15 @@ export function buildHtml({ cspSource, nonce, bridgeSrc, rendererSrc }: HtmlOpti
 <meta http-equiv="Content-Security-Policy" content="${buildCsp(cspSource, nonce)}">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Boardy</title>
+<link rel="stylesheet" href="${stylesheetSrc}">
 </head>
 <body>
-<div id="boardy-root"></div>
-<script nonce="${nonce}" src="${rendererSrc}"></script>
+<div id="boardy-root">
+<boardy-board></boardy-board>
+<p id="boardy-status" hidden></p>
+</div>
 <script nonce="${nonce}" src="${bridgeSrc}"></script>
+<script nonce="${nonce}" src="${rendererSrc}"></script>
 </body>
 </html>`;
 }

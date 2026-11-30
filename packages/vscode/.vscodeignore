@@ -1,0 +1,9 @@
+**/*
+!dist/extension.js
+!media/**
+!package.json
+!README.md
+!LICENSE*
+!icon.png
+dist/*.map
+media/**/*.map

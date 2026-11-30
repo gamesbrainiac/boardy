@@ -12,3 +12,4 @@ packages/jetbrains/.intellijPlatform
 .vscode-test
 reports/
 .coverage/
+.playwright-mcp/

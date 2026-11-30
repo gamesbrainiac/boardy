@@ -22,6 +22,14 @@ export interface Preview {
   blocker?: Server;
   url?: string;
   status?: number;
+  /** Absolute path of the watched board file. */
+  file?: string;
+  /** `performance.now()` right after the scenario changed the file. */
+  changedAt?: number;
+  /** `performance.now()` when the scenario signalled the process. */
+  signalledAt?: number;
+  /** Page `load` events seen since the browser opened the preview. */
+  loads?: number;
 }
 
 export const test = base.extend<{ board: BoardWorld; preview: Preview }>({

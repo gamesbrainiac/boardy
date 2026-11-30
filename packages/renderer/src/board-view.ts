@@ -1,27 +1,18 @@
 /** Lit templates and styles for the header, columns and task cards. No innerHTML anywhere. */
 import type { Board } from '@boardy/core';
 import { css, html, nothing } from 'lit';
-import { styleMap } from 'lit/directives/style-map.js';
-import { agentColor, initials } from './agent-chip.js';
+import { ref } from 'lit/directives/ref.js';
+import { repeat } from 'lit/directives/repeat.js';
+import { chipColorRef, initials } from './agent-chip.js';
 import type { CardViewModel, ColumnViewModel, ViewModel } from './view-model.js';
 
 export const boardStyles = css`
   :host {
-    --_bg: var(--boardy-bg, light-dark(#ffffff, #1e1e1e));
-    --_fg: var(--boardy-fg, light-dark(#1f2328, #d4d4d4));
-    --_muted: var(--boardy-muted, light-dark(#59636e, #9da5ae));
-    --_border: var(--boardy-border, light-dark(#d1d9e0, #3c3c3c));
-    --_accent: var(--boardy-accent, light-dark(#0969da, #4da3ff));
-    --_warn: var(--boardy-warn, light-dark(#9a6700, #e3b341));
-    --_card-bg: var(--boardy-card-bg, light-dark(#f6f8fa, #252526));
-    --_space: var(--boardy-space, 8px);
-    --_radius: var(--boardy-radius, 6px);
     display: block;
-    color-scheme: light dark;
     background: var(--_bg);
     color: var(--_fg);
-    font-family: var(--boardy-font-family, system-ui, sans-serif);
-    font-size: var(--boardy-font-size, 13px);
+    font-family: var(--_font-family);
+    font-size: var(--_font-size);
   }
   .board {
     display: flex;
@@ -86,8 +77,12 @@ export const boardStyles = css`
     align-items: center;
     border-radius: 999px;
     padding: 0 6px;
-    color: #ffffff;
-    background: var(--chip-color);
+    color: var(--_chip-fg);
+    background: light-dark(var(--chip-color), hsl(from var(--chip-color) h s 68%));
+  }
+  .card:focus-visible {
+    outline: 2px solid var(--_accent);
+    outline-offset: 1px;
   }
   .reveal {
     float: right;
@@ -119,17 +114,18 @@ function agentChip(card: CardViewModel, board: Board) {
     data-agent-chip
     role="img"
     aria-label=${label}
-    style=${styleMap({ '--chip-color': agentColor(card.agent) })}
+    ${ref(chipColorRef(card.agent))}
     ><span class="chip-initials" aria-hidden="true">${initials(card.agent)}</span
     >${model === undefined ? nothing : html`<span class="chip-model" aria-hidden="true">${model}</span>`}</span
   >`;
 }
 
-function taskCard(card: CardViewModel, board: Board, onReveal: RevealHandler) {
+function taskCard(card: CardViewModel, board: Board, onReveal: RevealHandler, tabStop: string) {
   const { done, total } = card.acceptance;
-  return html`<article class="card" data-task-id=${card.id} aria-label="${card.id} ${card.title}">
+  const stop = card.id === tabStop;
+  return html`<article class="card" data-task-id=${card.id} tabindex=${stop ? 0 : -1} aria-label="${card.id} ${card.title}">
     <div class="card-title"><span class="card-id">${card.id}</span>${card.title}
-      <button type="button" class="reveal" data-reveal aria-label="Reveal ${card.id} in source" title="Reveal in source" @click=${() => onReveal(card)}>&#8599;</button>
+      <button type="button" class="reveal" data-reveal tabindex=${stop ? 0 : -1} aria-label="Reveal ${card.id} in source" title="Reveal in source" @click=${() => onReveal(card)}>&#8599;</button>
     </div>
     <div class="meta">
       <span class="badge" data-state=${card.state}>${card.state}</span>
@@ -151,6 +147,7 @@ function column(
   cards: CardViewModel[],
   board: Board,
   onReveal: RevealHandler,
+  tabStop: string,
 ) {
   const headingId = `col-${col.id}`;
   return html`<section class="column" data-column-id=${col.id} aria-labelledby=${headingId}>
@@ -162,10 +159,33 @@ function column(
           : html`<span class="count wip" data-wip data-exceeded=${col.wip.exceeded} aria-label=${`${col.wip.label} work in progress${col.wip.exceeded ? ', limit exceeded' : ''}`}>${col.wip.label}</span>`
       }
     </h3>
-    ${cards.filter((c) => c.columnId === col.id).map((c) => taskCard(c, board, onReveal))}
+    ${repeat(
+      cards.filter((c) => c.columnId === col.id),
+      (c) => c.id,
+      (c) => taskCard(c, board, onReveal, tabStop),
+    )}
   </section>`;
 }
 
-export function renderColumns(vm: ViewModel, board: Board, onReveal: RevealHandler) {
-  return html`<div class="board">${vm.columns.map((c) => column(c, vm.cards, board, onReveal))}</div>`;
+/** Id of the single card in the tab order: the remembered one if it still exists, else the first. */
+export function tabStopId(vm: ViewModel, remembered: string | undefined): string {
+  if (remembered !== undefined && vm.cards.some((c) => c.id === remembered)) return remembered;
+  for (const col of vm.columns) {
+    const first = vm.cards.find((c) => c.columnId === col.id);
+    if (first) return first.id;
+  }
+  return '';
+}
+
+export function renderColumns(
+  vm: ViewModel,
+  board: Board,
+  onReveal: RevealHandler,
+  tabStop: string,
+) {
+  return html`<div class="board">${repeat(
+    vm.columns,
+    (c) => c.id,
+    (c) => column(c, vm.cards, board, onReveal, tabStop),
+  )}</div>`;
 }

@@ -12,6 +12,22 @@ export type WebviewMessage =
   | { type: 'boardy/reveal'; taskId: string; line: number; uri?: string };
 
 export const DEBOUNCE_MS = 100;
+export const RENDERER_JS = 'boardy-renderer.iife.js';
+export const RENDERER_CSS = 'boardy-renderer.css';
+
+/** Stable names for `vscode.ColorThemeKind`, consumed by the bridge as `body[data-theme]`. */
+export function themeKindName(kind: vscode.ColorThemeKind): string {
+  switch (kind) {
+    case vscode.ColorThemeKind.Light:
+      return 'light';
+    case vscode.ColorThemeKind.HighContrast:
+      return 'high-contrast';
+    case vscode.ColorThemeKind.HighContrastLight:
+      return 'high-contrast-light';
+    default:
+      return 'dark';
+  }
+}
 export const BOARD_SUFFIX = '.board.md';
 
 export function isBoardUri(uri: vscode.Uri): boolean {
@@ -45,6 +61,7 @@ export class PreviewController implements vscode.Disposable {
     const watcher = vscode.workspace.createFileSystemWatcher(`**/*${BOARD_SUFFIX}`);
     this.disposables.push(
       watcher,
+      vscode.window.onDidChangeActiveColorTheme((theme) => this.postTheme(theme.kind)),
       watcher.onDidChange((uri) => void this.onDiskChanged(uri)),
       watcher.onDidCreate((uri) => void this.onDiskChanged(uri)),
       watcher.onDidDelete((uri) => this.onDiskDeleted(uri)),
@@ -90,6 +107,11 @@ export class PreviewController implements vscode.Disposable {
     if (!this.panel || !this.isCurrent(uri)) return;
     this.clearTimer();
     this.post({ type: 'deleted', uri: uri.toString() });
+  }
+
+  private postTheme(kind: vscode.ColorThemeKind): void {
+    if (!this.panel) return;
+    this.post({ type: 'theme', kind: themeKindName(kind) });
   }
 
   get mediaUri(): vscode.Uri {
@@ -147,8 +169,9 @@ export class PreviewController implements vscode.Disposable {
     this.lastHtml = buildHtml({
       cspSource: wv.cspSource,
       nonce: createNonce(),
-      rendererSrc: src('boardy-renderer.js').toString(),
+      rendererSrc: src(RENDERER_JS).toString(),
       bridgeSrc: src('bridge.js').toString(),
+      stylesheetSrc: src(RENDERER_CSS).toString(),
     });
     wv.html = this.lastHtml;
     wv.onDidReceiveMessage((msg: WebviewMessage) => void this.handleMessage(msg));
@@ -162,6 +185,7 @@ export class PreviewController implements vscode.Disposable {
     this.received.push(msg);
     if (msg.type === 'ready') {
       this.ready = true;
+      this.postTheme(vscode.window.activeColorTheme.kind);
       this.pushCurrent();
     } else if (msg.type === 'boardy/reveal') {
       await this.reveal(msg);

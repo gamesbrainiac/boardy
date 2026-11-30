@@ -1,2 +1,4 @@
 .vscode-test/
 .test-out/
+media/boardy-renderer.iife.js
+media/boardy-renderer.css

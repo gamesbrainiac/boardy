@@ -13,7 +13,7 @@ Task line format: `N.M [model:tier] [after:deps] description; verify: check`. Cr
 - [x] 2.2 [model:sonnet] [after:2.1] Follow the active board editor and auto-open setting. Gherkin first: "Switch between boards", "Focusing a non-board file", "Auto-open enabled", "Auto-open disabled by default"; verify: scenarios pass
 - [x] 2.3 [model:sonnet] [after:2.1] Live sync: 100ms trailing debounce on `onDidChangeTextDocument`, a FileSystemWatcher for clean/unopened files, and the deleted state. Gherkin first: "Unsaved edit updates preview", "Rapid typing is debounced", "Agent writes the file", "Board file deleted"; verify: scenarios pass
 - [x] 2.4 [model:sonnet] [after:2.1,add-board-format#2.4] Reveal-in-editor from `boardy/reveal` messages via a heading-line lookup in `@boardy/core`. Gherkin first: "Card activation reveals heading", "Reveal for unknown task ignored"; verify: scenarios pass
-- [ ] 2.5 [model:haiku] [after:2.1,add-renderer#4.1] Replace the stub with the real `@boardy/renderer` IIFE bundle copied into `media/` at build time, and forward `theme` messages on `onDidChangeActiveColorTheme`. Gherkin first: "Theme switch restyles preview", "Board content is sent only as data" (assert the webview HTML contains no board text and the text arrives only in the `update` message log); verify: scenarios pass
+- [x] 2.5 [model:haiku] [after:2.1,add-renderer#4.1] Replace the stub with the real `@boardy/renderer` IIFE bundle copied into `media/` at build time, and forward `theme` messages on `onDidChangeActiveColorTheme`. Gherkin first: "Theme switch restyles preview", "Board content is sent only as data" (assert the webview HTML contains no board text and the text arrives only in the `update` message log); verify: scenarios pass
 
 ## 3. Diagnostics and status bar
 
@@ -22,7 +22,7 @@ Task line format: `N.M [model:tier] [after:deps] description; verify: check`. Cr
 
 ## 4. Packaging and CI
 
-- [ ] 4.1 [model:haiku] [after:2.5,3.2] Package with `vsce package --no-dependencies`, add a size and contents check, add `packages/vscode/README.md` (features, settings, screenshots placeholder, compatible editors), and add an xvfb e2e job to `.github/workflows/ci.yml` with SHA-pinned actions. Gherkin first: "VSIX contents"; verify: the scenario passes and `pnpm pin-check` passes
+- [x] 4.1 [model:haiku] [after:2.5,3.2] Package with `vsce package --no-dependencies`, add a size and contents check, add `packages/vscode/README.md` (features, settings, screenshots placeholder, compatible editors), and add an xvfb e2e job to `.github/workflows/ci.yml` with SHA-pinned actions. Gherkin first: "VSIX contents"; verify: the scenario passes and `pnpm pin-check` passes
 
 ## Workflow follow-up
 

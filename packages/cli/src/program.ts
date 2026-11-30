@@ -66,9 +66,18 @@ function addViewCommand(program: Command, io: RunIo, reporter: Reporter): void {
         env: io.env,
         cwd: io.cwd,
         assetsDir: defaultAssetsDir(),
+        onReveal: (location) => io.stdout.write(`${location}\n`),
       });
       reporter.success('view', { url: view.url }, view.url);
-      await new Promise<void>((done) => view.server.once('close', () => done()));
+      const stop = () => void view.close();
+      process.once('SIGINT', stop);
+      process.once('SIGTERM', stop);
+      try {
+        await new Promise<void>((done) => view.server.once('close', () => done()));
+      } finally {
+        process.off('SIGINT', stop);
+        process.off('SIGTERM', stop);
+      }
     });
 }
 

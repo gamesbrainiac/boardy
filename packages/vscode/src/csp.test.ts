@@ -28,8 +28,25 @@ describe('createNonce', () => {
 
 describe('buildHtml', () => {
   it('embeds the CSP and nonce on every script', () => {
-    const html = buildHtml({ cspSource: 'S', nonce: 'N', bridgeSrc: 'b.js', rendererSrc: 'r.js' });
+    const html = buildHtml({
+      cspSource: 'S',
+      nonce: 'N',
+      bridgeSrc: 'b.js',
+      rendererSrc: 'r.js',
+      stylesheetSrc: 'r.css',
+    });
     expect(html).toContain('http-equiv="Content-Security-Policy"');
     expect(html.match(/<script nonce="N"/g)).toHaveLength(2);
+  });
+  it('loads the renderer stylesheet and mounts the renderer element without board text', () => {
+    const html = buildHtml({
+      cspSource: 'S',
+      nonce: 'N',
+      bridgeSrc: 'b.js',
+      rendererSrc: 'r.js',
+      stylesheetSrc: 'r.css',
+    });
+    expect(html).toContain('<link rel="stylesheet" href="r.css">');
+    expect(html).toContain('<boardy-board></boardy-board>');
   });
 });
