@@ -1,0 +1,31 @@
+{
+  "name": "@boardy/cli",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Boardy command-line tool: agent-safe read and write access to *.board.md files",
+  "type": "module",
+  "bin": {
+    "boardy": "./dist/boardy.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.test.json",
+    "test": "vitest run --coverage"
+  },
+  "dependencies": {
+    "@boardy/core": "workspace:*",
+    "commander": "15.1.0"
+  },
+  "devDependencies": {
+    "@boardy/renderer": "workspace:*",
+    "@boardy/vitest-preset": "workspace:*",
+    "@types/node": "24.19.4",
+    "@vitest/coverage-v8": "5.1.2",
+    "tsup": "8.5.1",
+    "typescript": "7.0.2",
+    "vitest": "5.1.2"
+  }
+}

@@ -1,0 +1,275 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://boardy.dev/schema/cli-output.schema.json",
+  "title": "Boardy CLI JSON output",
+  "type": "object",
+  "required": ["ok", "command"],
+  "properties": {
+    "ok": {
+      "type": "boolean"
+    },
+    "command": {
+      "type": "string"
+    },
+    "data": {},
+    "error": {
+      "type": "object",
+      "required": ["code", "message"],
+      "properties": {
+        "code": {
+          "enum": ["validation", "usage", "conflict", "lock_timeout", "not_found"]
+        },
+        "message": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "diagnostics": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["code", "severity", "message"],
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "severity": {
+            "enum": ["error", "warning", "info"]
+          },
+          "message": {
+            "type": "string"
+          },
+          "line": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      }
+    }
+  },
+  "oneOf": [
+    {
+      "properties": {
+        "ok": {
+          "const": true
+        }
+      },
+      "required": ["data"],
+      "not": {
+        "required": ["error"]
+      }
+    },
+    {
+      "properties": {
+        "ok": {
+          "const": false
+        }
+      },
+      "required": ["error"]
+    }
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "state": {
+      "enum": ["ready", "blocked", "claimed", "stale", "done", "idle"]
+    },
+    "taskSummary": {
+      "type": "object",
+      "required": ["id", "title", "status", "agent", "group", "state"],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "status": {
+          "type": ["string", "null"]
+        },
+        "agent": {
+          "type": ["string", "null"]
+        },
+        "group": {
+          "type": ["string", "null"]
+        },
+        "state": {
+          "$ref": "#/$defs/state"
+        }
+      }
+    },
+    "taskDetail": {
+      "type": "object",
+      "required": [
+        "id",
+        "title",
+        "status",
+        "agent",
+        "group",
+        "state",
+        "lease",
+        "depends",
+        "priority",
+        "tags",
+        "created",
+        "updated",
+        "acceptance",
+        "log"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "status": {
+          "type": ["string", "null"]
+        },
+        "agent": {
+          "type": ["string", "null"]
+        },
+        "group": {
+          "type": ["string", "null"]
+        },
+        "state": {
+          "$ref": "#/$defs/state"
+        },
+        "lease": {
+          "type": ["string", "null"]
+        },
+        "depends": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "priority": {
+          "type": ["string", "null"]
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "created": {
+          "type": ["string", "null"]
+        },
+        "updated": {
+          "type": ["string", "null"]
+        },
+        "acceptance": {
+          "type": "object",
+          "required": ["done", "total", "items"],
+          "properties": {
+            "done": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "total": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["text", "checked"],
+                "properties": {
+                  "text": {
+                    "type": "string"
+                  },
+                  "checked": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "log": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["timestamp", "agent", "message"],
+            "properties": {
+              "timestamp": {
+                "type": "string"
+              },
+              "agent": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "listData": {
+      "type": "object",
+      "required": ["tasks"],
+      "properties": {
+        "tasks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/taskSummary"
+          }
+        }
+      }
+    },
+    "showData": {
+      "type": "object",
+      "required": ["task"],
+      "properties": {
+        "task": {
+          "$ref": "#/$defs/taskDetail"
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "ok": {
+            "const": true
+          },
+          "command": {
+            "const": "list"
+          }
+        },
+        "required": ["ok", "command"]
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "$ref": "#/$defs/listData"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "ok": {
+            "const": true
+          },
+          "command": {
+            "const": "show"
+          }
+        },
+        "required": ["ok", "command"]
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "$ref": "#/$defs/showData"
+          }
+        }
+      }
+    }
+  ]
+}
