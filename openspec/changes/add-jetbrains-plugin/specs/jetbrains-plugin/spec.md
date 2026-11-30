@@ -14,6 +14,11 @@ The plugin SHALL register a file type for names ending in `.board.md`, with a Bo
 - **WHEN** the IDE resolves their file types
 - **THEN** `plan.board.md` has the Boardy file type and `README.md` does not
 
+#### Scenario: Markdown highlighting retained
+- **GIVEN** the Markdown plugin is installed and a project contains `plan.board.md`
+- **WHEN** `plan.board.md` is opened in the text editor
+- **THEN** its PSI language is Markdown
+
 ### Requirement: Split editor with preview
 Opening a `.board.md` file SHALL show a split editor with the text editor and a board preview. The user SHALL be able to switch between editor-only, split, and preview-only layouts. The default layout SHALL be split.
 

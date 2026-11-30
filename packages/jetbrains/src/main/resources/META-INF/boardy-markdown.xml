@@ -1,0 +1,6 @@
+<!-- Loaded only when the Markdown plugin is present: gives Boardy files the Markdown language. -->
+<idea-plugin>
+  <extensions defaultExtensionNs="com.intellij">
+    <lang.substitutor language="TEXT" implementationClass="dev.boardy.BoardyMarkdownSubstitutor"/>
+  </extensions>
+</idea-plugin>

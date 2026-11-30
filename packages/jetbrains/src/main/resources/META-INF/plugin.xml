@@ -1,0 +1,18 @@
+<idea-plugin>
+  <id>dev.boardy.jetbrains</id>
+  <name>Boardy</name>
+  <vendor>Boardy</vendor>
+  <description>Live, read-only preview of Boardy markdown kanban boards (*.board.md) beside the editor.</description>
+
+  <depends>com.intellij.modules.platform</depends>
+  <depends optional="true" config-file="boardy-markdown.xml">org.intellij.plugins.markdown</depends>
+
+  <extensions defaultExtensionNs="com.intellij">
+    <fileType name="Boardy" implementationClass="dev.boardy.BoardyFileType" fieldName="INSTANCE"
+              patterns="*.board.md" language="TEXT"/>
+    <fileEditorProvider implementation="dev.boardy.BoardEditorProvider"/>
+    <projectService serviceImplementation="dev.boardy.BoardBrowserFactory"/>
+    <projectService serviceImplementation="dev.boardy.JcefSupport"/>
+    <editorNotificationProvider implementation="dev.boardy.JcefUnavailableNotificationProvider"/>
+  </extensions>
+</idea-plugin>

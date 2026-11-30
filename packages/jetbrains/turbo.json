@@ -1,0 +1,26 @@
+{
+  "extends": ["//"],
+  "tasks": {
+    "build": {
+      "inputs": [
+        "src/**",
+        "*.kts",
+        "gradle/**",
+        "gradle.properties",
+        "../renderer/dist/boardy-renderer.iife.js",
+        "../renderer/dist/boardy-renderer.css"
+      ],
+      "outputs": ["build/distributions/**"]
+    },
+    "test": {
+      "outputs": ["reports/bdd.json"],
+      "inputs": [
+        "src/**",
+        "*.kts",
+        "gradle/**",
+        "gradle.properties",
+        "../../features/jetbrains-plugin/**"
+      ]
+    }
+  }
+}

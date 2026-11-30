@@ -1,0 +1,14 @@
+[versions]
+kotlin = "2.4.21"
+intellij-platform = "2.20.1"
+cucumber = "7.20.1"
+junit4 = "4.13.2"
+
+[plugins]
+kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
+intellij-platform = { id = "org.jetbrains.intellij.platform", version.ref = "intellij-platform" }
+
+[libraries]
+cucumber-java = { module = "io.cucumber:cucumber-java", version.ref = "cucumber" }
+cucumber-junit = { module = "io.cucumber:cucumber-junit", version.ref = "cucumber" }
+junit4 = { module = "junit:junit", version.ref = "junit4" }

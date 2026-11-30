@@ -6,7 +6,7 @@ Most agent work happens inside VS Code and its forks (Cursor, Windsurf, VSCodium
 
 ## What Changes
 
-- New extension package `packages/vscode` (VS Code engine `^1.90`, published as a `.vsix` that is compatible with Open VSX).
+- New extension package `packages/vscode` (VS Code engine `^1.101` (the oldest version the e2e suite runs against; Cucumber 13 needs Node 22 `require(esm)`), published as a `.vsix` that is compatible with Open VSX).
 - A side-by-side board preview (modelled on the markdown preview) for `*.board.md`, rendered by the `@boardy/renderer` bundle inside a webview.
 - Live updates on unsaved edits (debounced) and on on-disk changes made by agents.
 - Card activation in the preview reveals the task's heading in the text editor.

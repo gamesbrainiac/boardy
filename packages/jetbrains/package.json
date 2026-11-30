@@ -1,0 +1,11 @@
+{
+  "name": "boardy-jetbrains",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Boardy JetBrains plugin (Kotlin, IntelliJ Platform Gradle Plugin)",
+  "scripts": {
+    "build": "./gradlew buildPlugin",
+    "test": "./gradlew test",
+    "verify-plugin": "./gradlew verifyPlugin"
+  }
+}
