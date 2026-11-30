@@ -4,9 +4,9 @@ Task line format: `N.M [model:tier] [after:deps] description; verify: check`.
 
 ## 1. Monorepo skeleton
 
-- [ ] 1.1 [model:haiku] [after:-] Create root `package.json` (private, `packageManager` pnpm pinned, engines node>=22, exact-version devDeps), `pnpm-workspace.yaml` (`packages/*`, `tools/*`), `turbo.json` (lint/typecheck/test/build pipelines), `.gitignore`, `.nvmrc`, `.editorconfig`; verify: `pnpm install` succeeds and `pnpm turbo run build --dry` lists the workspace
-- [ ] 1.2 [model:haiku] [after:1.1] Add `tsconfig.base.json` (strict, noUncheckedIndexedAccess, exactOptionalPropertyTypes, NodeNext) and `biome.json` (recommended rules, formatter on), with root scripts `lint`, `format`, `typecheck`; verify: `pnpm lint && pnpm typecheck` exit 0 on the empty workspace
-- [ ] 1.3 [model:haiku] [after:1.1] Add a shared Vitest config preset (`tools/vitest-preset`) with v8 coverage and per-package threshold support, and a root `test` script; verify: `pnpm test` exits 0 with "no test files" allowed
+- [x] 1.1 [model:haiku] [after:-] Create root `package.json` (private, `packageManager` pnpm pinned, engines node>=22, exact-version devDeps), `pnpm-workspace.yaml` (`packages/*`, `tools/*`), `turbo.json` (lint/typecheck/test/build pipelines), `.gitignore`, `.nvmrc`, `.editorconfig`; verify: `pnpm install` succeeds and `pnpm turbo run build --dry` lists the workspace
+- [x] 1.2 [model:haiku] [after:1.1] Add `tsconfig.base.json` (strict, noUncheckedIndexedAccess, exactOptionalPropertyTypes, NodeNext) and `biome.json` (recommended rules, formatter on), with root scripts `lint`, `format`, `typecheck`; verify: `pnpm lint && pnpm typecheck` exit 0 on the empty workspace
+- [x] 1.3 [model:haiku] [after:1.1] Add a shared Vitest config preset (`tools/vitest-preset`) with v8 coverage and per-package threshold support, and a root `test` script; verify: `pnpm test` exits 0 with "no test files" allowed
 
 ## 2. BDD harness and traceability
 

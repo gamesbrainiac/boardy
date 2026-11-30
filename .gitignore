@@ -1,0 +1,8 @@
+node_modules/
+dist/
+coverage/
+.turbo/
+*.vsix
+packages/jetbrains/build/
+packages/jetbrains/.gradle/
+*.board.md.lock
