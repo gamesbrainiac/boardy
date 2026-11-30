@@ -10,13 +10,13 @@ Task line format: `N.M [model:tier] [after:deps] description; verify: check`.
 
 ## 2. BDD harness and traceability
 
-- [ ] 2.1 [model:sonnet] [after:1.2] Wire Cucumber.js (tsx loader, `strict: true`, `features/support/world.ts` with temp-dir fixture helpers) and the root `gherkin` script; write `features/dev-workflow/acceptance.feature` covering "Undefined step fails the run" first, then make it pass; verify: `pnpm gherkin` passes and the feature exercises an undefined step in a fixture
+- [x] 2.1 [model:sonnet] [after:1.2] Wire Cucumber.js (tsx loader, `strict: true`, `features/support/world.ts` with temp-dir fixture helpers) and the root `gherkin` script; write `features/dev-workflow/acceptance.feature` covering "Undefined step fails the run" first, then make it pass; verify: `pnpm gherkin` passes and the feature exercises an undefined step in a fixture
 - [ ] 2.2 [model:sonnet] [after:2.1] Implement `tools/trace` (`pnpm trace [--strict] [--change <name>]`) per spec and design: openspec JSON ingestion, Gherkin parsing, the join, pending/strict, orphans with file:line, closest-name suggestion. Gherkin scenarios for all six traceability scenarios come first, plus unit tests for the matcher; verify: `pnpm gherkin --tags @dev-workflow` passes and `pnpm trace` on this repo reports dev-workflow coverage
 
 ## 3. Gates
 
 - [ ] 3.1 [model:sonnet] [after:1.3,2.2] Implement `pnpm verify` (`tools/verify`): runs lint, format-check, typecheck, test with coverage, gherkin, trace, and `openspec validate --all --strict` sequentially, prints a step summary, and exits non-zero naming the failing step. Gherkin "All gates pass" and "One gate fails" first; verify: those scenarios pass and `pnpm verify` exits 0 on the repo
-- [ ] 3.2 [model:sonnet] [after:1.2] Add `lefthook.yml` (pre-commit: biome check on staged files and typecheck; commit-msg: commitlint conventional) with a `prepare` script that installs hooks. Gherkin "Non-conventional commit message rejected" and "Lint error blocks commit" first, using a temp git repo fixture; verify: both scenarios pass
+- [x] 3.2 [model:sonnet] [after:1.2] Add `lefthook.yml` (pre-commit: biome check on staged files and typecheck; commit-msg: commitlint conventional) with a `prepare` script that installs hooks. Gherkin "Non-conventional commit message rejected" and "Lint error blocks commit" first, using a temp git repo fixture; verify: both scenarios pass
 - [ ] 3.3 [model:sonnet] [after:2.1] Implement `tools/pin-check` (semver-range rejection, SHA-pinned `uses:` lint, `pnpm audit --audit-level high` with `audit-allowlist.json` expiry handling) and add it to verify. Gherkin "Unpinned action rejected" and "Range version rejected" first; verify: both scenarios pass and the repo itself passes pin-check
 - [ ] 3.4 [model:sonnet] [after:1.3,3.1] Make coverage merge Vitest and Cucumber runs (c8 / NODE_V8_COVERAGE) and enforce thresholds in verify. Gherkin "Coverage drop fails verification" first, using a fixture package; verify: the scenario passes
 
