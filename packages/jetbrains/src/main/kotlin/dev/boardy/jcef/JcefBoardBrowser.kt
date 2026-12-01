@@ -3,6 +3,7 @@ package dev.boardy.jcef
 import com.intellij.openapi.Disposable
 import com.intellij.openapi.util.Disposer
 import com.intellij.ui.jcef.JBCefBrowser
+import com.intellij.ui.jcef.JBCefBrowserBase
 import com.intellij.ui.jcef.JBCefJSQuery
 import dev.boardy.BoardBrowser
 import org.cef.browser.CefBrowser
@@ -26,8 +27,11 @@ class JcefBoardBrowser : BoardBrowser, Disposable {
 
     override val revealBridge = RevealBridge()
 
-    /** JS-to-Kotlin channel; created before the native browser so it is in the page's query pool. */
-    private val revealQuery: JBCefJSQuery = JBCefJSQuery.create(browser).also { query ->
+    /**
+     * JS-to-Kotlin channel; created before the native browser so it is in the page's query pool.
+     * The explicit up-cast selects `create(JBCefBrowserBase)`; `create(JBCefBrowser)` is scheduled for removal.
+     */
+    private val revealQuery: JBCefJSQuery = JBCefJSQuery.create(browser as JBCefBrowserBase).also { query ->
         Disposer.register(this, query)
         query.addHandler { payload ->
             revealBridge.receive(payload)

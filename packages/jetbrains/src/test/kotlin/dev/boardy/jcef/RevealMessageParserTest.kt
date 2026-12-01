@@ -103,4 +103,52 @@ class RevealMessageParserTest {
         rejected("42")
         rejected("null")
     }
+
+    // Inputs a lenient parser would accept. The parser must stay strict without JsonReader.setLenient.
+    private val valid = """{"type":"boardy/reveal","taskId":"T","line":1}"""
+
+    @Test fun rejectsTrailingGarbage() {
+        rejected("$valid x")
+        rejected("$valid;")
+        rejected("$valid\n{}")
+        rejected("$valid null")
+        rejected("$valid ]")
+    }
+
+    @Test fun rejectsSingleQuotes() {
+        rejected("""{'type':'boardy/reveal','taskId':'T','line':1}""")
+        rejected("""{"type":'boardy/reveal',"taskId":"T","line":1}""")
+        rejected("""{"type":"boardy/reveal",'taskId':"T","line":1}""")
+    }
+
+    @Test fun rejectsUnquotedKeysAndValues() {
+        rejected("""{type:"boardy/reveal",taskId:"T",line:1}""")
+        rejected("""{"type":"boardy/reveal","taskId":"T",line:1}""")
+        rejected("""{"type":"boardy/reveal","taskId":T,"line":1}""")
+        rejected("""{"type"="boardy/reveal","taskId"=>"T","line":1}""")
+        rejected("""{"type":"boardy/reveal";"taskId":"T";"line":1}""")
+    }
+
+    @Test fun rejectsNaNAndInfinity() {
+        rejected("""{"type":"boardy/reveal","taskId":"T","line":NaN}""")
+        rejected("""{"type":"boardy/reveal","taskId":"T","line":Infinity}""")
+        rejected("""{"type":"boardy/reveal","taskId":"T","line":-Infinity}""")
+        rejected("NaN")
+    }
+
+    @Test fun rejectsComments() {
+        rejected("$valid // trailing")
+        rejected("$valid /* trailing */")
+        rejected("$valid # trailing")
+        rejected("""/* c */{"type":"boardy/reveal","taskId":"T","line":1}""")
+        rejected("""{"type":"boardy/reveal", // c
+            "taskId":"T","line":1}""")
+        rejected("""{"type":"boardy/reveal",/* c */"taskId":"T","line":1}""")
+        rejected("""{"type":"boardy/reveal","taskId":"T","line":1 # c
+            }""")
+    }
+
+    @Test fun rejectsNonExecutePrefix() {
+        rejected(")]}'\n$valid")
+    }
 }

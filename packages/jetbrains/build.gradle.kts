@@ -1,3 +1,5 @@
+import org.jetbrains.intellij.platform.gradle.tasks.VerifyPluginTask
+
 plugins {
     alias(libs.plugins.kotlin.jvm)
     alias(libs.plugins.intellij.platform)
@@ -30,6 +32,10 @@ dependencies {
 }
 
 intellijPlatform {
+    // Kotlin-only plugin: no GUI forms and no Java @NotNull assertions to instrument. Disabling it also
+    // avoids the instrumentCode task's deprecated Task.getAnt() call.
+    instrumentCode = false
+
     pluginConfiguration {
         ideaVersion {
             sinceBuild = "242"
@@ -39,12 +45,42 @@ intellijPlatform {
     // Plugin Verifier targets: the first release of the 2024.2 line (the sinceBuild floor) and the
     // latest stable IntelliJ IDEA Community release. Versions are exact; bump them deliberately.
     pluginVerification {
+        // Fail on deprecated, scheduled-for-removal, internal and override-only API usage, not just
+        // on compatibility problems, so a new deprecation breaks the build instead of shipping.
+        failureLevel = listOf(
+            VerifyPluginTask.FailureLevel.COMPATIBILITY_PROBLEMS,
+            VerifyPluginTask.FailureLevel.DEPRECATED_API_USAGES,
+            VerifyPluginTask.FailureLevel.SCHEDULED_FOR_REMOVAL_API_USAGES,
+            VerifyPluginTask.FailureLevel.INTERNAL_API_USAGES,
+            VerifyPluginTask.FailureLevel.OVERRIDE_ONLY_API_USAGES,
+        )
         ides {
             create(org.jetbrains.intellij.platform.gradle.IntelliJPlatformType.IntellijIdeaCommunity, "2024.2")
             // IC stopped publishing at 2025.3, so the latest IntelliJ IDEA release is the Ultimate build.
             create(org.jetbrains.intellij.platform.gradle.IntelliJPlatformType.IntellijIdeaUltimate, "2025.3")
         }
     }
+}
+
+// Exposes the configured Plugin Verifier failure levels to the tests as a generated resource, so the
+// "Deprecated usage fails verification" scenario checks the real build config, not a copy of it.
+// Each line is `<FailureLevel name>\t<section heading verifyPlugin looks for in the verifier output>`.
+val verifierFailureLevels = intellijPlatform.pluginVerification.failureLevel.map { levels ->
+    levels.joinToString("") { "${it.name}\t${it.sectionHeading}\n" }
+}
+val writeVerifierFailureLevels = tasks.register("writeVerifierFailureLevels") {
+    description = "Writes the configured pluginVerification failure levels to a generated test resource."
+    val outputDir = layout.buildDirectory.dir("generated/verifier-failure-levels")
+    inputs.property("failureLevels", verifierFailureLevels)
+    outputs.dir(outputDir)
+    doLast {
+        val file = outputDir.get().file("verifier/failure-levels.tsv").asFile
+        file.parentFile.mkdirs()
+        file.writeText(verifierFailureLevels.get())
+    }
+}
+sourceSets.test {
+    resources.srcDir(writeVerifierFailureLevels)
 }
 
 tasks.test {
@@ -56,6 +92,13 @@ tasks.test {
     // Override with the CUCUMBER_FEATURES env var (or -Dcucumber.features) to run other features.
     inputs.files(fileTree(layout.projectDirectory.dir("../../features/jetbrains-plugin")) { include("**/*.feature") })
     inputs.property("cucumberFeaturesEnv", providers.environmentVariable("CUCUMBER_FEATURES").orElse(""))
+    // Scenarios read the Plugin Verifier and Gradle problems reports and the plugin zip (for staleness),
+    // so re-run the tests when any of them change instead of reporting UP-TO-DATE with old results.
+    inputs.files(
+        fileTree(layout.buildDirectory.dir("reports/pluginVerifier")),
+        fileTree(layout.buildDirectory.dir("reports/problems")),
+        fileTree(layout.buildDirectory.dir("distributions")),
+    ).withPropertyName("bddReportInputs").optional()
 
 }
 
@@ -63,7 +106,7 @@ tasks.test {
 // The copies are gitignored build inputs; build the renderer first:
 //   pnpm --filter @boardy/renderer build
 val rendererDist = layout.projectDirectory.dir("../renderer/dist")
-val checkRendererBundle by tasks.registering {
+val checkRendererBundle = tasks.register("checkRendererBundle") {
     description = "Fails with a clear message when the renderer bundle has not been built."
     val bundle = listOf("boardy-renderer.iife.js", "boardy-renderer.css")
     doLast {
@@ -76,7 +119,7 @@ val checkRendererBundle by tasks.registering {
         }
     }
 }
-val copyRendererBundle by tasks.registering(Copy::class) {
+val copyRendererBundle = tasks.register<Copy>("copyRendererBundle") {
     description = "Copies boardy-renderer.iife.js and boardy-renderer.css from packages/renderer/dist into resources/boardy/."
     val bundle = listOf("boardy-renderer.iife.js", "boardy-renderer.css")
     dependsOn(checkRendererBundle)

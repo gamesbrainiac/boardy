@@ -27,3 +27,9 @@ The verifier currently runs with default failure levels. The existing "Plugin Ve
 
 - [Stricter failure levels break the build on a future IDE release that deprecates something we use] → That's the intended signal. CI catches it before users do.
 - [The problems report format changes across Gradle versions] → The step parses defensively and fails loudly with a clear message when the format isn't recognised.
+
+## Addendum (implementation)
+
+- **Gson.** Kept the default `JsonReader`, which is strict once `setLenient` is gone, instead of `JsonParser.parseString`. That API parses leniently and silently drops duplicate keys, so it would have weakened the parser. Added tests for trailing garbage, single quotes, unquoted keys, NaN and comments.
+- **Gradle problems report.** Gradle writes `problems-report.html` only when problems exist. The "No Gradle deprecations" step therefore treats a missing report as clean, provided the plugin zip from the same build exists.
+- **instrumentCode.** Disabled through `intellijPlatform { instrumentCode = false }`, since the plugin is Kotlin-only. Existing checkouts should run `./gradlew clean` once to drop the stale `build/instrumented` output.

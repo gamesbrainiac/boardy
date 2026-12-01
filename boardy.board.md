@@ -1,7 +1,7 @@
 ---
 boardy: 1
 title: Boardy OpenSpec build
-x-prefixes: { add-board-format: ABF, add-cli: AC, add-jetbrains-plugin: AJP, add-renderer: AR, add-vscode-extension: AVE, bootstrap-dev-workflow: BDW, fix-dogfooding-gaps: FDG }
+x-prefixes: { add-board-format: ABF, add-cli: AC, add-jetbrains-plugin: AJP, add-renderer: AR, add-vscode-extension: AVE, bootstrap-dev-workflow: BDW, fix-dogfooding-gaps: FDG, harden-jetbrains-platform: HJP }
 agents:
   haiku-1: { model: haiku, role: scaffolding }
   sonnet-1: { model: sonnet, role: implementation }
@@ -1303,4 +1303,43 @@ Log:
 - 2026-12-01T00:10:45Z sonnet-1: green: fixture-check passes, @dev-workflow green, trace literals 0 misses
 - 2026-12-01T00:11:25Z sonnet-1: sent to review
 - 2026-12-01T00:11:41Z sonnet-1: done
+
+### HJP-101 Migrate `build.gradle.kts` off the `by tasks.registering` delegates
+status: done
+agent: haiku-1
+group: harden-jetbrains-platform
+updated: 2026-12-01T00:17:05Z
+x-model: haiku
+x-openspec: harden-jetbrains-platform#1.1
+
+Migrate `build.gradle.kts` off the `by tasks.registering` delegates. Gherkin first: "No Gradle deprecations" (cucumber-jvm step parses `build/reports/problems/problems-report.html`)
+
+verify: `./gradlew buildPlugin` then `pnpm --filter boardy-jetbrains test` shows the scenario passing in reports/bdd.json
+
+Log:
+- 2026-12-01T00:14:57Z haiku-1: claimed
+- 2026-12-01T00:15:38Z haiku-1: red: No Gradle deprecations fails on by tasks.registering (2 Deprecation problems in build/reports/problems)
+- 2026-12-01T00:16:34Z haiku-1: red->green path: migrated 2 registering delegates; instrumentCode (IP plugin getAnt deprecation, no Java/forms) skipped via onlyIf; buildPlugin report has 0 Deprecation problems
+- 2026-12-01T00:16:44Z haiku-1: sent to review
+- 2026-12-01T00:17:05Z haiku-1: done
+
+### HJP-102 Replace `JBCefJSQuery.create(JBCefBrowser)` with the `JBCefBrowserBase`…
+status: done
+agent: opus-1
+depends: HJP-101
+group: harden-jetbrains-platform
+updated: 2026-12-01T00:24:34Z
+x-model: opus
+x-openspec: harden-jetbrains-platform#1.2
+
+Replace `JBCefJSQuery.create(JBCefBrowser)` with the `JBCefBrowserBase` overload and remove `JsonReader.setLenient` from `RevealMessageParser` (strict parsing preserved, all parser unit tests green). Set the verifier failure levels per the design. Gherkin first: "No deprecated API usage", "Deprecated usage fails verification" (unit-level check of the configured failure levels), keeping "Plugin Verifier passes" green
+
+verify: `pnpm --filter boardy-jetbrains verify-plugin` passes with empty `deprecated-usages.txt` for both IDEs and all JetBrains scenarios pass
+
+Log:
+- 2026-12-01T00:17:08Z opus-1: claimed
+- 2026-12-01T00:19:45Z opus-1: RED: 'No deprecated API usage' fails (IU-253 deprecated-usages.txt lists JBCefJSQuery.create(JBCefBrowser) and JsonReader.setLenient); 'Deprecated usage fails verification' fails (configured levels from generated resource are [COMPATIBILITY_PROBLEMS, INTERNAL_API_USAGES, OVERRIDE_ONLY_API_USAGES])
+- 2026-12-01T00:24:17Z opus-1: GREEN: verify-plugin passes with failureLevel gates, IC-242 and IU-253 both Compatible, no deprecated-usages.txt for either; test passes 17/17 scenarios in reports/bdd.json, 0 skipped; RevealMessageParserTest 17/17 (6 new strictness tests). Parser keeps default-strict JsonReader (no setLenient) instead of JsonParser.parseString, which is lenient and loses duplicate keys. instrumentCode=false; removed stale build/instrumented.
+- 2026-12-01T00:24:17Z opus-1: sent to review
+- 2026-12-01T00:24:34Z opus-1: done
 

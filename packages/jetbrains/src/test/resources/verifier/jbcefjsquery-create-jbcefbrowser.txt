@@ -1,0 +1,4 @@
+Plugin dev.boardy.jetbrains:0.0.0 against IC-242.20224.300: Compatible. 1 usage of scheduled for removal API
+Deprecated API usages (1): 
+    #Deprecated method com.intellij.ui.jcef.JBCefJSQuery.create(JBCefBrowser) invocation
+        Deprecated method com.intellij.ui.jcef.JBCefJSQuery.create(com.intellij.ui.jcef.JBCefBrowser browser) : com.intellij.ui.jcef.JBCefJSQuery is invoked in dev.boardy.jcef.JcefBoardBrowser.<init>(). This method will be removed in a future release

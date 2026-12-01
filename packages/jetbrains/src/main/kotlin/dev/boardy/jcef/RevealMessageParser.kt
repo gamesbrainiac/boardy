@@ -30,11 +30,11 @@ object RevealMessageParser {
         if (raw == null) return RevealParse.Rejected("null payload")
         if (raw.length > MAX_PAYLOAD_CHARS) return RevealParse.Rejected("payload too large (${raw.length} chars)")
         return try {
-            JsonReader(StringReader(raw)).use { reader ->
-                @Suppress("DEPRECATION")
-                reader.isLenient = false
-                read(reader)
-            }
+            // A new JsonReader is strict by default (Gson's LEGACY_STRICT on 2.11+, lenient=false before),
+            // on every Gson the platform bundles from 242 on, so no leniency setter is needed. Do not use
+            // JsonParser.parseString here: it parses leniently and folds duplicate keys and unquoted strings
+            // into the tree, where the checks below could no longer see them.
+            JsonReader(StringReader(raw)).use { reader -> read(reader) }
         } catch (e: Exception) {
             // MalformedJsonException/IOException/IllegalStateException/NumberFormatException from the reader.
             RevealParse.Rejected("not strict JSON (${e.javaClass.simpleName})")

@@ -46,4 +46,22 @@ class PluginVerifierSteps {
             )
         }
     }
+
+    // The verifier writes deprecated-usages.txt only when it found some, so a missing file counts as
+    // empty. The verdict file next to it proves the plugin was verified against that IDE.
+    @Then("^its `deprecated-usages.txt` report is empty for both IDEs$")
+    fun noDeprecatedUsages() {
+        assertTrue("no verifier reports loaded", reports.isNotEmpty())
+        for (report in reports) {
+            val ide = report.parentFile
+            val versions = File(ide, "plugins/dev.boardy.jetbrains").listFiles { f -> f.isDirectory }.orEmpty()
+                .filter { File(it, "verification-verdict.txt").isFile }
+            assertTrue("${ide.name}: no verified dev.boardy.jetbrains report directory", versions.isNotEmpty())
+            for (dir in versions) {
+                val file = File(dir, "deprecated-usages.txt")
+                val text = if (file.isFile) file.readText() else ""
+                assertTrue("${ide.name}: deprecated-usages.txt is not empty:\n$text", text.isBlank())
+            }
+        }
+    }
 }
