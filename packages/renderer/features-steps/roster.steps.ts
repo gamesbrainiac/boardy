@@ -1,5 +1,5 @@
 import { expect } from '@playwright/test';
-import { Given, Then } from './fixtures.ts';
+import { Given, Then, When } from './fixtures.ts';
 
 const NOW = '2026-11-30T21:30:00Z';
 const head = (agents: string) =>
@@ -34,3 +34,53 @@ Then(
     await expect(two.locator('[data-agent-status]')).toHaveText(idle);
   },
 );
+
+Given(
+  'agents haiku-1 with tokens 950, sonnet-1 with tokens 12340, and opus-1 with tokens 1834221',
+  ({ board }) => {
+    board.now = NOW;
+    board.source = `${head('  haiku-1: { model: haiku, tokens: 950 }\n  sonnet-1: { model: sonnet, tokens: 12340 }\n  opus-1: { model: opus, tokens: 1834221 }\n')}### T-001 Work\nstatus: todo\n`;
+  },
+);
+
+Given('agent opus-1 with tokens 1834221', ({ board }) => {
+  board.now = NOW;
+  board.source = `${head('  opus-1: { model: opus, tokens: 1834221 }\n')}### T-001 Work\nstatus: todo\n`;
+});
+
+Given('agent orchestrator with no tokens field', ({ board }) => {
+  board.now = NOW;
+  board.source = `${head('  orchestrator: { model: opus }\n')}### T-001 Work\nstatus: todo\n`;
+});
+
+When('the roster renders', async ({ page, board }) => {
+  await page.goto('/');
+  await page.waitForSelector('html[data-harness="ready"]');
+  await page.evaluate(
+    ([source, now]) =>
+      (
+        window as unknown as { __harness: { mount(s: string, n?: string): Promise<void> } }
+      ).__harness.mount(source as string, now),
+    [board.source, board.now] as const,
+  );
+});
+
+Then(
+  'they show {string}, {string}, and {string}',
+  async ({ page }, a: string, b: string, c: string) => {
+    const figures = page.locator('boardy-board [data-roster] [data-agent-tokens]');
+    await expect(figures).toHaveText([a, b, c]);
+  },
+);
+
+Then("the opus-1 entry's accessible name includes {string}", async ({ page }, text: string) => {
+  const entry = page.locator('boardy-board [data-roster]').getByRole('listitem', { name: text });
+  await expect(entry).toHaveAttribute('data-agent-id', 'opus-1');
+});
+
+Then('the orchestrator entry shows no token figure', async ({ page }) => {
+  const entry = page.locator('boardy-board [data-roster] [data-agent-id="orchestrator"]');
+  await expect(entry).toHaveCount(1);
+  await expect(entry.locator('[data-agent-tokens]')).toHaveCount(0);
+  await expect(entry).not.toContainText('tokens');
+});

@@ -90,14 +90,23 @@ describe('agent registry mutations (property)', () => {
               : rawId;
           if (kind === 'set') {
             board = setAgent(board, target, inf);
-            expected.set(
-              target,
-              Object.fromEntries(
-                (['model', 'role', 'name'] as const)
-                  .filter((k) => inf[k] !== undefined && inf[k].trim() !== '')
-                  .map((k) => [k, (inf[k] as string).trim()]),
-              ),
+            const prior = Object.fromEntries(
+              Object.entries(expected.get(target) ?? {}).map(([k, v]) => [k, String(v).trim()]),
             );
+            expected.set(target, {
+              ...prior,
+              ...Object.fromEntries(
+                (['model', 'role', 'name'] as const)
+                  .filter((k) => inf[k] !== undefined)
+                  .map((k) => [k, (inf[k] as string).trim()])
+                  .filter(([, v]) => v !== ''),
+              ),
+            });
+            for (const k of ['model', 'role', 'name'] as const) {
+              if (inf[k] !== undefined && inf[k].trim() === '') {
+                delete (expected.get(target) as Record<string, unknown>)[k];
+              }
+            }
           } else {
             board = removeAgent(board, target);
             expected.delete(target);

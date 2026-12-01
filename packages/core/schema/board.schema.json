@@ -73,7 +73,13 @@
           "id": { "description": "Agent id.", "type": "string" },
           "model": { "type": "string" },
           "role": { "type": "string" },
-          "name": { "description": "Display name.", "type": "string" }
+          "name": { "description": "Display name.", "type": "string" },
+          "tokens": {
+            "description": "Tokens the agent has spent.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
         }
       }
     },

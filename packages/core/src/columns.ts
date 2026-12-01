@@ -37,6 +37,8 @@ export interface AgentInfo {
   readonly model?: string;
   readonly role?: string;
   readonly name?: string;
+  /** Tokens the agent has spent: a non-negative safe integer. */
+  readonly tokens?: number;
 }
 
 const COLUMN_ID = /^[a-z][a-z0-9-]*$/;
@@ -101,7 +103,14 @@ export function readColumns(
   return { columns, diagnostics };
 }
 
-/** Read the `agents` registry: id to `{ model?, role?, name? }` (string fields only). */
+/** True for a non-negative integer no larger than Number.MAX_SAFE_INTEGER. */
+export function isTokenCount(value: unknown): value is number {
+  return (
+    typeof value === 'number' && Number.isSafeInteger(value) && value >= 0 && !Object.is(value, -0)
+  );
+}
+
+/** Read the `agents` registry: id to `{ model?, role?, name?, tokens? }` (valid fields only). */
 export function readAgents(
   data: Readonly<Record<string, unknown>>,
 ): ReadonlyMap<string, AgentInfo> {
@@ -114,6 +123,7 @@ export function readAgents(
       ...(typeof v.model === 'string' ? { model: v.model } : {}),
       ...(typeof v.role === 'string' ? { role: v.role } : {}),
       ...(typeof v.name === 'string' ? { name: v.name } : {}),
+      ...(isTokenCount(v.tokens) ? { tokens: v.tokens } : {}),
     });
   }
   return agents;

@@ -593,3 +593,24 @@ depends: T-001
 ```
 
 **Fix:** Remove the dependency, or replace the cancelled task with one that will be completed.
+
+## BD044 invalid-token-count
+
+**Severity:** error
+
+**Meaning:** An agent registry entry has a `tokens` value that is not a non-negative whole
+number no larger than 9007199254740991. Negative numbers, fractions, text and quoted numbers
+are all rejected. The error is reported at the agent's entry line.
+
+**Example:**
+
+```markdown
+---
+
+boardy: 1
+title: Plan
+agents: { haiku-1: { tokens: -5 } }
+---
+```
+
+**Fix:** Write the count as a whole number, such as `tokens: 1834221`, or remove the key.

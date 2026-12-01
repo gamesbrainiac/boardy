@@ -15,7 +15,7 @@
  * - No `agents` key (or an empty/null value): an `agents:` block is inserted before the
  *   closing `---` (or the entry under the existing key).
  *
- * New entries are written as `<id>: { model: …, role: …, name: … }` in that key order, with
+ * New entries are written as `<id>: { model: …, role: …, name: …, tokens: … }` in that key order, with
  * the document's dominant line ending. After every edit the frontmatter is re-parsed and the
  * edit is rejected (`unsupported-yaml`) if it no longer parses to the expected registry.
  */
@@ -33,6 +33,7 @@ import {
   type YAMLMap,
 } from 'yaml';
 import { type Board, parse } from './board.js';
+import { isTokenCount } from './columns.js';
 import type { FrontmatterSpan } from './cst.js';
 import { joinLines, type Line } from './lines.js';
 import { dominantNewline, MutationError } from './mutate.js';
@@ -42,10 +43,21 @@ export interface AgentInput {
   readonly model?: string;
   readonly role?: string;
   readonly name?: string;
+  /** Tokens spent. Omitted keeps the stored count; given replaces it. */
+  readonly tokens?: number;
 }
 
 const AGENT_ID = /^[a-z0-9][a-z0-9_-]*$/;
 const FIELDS = ['model', 'role', 'name'] as const;
+
+function requireTokens(tokens: number): void {
+  if (!isTokenCount(tokens)) {
+    throw new MutationError(
+      'invalid-token-count',
+      `invalid token count ${String(tokens)}: must be a non-negative integer up to ${Number.MAX_SAFE_INTEGER}`,
+    );
+  }
+}
 
 function requireAgentId(id: string): void {
   if (!AGENT_ID.test(id)) {
@@ -61,7 +73,9 @@ function unsupported(detail: string): never {
 }
 
 /** The trimmed, non-empty fields in canonical order. */
-function normalise(info: AgentInput): [string, string][] {
+function normalise(
+  info: { readonly [K in (typeof FIELDS)[number]]?: string | undefined },
+): [string, string][] {
   const out: [string, string][] = [];
   for (const key of FIELDS) {
     const raw = info[key];
@@ -92,7 +106,7 @@ function keyText(id: string): string {
 
 function flowValue(fields: readonly [string, string][]): string {
   if (fields.length === 0) return '{}';
-  return `{ ${fields.map(([k, v]) => `${k}: ${flowScalar(v)}`).join(', ')} }`;
+  return `{ ${fields.map(([k, v]) => `${k}: ${k === 'tokens' ? v : flowScalar(v)}`).join(', ')} }`;
 }
 
 function hasAnchors(node: unknown): boolean {
@@ -269,20 +283,32 @@ function commit(board: Board, reg: Registry, check: (next: Board) => boolean): B
 }
 
 /**
- * Add agent `id` to the registry, or replace its entry, returning a new Board. The entry
- * becomes exactly `info` (fields are not merged with the old entry). Only lines belonging
+ * Add agent `id` to the registry, or update its entry, returning a new Board. Fields given
+ * in `info` override the stored ones; omitted fields (model, role, name and tokens) are kept.
+ * An empty string clears a text field. Only lines belonging
  * to the `agents` map change, plus an inserted `agents:` line when there was no registry.
  *
- * @throws {MutationError} `invalid-agent-id`, `invalid-value` (multi-line field), or
+ * @throws {MutationError} `invalid-agent-id`, `invalid-value` (multi-line field), `invalid-token-count`, or
  * `unsupported-yaml` (no frontmatter, invalid YAML, anchors/aliases in `agents`, a
  * non-map or multi-line flow registry).
  */
 export function setAgent(board: Board, id: string, info: AgentInput): Board {
   requireAgentId(id);
-  const fields = normalise(info);
+  const stored = board.agents.get(id);
+  const fields = normalise({
+    model: info.model ?? stored?.model,
+    role: info.role ?? stored?.role,
+    name: info.name ?? stored?.name,
+  });
+  const tokens = info.tokens ?? stored?.tokens;
+  if (info.tokens !== undefined) requireTokens(info.tokens);
   const reg = registry(board);
+  const want = JSON.stringify({
+    ...Object.fromEntries(fields),
+    ...(tokens === undefined ? {} : { tokens }),
+  });
+  if (tokens !== undefined) fields.push(['tokens', String(tokens)]);
   edit(reg, id, { kind: 'set', entry: flowValue(fields) }, dominantNewline(reg.lines));
-  const want = JSON.stringify(Object.fromEntries(fields));
   return commit(board, reg, (next) => {
     const got = next.agents.get(id);
     return got !== undefined && JSON.stringify(got) === want;

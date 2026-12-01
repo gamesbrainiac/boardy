@@ -1,10 +1,10 @@
 ---
 boardy: 1
 title: Boardy OpenSpec build
-x-prefixes: { add-board-format: ABF, add-cli: AC, add-graph-replay: AGR, add-jetbrains-plugin: AJP, add-renderer: AR, add-renderer-views: ARV, add-vscode-extension: AVE, bootstrap-dev-workflow: BDW, fix-dogfooding-gaps: FDG, harden-jetbrains-platform: HJP, isolate-partial-bdd-reports: IPBR, polish-renderer-design: PRD }
+x-prefixes: { add-agent-token-usage: AATU, add-board-format: ABF, add-cli: AC, add-graph-replay: AGR, add-jetbrains-plugin: AJP, add-renderer: AR, add-renderer-views: ARV, add-vscode-extension: AVE, bootstrap-dev-workflow: BDW, fix-dogfooding-gaps: FDG, harden-jetbrains-platform: HJP, isolate-partial-bdd-reports: IPBR, polish-renderer-design: PRD }
 agents:
-  haiku-1: { model: haiku, role: scaffolding }
-  sonnet-1: { model: sonnet, role: implementation }
+  haiku-1: { model: haiku, role: scaffolding, tokens: 60602 }
+  sonnet-1: { model: sonnet, role: implementation, tokens: 196299 }
   opus-1: { model: opus, role: design }
   orchestrator: { role: orchestrator }
 ---
@@ -1874,4 +1874,84 @@ Log:
 - 2026-12-01T01:54:10Z sonnet-1: green: implemented routing in cucumber.mjs, gherkin.ts, playwright config, vscode suite, jvm gradle
 - 2026-12-01T01:58:50Z sonnet-1: sent to review
 - 2026-12-01T01:59:43Z sonnet-1: done
+
+### AATU-101 Core registry `tokens` parsing, BD044, `setAgent` token preservation and key…
+status: done
+agent: sonnet-1
+group: add-agent-token-usage
+updated: 2026-12-01T02:15:53Z
+x-model: sonnet
+x-openspec: add-agent-token-usage#1.1
+
+Core registry `tokens` parsing, BD044, `setAgent` token preservation and key order, JSON model and schema, and the docs/diagnostics.md BD044 section. Gherkin first: "Token count parsed", "Token count kept on update", "Negative token count", "Non-numeric token count"
+
+verify: scenarios pass, doc-check passes, and core coverage stays at 90/85
+
+Log:
+- 2026-12-01T02:11:54Z sonnet-1: claimed
+- 2026-12-01T02:13:03Z sonnet-1: red: 4 gherkin scenarios and unit tests for tokens/BD044 fail as expected
+- 2026-12-01T02:13:48Z sonnet-1: green: gherkin, core tests (99/94 cov), doc-check, trace, typecheck, biome pass
+- 2026-12-01T02:13:48Z sonnet-1: sent to review
+- 2026-12-01T02:13:57Z sonnet-1: correction: the green log above came before the last step fix; gherkin now passes 56/56
+- 2026-12-01T02:15:28Z sonnet-1: setAgent now merges: provided fields override, omitted kept; step calls it with only role; gates re-verified
+- 2026-12-01T02:15:53Z sonnet-1: done
+
+### AATU-102 `boardy agent usage <id> <tokens> [--set]`
+status: done
+agent: sonnet-1
+depends: AATU-101
+group: add-agent-token-usage
+updated: 2026-12-01T02:17:13Z
+x-model: sonnet
+x-openspec: add-agent-token-usage#1.2
+
+`boardy agent usage <id> <tokens> [--set]` (transaction, exits 2 and 5, prints the total, JSON output and schema). Gherkin first: "Usage accumulates", "Usage set replaces", "Usage for unknown agent", "Invalid usage value"
+
+verify: scenarios pass and the cli doc test passes with a docs/cli.md section
+
+Log:
+- 2026-12-01T02:15:57Z sonnet-1: claimed
+- 2026-12-01T02:16:22Z sonnet-1: red: 4 usage scenarios fail (unknown command 'usage')
+- 2026-12-01T02:17:06Z sonnet-1: green: gherkin @cli 46/46, cli tests, trace, typecheck, biome clean
+- 2026-12-01T02:17:06Z sonnet-1: sent to review
+- 2026-12-01T02:17:13Z sonnet-1: done
+
+### AATU-201 Roster token figure
+status: done
+agent: sonnet-1
+depends: AATU-101
+group: add-agent-token-usage
+updated: 2026-12-01T02:17:25Z
+x-model: sonnet
+x-openspec: add-agent-token-usage#2.1
+
+Roster token figure (pure compact formatter with boundary unit tests, accessible name with the exact count). Gherkin first: "Compact token figure", "Exact count for assistive technology", "No usage recorded"
+
+verify: scenarios pass and the axe and size checks stay green
+
+Log:
+- 2026-12-01T02:15:57Z sonnet-1: claimed
+- 2026-12-01T02:16:15Z sonnet-1: red: 3 roster token scenarios fail (no figure rendered)
+- 2026-12-01T02:16:48Z sonnet-1: red: Compact token figure and Exact count scenarios fail; No usage recorded passes vacuously pre-implementation
+- 2026-12-01T02:17:13Z sonnet-1: green: build/test/bdd pass, size 64.3KB, trace OK
+- 2026-12-01T02:17:13Z sonnet-1: sent to review
+- 2026-12-01T02:17:25Z sonnet-1: done
+
+### AATU-202 docs/format.md
+status: done
+agent: haiku-1
+depends: AATU-102, AATU-201
+group: add-agent-token-usage
+updated: 2026-12-01T02:18:27Z
+x-model: haiku
+x-openspec: add-agent-token-usage#2.2
+
+docs/format.md (registry `tokens`), docs/agents.md (orchestrator usage recording, including the resume-increase rule), renderer README roster note
+
+verify: doc-check passes and the documented commands run against a temp board
+
+Log:
+- 2026-12-01T02:17:28Z haiku-1: claimed
+- 2026-12-01T02:18:20Z haiku-1: sent to review
+- 2026-12-01T02:18:27Z haiku-1: done
 

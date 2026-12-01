@@ -9,6 +9,8 @@ export interface RosterEntry {
   name: string | undefined;
   role: string | undefined;
   model: string | undefined;
+  /** Recorded token usage; undefined when none is recorded. */
+  tokens: number | undefined;
   /** Ids of tasks currently claimed (live or stale) by the agent, in document order. */
   taskIds: string[];
   status: AgentStatus;
@@ -28,6 +30,7 @@ export function toRoster(board: Board, vm: ViewModel): RosterEntry[] {
       name: info?.name,
       role: info?.role,
       model: info?.model,
+      tokens: info?.tokens,
       taskIds: own.filter((c) => c.state === 'claimed' || c.state === 'stale').map((c) => c.id),
       status: live.length > 0 ? 'active' : stale.length > 0 ? 'stale' : 'idle',
     };

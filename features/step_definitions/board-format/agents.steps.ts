@@ -181,3 +181,24 @@ Then('the mutation fails with error code {string}', function (this: BoardyWorld,
 Then('the board is unchanged', function (this: BoardyWorld) {
   assert.equal(current(this), original(this));
 });
+
+Then('agent {string} has tokens {int}', function (this: BoardyWorld, id: string, tokens: number) {
+  assert.equal(this.board?.agents.get(id)?.tokens, tokens);
+});
+
+When(
+  'agent {string} is updated with role {string}',
+  function (this: BoardyWorld, id: string, role: string) {
+    const board = this.board;
+    assert.ok(board, 'no board: add a "When it is parsed" step first');
+    mutate(this, () => setAgent(board, id, { role }));
+  },
+);
+
+Then('its entry is {string}', function (this: BoardyWorld, entry: string) {
+  assert.equal(this.error, undefined);
+  assert.ok(
+    current(this).includes(entry),
+    `no line "${entry}" in ${JSON.stringify(current(this))}`,
+  );
+});

@@ -27,7 +27,7 @@ boardy agent list --json                     # is BOARDY_AGENT among data.agents
 boardy agent add backend-1 --model sonnet --role backend
 ```
 
-Why: once a board has a registry, every task whose `agent` is not in it gets `BD110 unknown-agent` (a warning). Without an entry, each task you claim is flagged, `boardy validate` cannot tell who holds it, and the orchestrator sees no model or role for you. `boardy agent add` is the supported way to register; do not add the entry by hand. If your entry already exists, skip this step. Re-running `agent add` replaces the entry with the fields you pass.
+Why: once a board has a registry, every task whose `agent` is not in it gets `BD110 unknown-agent` (a warning). Without an entry, each task you claim is flagged, `boardy validate` cannot tell who holds it, and the orchestrator sees no model or role for you. `boardy agent add` is the supported way to register; do not add the entry by hand. If your entry already exists, skip this step. Re-running `agent add` replaces the entry with the fields you pass, but keeps a recorded `tokens` count.
 
 If you need a task that is not in the plan, create it with `boardy add`. Without `--prefix` it takes the board's `id_prefix` (`T` when unset). Pass `--prefix <P>` to use a different prefix, for example `boardy add "Triage flaky test" --prefix OPS --agent backend-1`.
 
@@ -154,3 +154,24 @@ log the reason with boardy log, then report to the orchestrator and stop.
 If you must abort: boardy log <ID> "aborting: <reason>" then boardy release <ID>.
 Report back with the task id, its final status, and any blockers.
 ```
+
+## 7. Orchestrators: recording usage
+
+Each registry entry can carry a `tokens` count, the tokens that agent has spent. The CLI does not measure it. The orchestrator records it from the usage figure each subagent reports.
+
+- **After you accept a subagent's task**, record that run's reported total:
+
+  ```sh
+  boardy agent usage backend-1 1834221 --agent orchestrator
+  ```
+
+- **When you resume a subagent**, its reported figure is cumulative for that agent. Add only the increase since your last recording. Keep the last figure you recorded for each agent, then record the difference:
+
+  ```sh
+  # reported 2100000 now; 1834221 was recorded last time
+  boardy agent usage backend-1 265779 --agent orchestrator
+  ```
+
+- **Your own usage is not recorded.** No figure is reported to you for your own run, so leave your id unrecorded rather than guessing.
+
+`agent usage` adds to the count and prints the new total. Use `--set` only to correct a count you recorded wrongly. Recording writes no Log entry.

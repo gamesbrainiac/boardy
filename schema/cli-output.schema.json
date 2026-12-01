@@ -239,6 +239,14 @@
         }
       }
     },
+    "agentUsageData": {
+      "type": "object",
+      "required": ["id", "tokens"],
+      "properties": {
+        "id": { "type": "string" },
+        "tokens": { "type": "integer", "minimum": 0 }
+      }
+    },
     "showData": {
       "type": "object",
       "required": ["task"],
@@ -307,6 +315,20 @@
           "data": {
             "$ref": "#/$defs/agentListData"
           }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "ok": { "const": true },
+          "command": { "const": "agent usage" }
+        },
+        "required": ["ok", "command"]
+      },
+      "then": {
+        "properties": {
+          "data": { "$ref": "#/$defs/agentUsageData" }
         }
       }
     }

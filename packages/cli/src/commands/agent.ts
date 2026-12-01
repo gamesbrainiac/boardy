@@ -13,6 +13,7 @@ export interface AgentOptions {
   role?: string | undefined;
   name?: string | undefined;
   force?: boolean | undefined;
+  set?: boolean | undefined;
 }
 
 export interface AgentEntry extends AgentInfo {
@@ -42,6 +43,36 @@ export function agentRemoveCommand(id: string, opts: AgentOptions): BoardCommand
       ]);
     }
     return { board: next, result: { id }, log: [] };
+  };
+}
+
+/** Parses a usage value: a non-negative safe integer written in plain decimal digits. */
+export function parseTokens(raw: string): number {
+  const value = /^\d+$/.test(raw) ? Number(raw) : Number.NaN;
+  if (!Number.isSafeInteger(value)) {
+    throw usageError(`invalid token count "${raw}": must be a non-negative integer`);
+  }
+  return value;
+}
+
+/**
+ * The pure `agent usage` command. The current count is read from the board inside the
+ * transaction, so the lock serialises concurrent increments. No task is affected: no Log entry.
+ */
+export function agentUsageCommand(
+  id: string,
+  tokens: number,
+  opts: AgentOptions,
+): BoardCommand<{ id: string; tokens: number }> {
+  return (board: Board) => {
+    const info = board.agents.get(id);
+    if (info === undefined) throw new CliError('not_found', `agent ${id} is not registered`);
+    const total = opts.set === true ? tokens : (info.tokens ?? 0) + tokens;
+    return {
+      board: setAgent(board, id, { tokens: total }),
+      result: { id, tokens: total },
+      log: [],
+    };
   };
 }
 
@@ -92,4 +123,17 @@ export function runAgentList(file: string | undefined, io: RunIo, reporter: Repo
     .map((a) => [a.id, a.model ?? '-', a.role ?? '-', a.name ?? '-'].join('\t'))
     .join('\n');
   reporter.success('agent list', { agents }, text);
+}
+
+/** `boardy agent usage <id> <tokens> [--set]`. */
+export async function runAgentUsage(
+  id: string,
+  tokens: string,
+  opts: AgentOptions,
+  io: RunIo,
+  reporter: Reporter,
+): Promise<void> {
+  const value = parseTokens(tokens);
+  const result = await mutate(opts, io, agentUsageCommand(id, value, opts));
+  reporter.success('agent usage', { id: result.id, tokens: result.tokens }, String(result.tokens));
 }

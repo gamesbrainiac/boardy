@@ -1,6 +1,6 @@
 import { Command, CommanderError } from 'commander';
 import { runAdd } from './commands/add.js';
-import { runAgentAdd, runAgentList, runAgentRemove } from './commands/agent.js';
+import { runAgentAdd, runAgentList, runAgentRemove, runAgentUsage } from './commands/agent.js';
 import { runCheck } from './commands/check.js';
 import { runClaim } from './commands/claim.js';
 import { runDone } from './commands/done.js';
@@ -216,6 +216,23 @@ function addAgentCommands(program: Command, io: RunIo, reporter: Reporter): void
     .action(async (id: string, opts: Record<string, string | undefined>) => {
       await runAgentAdd(
         id,
+        { ...opts, file: globals().file, agent: opts.agent ?? globals().agent },
+        io,
+        reporter,
+      );
+    });
+  agent
+    .command('usage')
+    .description("add to (or --set) an agent's recorded token count")
+    .argument('<id>', 'agent id')
+    .argument('<tokens>', 'token count (non-negative integer)')
+    .option('--set', 'replace the recorded count instead of adding')
+    .option('--agent <id>', 'acting agent id (default: BOARDY_AGENT)')
+    .allowUnknownOption()
+    .action(async (id: string, tokens: string, opts: { set?: boolean; agent?: string }) => {
+      await runAgentUsage(
+        id,
+        tokens,
         { ...opts, file: globals().file, agent: opts.agent ?? globals().agent },
         io,
         reporter,

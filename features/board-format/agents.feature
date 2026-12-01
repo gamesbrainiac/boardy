@@ -27,3 +27,28 @@ Feature: Agent registry mutations
     When agent "Bad Id" is added to the registry
     Then the mutation fails with error code "invalid-agent-id"
     And the board is unchanged
+
+  Scenario: Token count parsed
+    Given a board:
+      """
+      ---
+      boardy: 1
+      title: Plan
+      agents: { sonnet-1: { model: sonnet, tokens: 1834221 } }
+      ---
+      """
+    When it is parsed
+    Then agent "sonnet-1" has tokens 1834221
+
+  Scenario: Token count kept on update
+    Given a board:
+      """
+      ---
+      boardy: 1
+      title: Plan
+      agents: { sonnet-1: { model: sonnet, tokens: 500 } }
+      ---
+      """
+    When it is parsed
+    And agent "sonnet-1" is updated with role "implementation"
+    Then its entry is "sonnet-1: { model: sonnet, role: implementation, tokens: 500 }"

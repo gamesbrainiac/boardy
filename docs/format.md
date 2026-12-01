@@ -72,14 +72,15 @@ A task's `status` MUST be a column id on this board, not a kind name.
 
 ## 4. Agent registry
 
-`agents` is an optional map from agent id to `{ model?, role?, name? }`.
+`agents` is an optional map from agent id to `{ model?, role?, name?, tokens? }`.
 
 - Agent ids MUST match `[a-z0-9][a-z0-9_-]*`. Otherwise `BD013 invalid-agent-id`.
+- `tokens` is an optional count of tokens the agent has spent: a non-negative whole number no larger than 9007199254740991. Anything else, including negatives, fractions and quoted numbers, is `BD044 invalid-token-count` (error). A missing `tokens` means no usage is recorded. The board never sets it for you; the orchestrator records it with `boardy agent usage`.
 - When the registry is non-empty, any task `agent` not in it is `BD110 unknown-agent` (warning).
 
 ```yaml
 agents:
-  backend-1: { model: sonnet, role: backend, name: Backend One }
+  backend-1: { model: sonnet, role: backend, name: Backend One, tokens: 1834221 }
   reviewer: { model: opus, role: review }
 ```
 
@@ -97,7 +98,7 @@ The CLI (`boardy agent add|remove`, and the core `setAgent`/`removeAgent` mutati
 - **Anchors and aliases are refused.** An `&anchor` or `*alias` anywhere in `agents` fails the edit with `unsupported-yaml`, and the board is unchanged.
 - **Ids are validated first.** An id that does not match `[a-z0-9][a-z0-9_-]*` fails with `invalid-agent-id` before anything is read or written.
 - **Re-parse check.** After the edit the frontmatter is parsed again and the result must match the intended registry. If it does not, the edit is rejected with `unsupported-yaml` and nothing is written.
-- **New entries** are written as one line in the form `<id>: { model: …, role: …, name: … }`, with the fields in that order and empty fields omitted. An existing entry is replaced in full, not merged.
+- **New entries** are written as one line in the form `<id>: { model: …, role: …, name: …, tokens: … }`, with the fields in that order and empty fields omitted. An existing entry is replaced in full, not merged, with one exception: `tokens` is preserved. An update that does not pass a token count keeps the stored value, so re-registering an agent never resets its usage.
 - **Missing registry.** If the frontmatter has no `agents` key, an `agents:` block with the new entry is inserted before the closing `---`.
 
 Edits never touch task `agent` values. Removing an agent that a task still references leaves that task's `agent` in place, and [BD110](diagnostics.md#bd110-unknown-agent) reports it.

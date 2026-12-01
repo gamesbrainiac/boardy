@@ -104,3 +104,26 @@ describe('validate consistency warnings', () => {
     expect(find(text.replace('cancelled', 'done'), 'BD114')).toBeUndefined();
   });
 });
+
+describe('BD044 invalid-token-count', () => {
+  const at = (value: string) =>
+    validate(parse(`---\nboardy: 1\nagents:\n  a: { model: x }\n  b: { tokens: ${value} }\n---\n`))
+      .filter((d) => d.code === 'BD044')
+      .map((d) => d.line);
+
+  it('reports negatives, fractions, text, null, and values above the safe integer', () => {
+    for (const v of ['-5', '1.5', 'lots', '~', '"12"', '9007199254740992', '1e400']) {
+      expect(at(v), v).toEqual([5]);
+    }
+  });
+
+  it('accepts zero and Number.MAX_SAFE_INTEGER', () => {
+    expect(at('0')).toEqual([]);
+    expect(at('9007199254740991')).toEqual([]);
+  });
+
+  it('reports a multi-line entry at the entry line', () => {
+    const text = '---\nboardy: 1\nagents:\n  b:\n    tokens: -1\n---\n';
+    expect(validate(parse(text)).find((d) => d.code === 'BD044')?.line).toBe(4);
+  });
+});

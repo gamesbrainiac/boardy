@@ -133,6 +133,13 @@ export const DIAGNOSTICS = {
     message:
       'Invalid lease duration: {found}. Use a positive whole number followed by "m" or "h", e.g. 30m or 2h.',
   },
+  BD044: {
+    code: 'BD044',
+    name: 'invalid-token-count',
+    severity: 'error',
+    message:
+      'Invalid token count for agent {id}: {found}. Use a non-negative whole number up to 9007199254740991.',
+  },
   BD101: {
     code: 'BD101',
     name: 'unknown-key',

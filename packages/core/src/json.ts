@@ -37,6 +37,8 @@ export interface AgentModel {
   model?: string;
   role?: string;
   name?: string;
+  /** Tokens the agent has spent. */
+  tokens?: number;
 }
 
 export interface TaskLinesModel {
@@ -110,7 +112,7 @@ export function toJSON(board: Board, opts: { now?: Date } = {}): BoardModel {
       defined({ id: c.id, kind: c.kind, name: c.name, wip: c.wip }),
     ),
     agents: [...board.agents].map(([id, a]) =>
-      defined({ id, model: a.model, role: a.role, name: a.name }),
+      defined({ id, model: a.model, role: a.role, name: a.name, tokens: a.tokens }),
     ),
     tasks: board.tasks.map((t) => ({
       id: t.id,

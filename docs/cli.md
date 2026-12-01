@@ -348,13 +348,13 @@ OPS-1
 
 ## boardy agent
 
-Manage the board's agent registry, the `agents` map in the frontmatter (see [format.md](format.md#4-agent-registry)). The subcommands are `add`, `remove` and `list`. `add` and `remove` go through the standard lock and transaction, and they change only the registry's lines. They append no Log entry, because no task is affected.
+Manage the board's agent registry, the `agents` map in the frontmatter (see [format.md](format.md#4-agent-registry)). The subcommands are `add`, `remove`, `usage` and `list`. `add`, `remove` and `usage` go through the standard lock and transaction, and they change only the registry's lines. They append no Log entry, because no task is affected.
 
 Agent ids must match `[a-z0-9][a-z0-9_-]*`. Any other id is refused.
 
 ### boardy agent add
 
-`boardy agent add <id> [--model <m>] [--role <r>] [--name <n>]` registers an agent. If the id is already registered, its entry is replaced, not merged: fields you leave out are dropped. A board with no `agents` key gets one.
+`boardy agent add <id> [--model <m>] [--role <r>] [--name <n>]` registers an agent. If the id is already registered, its entry is replaced, not merged: fields you leave out are dropped, except `tokens`, which is kept. A board with no `agents` key gets one.
 
 Options:
 
@@ -383,6 +383,31 @@ Options:
 Exit codes: 0 on success; 2 for an invalid agent id, or a missing acting agent; 3 when tasks still reference the agent and `--force` is not given.
 
 JSON `data`: `{id}`.
+
+### boardy agent usage
+
+`boardy agent usage <id> <tokens> [--set]` adds `<tokens>` to the agent's recorded token count, treating a missing count as 0, and prints the new total. With `--set` it replaces the count instead. The current count is read inside the transaction, so concurrent increments do not lose updates. No Log entry is appended.
+
+`<tokens>` must be a non-negative integer. A value such as `-3` is refused.
+
+Options:
+
+- `--set`: replace the recorded count instead of adding to it.
+- `--agent <id>`: acting agent id (default: `BOARDY_AGENT`).
+
+Exit codes: 0 on success; 2 for a value that is not a non-negative integer, or a missing acting agent; 5 when the agent is not registered. On a failure the file is unchanged.
+
+JSON `data`: `{id, tokens}`.
+
+```sh
+boardy agent add usage-1 --model haiku --agent a1
+boardy agent usage usage-1 250 --agent a1
+boardy agent usage usage-1 100 --agent a1
+boardy agent usage usage-1 40 --set --agent a1 --json
+boardy agent usage usage-1 -3 --agent a1 # exit 2
+boardy agent usage ghost-1 10 --agent a1 # exit 5
+boardy agent remove usage-1 --agent a1
+```
 
 ### boardy agent list
 

@@ -29,3 +29,12 @@ Then(
     assert.ok(hit.message.includes(text), `"${hit.message}" does not mention "${text}"`);
   },
 );
+
+Then("error {word} is reported at that entry's line", function (this: BoardyWorld, code: string) {
+  const hit = this.diagnostics.find((d) => d.code === code);
+  assert.ok(hit, `no ${code} in ${JSON.stringify(this.diagnostics.map((d) => d.code))}`);
+  assert.equal(hit.severity, 'error');
+  const entry = (this.boardText ?? '').split('\n').findIndex((l) => l.includes('tokens:'));
+  assert.ok(entry >= 0, 'no entry with tokens in the board');
+  assert.equal(hit.line, entry + 1);
+});

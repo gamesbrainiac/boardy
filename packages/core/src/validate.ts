@@ -6,6 +6,7 @@
  */
 
 import type { Board } from './board.js';
+import { isTokenCount } from './columns.js';
 import { checkDependencies } from './deps.js';
 import { createDiagnostic, type Diagnostic, type Position } from './diagnostics.js';
 import type { Line } from './lines.js';
@@ -86,6 +87,31 @@ function checkAgentIds(board: Board): Diagnostic[] {
     if (AGENT_ID.test(id)) continue;
     const at = pair.key?.range ? toPosition(pair.key.range[0]) : { line: 1, column: 1 };
     out.push(createDiagnostic('BD013', at, { found: JSON.stringify(id) }));
+  }
+  return out;
+}
+
+function checkTokenCounts(board: Board): Diagnostic[] {
+  const fm = board.frontmatter;
+  if (!fm) return [];
+  const out: Diagnostic[] = [];
+  const toPosition = offsetMapper(board.cst.lines, fm.span.content.start, fm.span.content.end);
+  const agents = fm.document.get('agents', true) as unknown as {
+    items?: {
+      key?: { value?: unknown; range?: [number, number, number] };
+      value?: { get?: (k: string, keepScalar?: boolean) => unknown } | null;
+    }[];
+  } | null;
+  for (const pair of agents?.items ?? []) {
+    if (typeof pair.value?.get !== 'function' || !pair.key?.range) continue;
+    const node = pair.value.get('tokens', true) as { value?: unknown } | undefined;
+    if (node === undefined || isTokenCount(node.value)) continue;
+    out.push(
+      createDiagnostic('BD044', toPosition(pair.key.range[0]), {
+        id: String(pair.key.value),
+        found: JSON.stringify(node.value) ?? 'null',
+      }),
+    );
   }
   return out;
 }
@@ -205,6 +231,7 @@ export function validate(board: Board, _opts: { now?: Date } = {}): Diagnostic[]
   const out = [
     ...board.diagnostics,
     ...checkAgentIds(board),
+    ...checkTokenCounts(board),
     ...checkDependencies(board.tasks),
     ...checkConsistency(board),
   ];

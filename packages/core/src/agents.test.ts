@@ -39,12 +39,14 @@ describe('setAgent on a block map with flow-style values', () => {
     );
   });
 
-  it('replaces an existing entry in place', () => {
+  it('updates an existing entry in place, merging provided fields over stored ones', () => {
     const out = setAgent(parse(doc(fm)), 'haiku-1', { model: 'sonnet' });
     expect(serialize(out)).toBe(
-      doc('boardy: 1\ntitle: P\nagents:\n  haiku-1: { model: sonnet }\nlease: 30m\n'),
+      doc(
+        'boardy: 1\ntitle: P\nagents:\n  haiku-1: { model: sonnet, role: scaffolding }\nlease: 30m\n',
+      ),
     );
-    expect(out.agents.get('haiku-1')).toEqual({ model: 'sonnet' });
+    expect(out.agents.get('haiku-1')).toEqual({ model: 'sonnet', role: 'scaffolding' });
   });
 
   it('returns the same board when nothing changes', () => {
@@ -76,7 +78,7 @@ describe('setAgent on plain block entries', () => {
 
   it('replaces all lines of a multi-line entry with one line', () => {
     expect(set(doc(fm), 'a', { role: 'r' })).toBe(
-      doc('boardy: 1\nagents:\n  a: { role: r }\n  b:\n    model: z\ntitle: P\n'),
+      doc('boardy: 1\nagents:\n  a: { model: x, role: r }\n  b:\n    model: z\ntitle: P\n'),
     );
   });
 
@@ -125,7 +127,7 @@ describe('setAgent on a single-line flow map', () => {
       ),
     );
     expect(set(doc(fm), 'a', { role: 'r' })).toBe(
-      doc('boardy: 1\nagents: { a: { role: r }, "b": {role: y} } # keep\ntitle: P\n'),
+      doc('boardy: 1\nagents: { a: { model: x, role: r }, "b": {role: y} } # keep\ntitle: P\n'),
     );
     expect(remove(doc(fm), 'b')).toBe(
       doc('boardy: 1\nagents: { a: { model: x } } # keep\ntitle: P\n'),
@@ -250,5 +252,64 @@ describe('errors', () => {
     setAgent(input, 'b', {});
     removeAgent(input, 'a');
     expect(serialize(input)).toBe(text);
+  });
+});
+
+describe('agent token counts', () => {
+  const fm =
+    'boardy: 1\nagents:\n  a: { model: sonnet, tokens: 500 }\n  b: { model: x }\nlease: 30m\n';
+
+  it('preserves the stored count when an update omits tokens', () => {
+    const out = setAgent(parse(doc(fm)), 'a', { role: 'impl' });
+    expect(serialize(out)).toBe(
+      doc(
+        'boardy: 1\nagents:\n  a: { model: sonnet, role: impl, tokens: 500 }\n  b: { model: x }\nlease: 30m\n',
+      ),
+    );
+    expect(out.agents.get('a')?.tokens).toBe(500);
+  });
+
+  it('updating only the role keeps model and tokens', () => {
+    expect(serialize(setAgent(parse(doc(fm)), 'a', { role: 'implementation' }))).toBe(
+      doc(
+        'boardy: 1\nagents:\n  a: { model: sonnet, role: implementation, tokens: 500 }\n  b: { model: x }\nlease: 30m\n',
+      ),
+    );
+  });
+
+  it('an empty string clears a text field', () => {
+    expect(set(doc(fm), 'a', { model: '' })).toContain('  a: { tokens: 500 }\n');
+  });
+
+  it('replaces the count when tokens is given, and accepts zero', () => {
+    expect(set(doc(fm), 'a', { model: 'sonnet', tokens: 7 })).toContain(
+      '  a: { model: sonnet, tokens: 7 }\n',
+    );
+    expect(set(doc(fm), 'b', { tokens: 0 })).toContain('  b: { model: x, tokens: 0 }\n');
+  });
+
+  it('writes keys in canonical order: model, role, name, tokens', () => {
+    expect(set(doc(fm), 'c', { tokens: 9, name: 'N', role: 'r', model: 'm' })).toContain(
+      '  c: { model: m, role: r, name: N, tokens: 9 }\n',
+    );
+  });
+
+  it('accepts Number.MAX_SAFE_INTEGER and rejects anything above or malformed', () => {
+    const max = Number.MAX_SAFE_INTEGER;
+    expect(setAgent(parse(doc(fm)), 'c', { tokens: max }).agents.get('c')?.tokens).toBe(max);
+    for (const bad of [max + 1, -1, 1.5, Number.NaN, Number.POSITIVE_INFINITY]) {
+      expect(codeOf(() => setAgent(parse(doc(fm)), 'c', { tokens: bad }))).toBe(
+        'invalid-token-count',
+      );
+    }
+  });
+
+  it('keeps every line outside the agents map unchanged', () => {
+    const before = doc(fm).split('\n');
+    const after = set(doc(fm), 'a', { role: 'impl' }).split('\n');
+    expect(after.filter((l) => !l.startsWith('  a:'))).toEqual(
+      before.filter((l) => !l.startsWith('  a:')),
+    );
+    expect(after).toHaveLength(before.length);
   });
 });

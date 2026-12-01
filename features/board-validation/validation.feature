@@ -185,3 +185,27 @@ Feature: Board validation
     And the output names "BD001"
     When doc-check runs against the real docs/diagnostics.md
     Then doc-check exits with code 0
+
+  Scenario: Negative token count
+    Given a board:
+      """
+      ---
+      boardy: 1
+      title: Plan
+      agents: { haiku-1: { tokens: -5 } }
+      ---
+      """
+    When it is validated
+    Then error BD044 is reported at that entry's line
+
+  Scenario: Non-numeric token count
+    Given a board:
+      """
+      ---
+      boardy: 1
+      title: Plan
+      agents: { haiku-1: { tokens: lots } }
+      ---
+      """
+    When it is validated
+    Then error BD044 is reported at that entry's line

@@ -3,6 +3,7 @@
 import { css, html, nothing } from 'lit';
 import { ref } from 'lit/directives/ref.js';
 import { chipColorRef, initials } from './agent-chip.js';
+import { exactTokens, formatTokens } from './format-tokens.js';
 import type { RosterEntry } from './roster-model.js';
 
 export const rosterStyles = css`
@@ -71,6 +72,12 @@ export const rosterStyles = css`
     font-size: 12px;
     color: var(--_muted);
   }
+  .roster-tokens {
+    grid-column: 2 / -1;
+    font-size: 12px;
+    color: var(--_muted);
+    font-variant-numeric: tabular-nums;
+  }
   .roster-tasks {
     color: var(--_fg);
     font-variant-numeric: tabular-nums;
@@ -80,7 +87,7 @@ export const rosterStyles = css`
 const STATUS_TONE = { active: 'claimed', stale: 'stale', idle: 'idle' } as const;
 
 function entry(e: RosterEntry) {
-  return html`<li class="roster-entry agent" data-agent-id=${e.id} ${ref(chipColorRef(e.id))}>
+  return html`<li class="roster-entry agent" data-agent-id=${e.id} aria-label=${e.tokens === undefined ? nothing : `${e.name ?? e.id}, ${e.status}, ${exactTokens(e.tokens)} tokens`} ${ref(chipColorRef(e.id))}>
     <span class="chip agent" role="img" aria-label=${`Agent ${e.id}`}
       ><span aria-hidden="true">${initials(e.id)}</span></span
     >
@@ -88,7 +95,11 @@ function entry(e: RosterEntry) {
     <span class="roster-status" data-tone=${STATUS_TONE[e.status]}><span class="dot" aria-hidden="true"></span><span data-agent-status data-status=${e.status}>${e.status}</span></span>
     <span class="roster-detail">${e.name === undefined ? nothing : html`<span>${e.id}</span>`}${
       e.role === undefined ? nothing : html`<span>${e.role}</span>`
-    }${e.model === undefined ? nothing : html`<span>${e.model}</span>`}<span class="roster-tasks" data-agent-tasks>${e.taskIds.join(', ')}</span></span>
+    }${e.model === undefined ? nothing : html`<span>${e.model}</span>`}<span class="roster-tasks" data-agent-tasks>${e.taskIds.join(', ')}</span></span>${
+      e.tokens === undefined
+        ? nothing
+        : html`<span class="roster-tokens" data-agent-tokens aria-hidden="true">${formatTokens(e.tokens)} tokens</span>`
+    }
   </li>`;
 }
 

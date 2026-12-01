@@ -66,3 +66,72 @@ Feature: Agent registry command
     And the JSON field "data.agents[1].id" equals "opus-1"
     And the JSON field "data.agents[1].model" equals "opus"
     And the JSON output validates against "schema/cli-output.schema.json"
+
+  Scenario: Usage accumulates
+    Given a board file "plan.board.md":
+      """
+      ---
+      boardy: 1
+      title: Plan
+      agents:
+        sonnet-1: { model: sonnet, tokens: 1000 }
+      ---
+
+      ### T-001 Work
+      status: ready
+      """
+    When I run 'boardy agent usage sonnet-1 250 --agent orchestrator'
+    Then the exit code is 0
+    And stdout contains "1250"
+    And the file "plan.board.md" contains "sonnet-1: { model: sonnet, tokens: 1250 }"
+
+  Scenario: Usage set replaces
+    Given a board file "plan.board.md":
+      """
+      ---
+      boardy: 1
+      title: Plan
+      agents:
+        sonnet-1: { model: sonnet, tokens: 1000 }
+      ---
+
+      ### T-001 Work
+      status: ready
+      """
+    When I run 'boardy agent usage sonnet-1 40 --set --agent orchestrator'
+    Then the exit code is 0
+    And the file "plan.board.md" contains "sonnet-1: { model: sonnet, tokens: 40 }"
+
+  Scenario: Usage for unknown agent
+    Given a board file "plan.board.md":
+      """
+      ---
+      boardy: 1
+      title: Plan
+      agents:
+        sonnet-1: { model: sonnet }
+      ---
+
+      ### T-001 Work
+      status: ready
+      """
+    When I run 'boardy agent usage ghost-1 10 --agent orchestrator'
+    Then the exit code is 5
+    And the file "plan.board.md" is unchanged
+
+  Scenario: Invalid usage value
+    Given a board file "plan.board.md":
+      """
+      ---
+      boardy: 1
+      title: Plan
+      agents:
+        sonnet-1: { model: sonnet }
+      ---
+
+      ### T-001 Work
+      status: ready
+      """
+    When I run 'boardy agent usage sonnet-1 -3 --agent orchestrator'
+    Then the exit code is 2
+    And the file "plan.board.md" is unchanged

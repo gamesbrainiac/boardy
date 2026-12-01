@@ -114,6 +114,10 @@ When the page reports `prefers-reduced-motion: reduce`, state changes do not ani
 
 Replay is read-only. It never edits the board and writes nothing. If the board file changes while replay is on, the history is recomputed and the current step is clamped; replay stays on.
 
+## Agent roster
+
+The roster lists the board's registered agents. An agent with a recorded `tokens` count shows it under its name in compact form: `950 tokens`, `12.3k tokens` or `1.8M tokens`. Under 1,000 the figure is exact. Above that it is rounded to one decimal place, and a trailing `.0` is dropped. The entry's accessible name carries the exact count, such as `1,834,221 tokens`, so screen readers do not hear the rounded figure. An agent with no recorded count shows no token figure.
+
 ## IIFE and host protocol
 
 Load the stylesheet and the script. The script installs `window.boardy` and listens for messages. It updates the first `<boardy-board>` on the page.

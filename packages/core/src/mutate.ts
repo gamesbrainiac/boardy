@@ -42,6 +42,7 @@ export type MutationErrorCode =
   | 'invalid-index'
   | 'duplicate-id'
   | 'invalid-agent-id'
+  | 'invalid-token-count'
   | 'unsupported-yaml';
 
 /** Thrown when a mutation's arguments cannot produce a valid edit. */
