@@ -4,6 +4,7 @@ import { css, html, nothing } from 'lit';
 import { ref } from 'lit/directives/ref.js';
 import { repeat } from 'lit/directives/repeat.js';
 import { chipColorRef, initials } from './agent-chip.js';
+import { LANE_MODES, type Lane, type LaneBy, toLanes } from './swimlanes.js';
 import type { CardViewModel, ColumnViewModel, ViewModel } from './view-model.js';
 
 export const boardStyles = css`
@@ -98,8 +99,54 @@ export const boardStyles = css`
     color: var(--_accent);
     border-color: var(--_accent);
   }
+  .lane-control {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+    padding: 0 var(--_space) var(--_space);
+  }
+  .lane-control .tab[aria-checked='true'] {
+    color: var(--_accent);
+    border-color: var(--_accent);
+  }
+  .lane {
+    margin-bottom: var(--_space);
+  }
+  .lane-header {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    margin: 0;
+    padding: 0 var(--_space);
+    font-size: 1em;
+  }
   .chip-model {
     opacity: 0.85;
+  }
+`;
+
+export const tabStyles = css`
+  .tabs {
+    display: flex;
+    gap: 4px;
+    padding: 0 var(--_space);
+  }
+  .tab {
+    border: 1px solid var(--_border);
+    border-radius: var(--_radius);
+    background: transparent;
+    color: var(--_muted);
+    cursor: pointer;
+    font: inherit;
+    padding: 2px 10px;
+  }
+  .tab[aria-selected='true'] {
+    color: var(--_accent);
+    border-color: var(--_accent);
+  }
+  .tab:focus-visible {
+    outline: 2px solid var(--_accent);
+    outline-offset: 1px;
   }
 `;
 
@@ -148,8 +195,9 @@ function column(
   board: Board,
   onReveal: RevealHandler,
   tabStop: string,
+  idPrefix = '',
 ) {
-  const headingId = `col-${col.id}`;
+  const headingId = `col-${idPrefix}${col.id}`;
   return html`<section class="column" data-column-id=${col.id} aria-labelledby=${headingId}>
     <h3 class="column-header" id=${headingId} data-column-header>
       <span class="column-name">${col.name}</span>
@@ -182,10 +230,69 @@ export function renderColumns(
   board: Board,
   onReveal: RevealHandler,
   tabStop: string,
+  by: LaneBy = 'none',
+  onLaneChange: (by: LaneBy) => void = () => undefined,
 ) {
-  return html`<div class="board">${repeat(
-    vm.columns,
-    (c) => c.id,
-    (c) => column(c, vm.cards, board, onReveal, tabStop),
-  )}</div>`;
+  const lanes = toLanes(vm, by);
+  const control = html`<div class="lane-control" role="radiogroup" aria-label="Lanes" @keydown=${(e: KeyboardEvent) => laneKeys(e, by, onLaneChange)}><span class="lane-label" aria-hidden="true">Lanes</span>${LANE_MODES.map((m) => html`<button type="button" role="radio" class="tab" data-lane-mode=${m} aria-checked=${m === by} tabindex=${m === by ? 0 : -1} @click=${() => onLaneChange(m)}>${LANE_LABELS[m]}</button>`)}</div>`;
+  if (by === 'none') {
+    return html`${control}<div class="board">${repeat(
+      vm.columns,
+      (c) => c.id,
+      (c) => column(c, vm.cards, board, onReveal, tabStop),
+    )}</div>`;
+  }
+  return html`${control}${repeat(
+    lanes,
+    (l) => l.key ?? '\u0000none',
+    (lane) => renderLane(lane, board, onReveal, tabStop, by),
+  )}`;
+}
+
+/** Radiogroup keys: arrows select and focus the neighbouring mode, Home/End the first/last. */
+function laneKeys(e: KeyboardEvent, by: LaneBy, onChange: (by: LaneBy) => void): void {
+  const i = LANE_MODES.indexOf(by);
+  let next: number;
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown') next = (i + 1) % LANE_MODES.length;
+  else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp')
+    next = (i + LANE_MODES.length - 1) % LANE_MODES.length;
+  else if (e.key === 'Home') next = 0;
+  else if (e.key === 'End') next = LANE_MODES.length - 1;
+  else return;
+  e.preventDefault();
+  e.stopPropagation();
+  const mode = LANE_MODES[next] as LaneBy;
+  onChange(mode);
+  const group = e.currentTarget as HTMLElement;
+  void Promise.resolve().then(() =>
+    group.querySelector<HTMLElement>(`[data-lane-mode="${mode}"]`)?.focus(),
+  );
+}
+
+const LANE_LABELS: Record<LaneBy, string> = { none: 'None', group: 'Group', agent: 'Agent' };
+
+function renderLane(
+  lane: Lane,
+  board: Board,
+  onReveal: RevealHandler,
+  tabStop: string,
+  by: LaneBy,
+) {
+  const slug = lane.key === undefined ? 'none' : `k-${lane.key.replace(/[^\w-]/g, '_')}`;
+  const headingId = `lane-${slug}`;
+  const agentLane = by === 'agent' && lane.key !== undefined;
+  return html`<section class="lane" data-lane=${lane.label} aria-labelledby=${headingId}>
+    <h3 class="lane-header" id=${headingId} data-lane-header>${
+      agentLane && lane.key !== undefined ? laneChip(lane.key, board) : nothing
+    }<span class="lane-name">${lane.label}</span><span class="count">${lane.cards.length}</span></h3>
+    <div class="board" role="group" tabindex="0" aria-labelledby=${headingId}>${repeat(
+      lane.columns,
+      (c) => c.id,
+      (c) => column(c.column, c.cards, board, onReveal, tabStop, `${slug}-`),
+    )}</div>
+  </section>`;
+}
+
+function laneChip(agent: string, board: Board) {
+  return agentChip({ agent } as CardViewModel, board);
 }

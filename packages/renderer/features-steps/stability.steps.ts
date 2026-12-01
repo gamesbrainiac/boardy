@@ -7,7 +7,11 @@ const RUNS = 5;
 const BUDGET_MS = process.env.CI === 'true' ? 100 : 50;
 
 /** Deterministic board of `n` tasks: task i sits in column i % 3, no randomness or clock. */
-export function generateBoard(n: number, changed?: { id: string; status: string }): string {
+export function generateBoard(
+  n: number,
+  changed?: { id: string; status: string },
+  rich = false,
+): string {
   const head = [
     '---',
     'boardy: 1',
@@ -22,7 +26,17 @@ export function generateBoard(n: number, changed?: { id: string; status: string 
   const tasks = Array.from({ length: n }, (_, i) => {
     const id = `T-${String(i + 1).padStart(3, '0')}`;
     const status = changed?.id === id ? changed.status : (COLUMNS[i % 3] ?? 'todo');
-    return `### ${id} Task number ${i + 1}\nstatus: ${status}\npriority: ${['low', 'medium', 'high'][i % 3]}\n`;
+    const base = `### ${id} Task number ${i + 1}\nstatus: ${status}\npriority: ${['low', 'medium', 'high'][i % 3]}\n`;
+    if (!rich) return base;
+    // Every task depends on up to two earlier tasks and carries 3 fixed-timestamp log entries.
+    const dep = (k: number) => `T-${String(k).padStart(3, '0')}`;
+    const deps = [i, i - 1].filter((k) => k >= 1).map(dep);
+    const agent = ['a', 'b', 'c'][i % 3];
+    const day = String(1 + (i % 28)).padStart(2, '0');
+    const log = [0, 1, 2].map(
+      (j) => `- 2026-11-${day}T0${j + 1}:00:00Z ${agent}: entry ${j + 1} for ${id}`,
+    );
+    return `${base}${deps.length > 0 ? `depends: ${deps.join(', ')}\n` : ''}\nLog:\n${log.join('\n')}\n`;
   });
   return [...head, ...tasks].join('\n');
 }
@@ -123,4 +137,55 @@ Given("the page is scrolled and the T-003 card's reveal button has focus", async
 Then('the scroll position and the focus on T-003 are unchanged', async ({ page }) => {
   expect(await page.evaluate(() => window.scrollY)).toBe(scrollBefore);
   await expect(revealBtn(page)).toBeFocused();
+});
+
+const VIEW_RUNS = 5;
+const VIEW_BUDGET_MS = process.env.CI === 'true' ? 200 : 100;
+const viewMedians: Record<string, number> = {};
+
+Given(
+  'the 200-task performance fixture with dependencies and 3 log entries per task',
+  ({ board }) => {
+    board.source = generateBoard(200, undefined, true);
+    board.now = '2026-12-01T00:00:00Z';
+  },
+);
+
+When('each of the timeline and graph views renders', async ({ page, board }) => {
+  for (const view of ['timeline', 'graph'] as const) {
+    const times: number[] = [];
+    for (let i = 0; i < VIEW_RUNS; i++) {
+      await page.goto('/');
+      await page.waitForSelector('html[data-harness="ready"]');
+      times.push(
+        await page.evaluate(
+          async ([s, n, v]) => {
+            const h = (
+              window as unknown as {
+                __harness: {
+                  mount(s: string, n?: string, a?: Record<string, string>): Promise<void>;
+                };
+              }
+            ).__harness;
+            const start = performance.now();
+            await h.mount(s as string, n as string, { view: v as string });
+            await new Promise((r) => requestAnimationFrame(() => r(null)));
+            return performance.now() - start;
+          },
+          [board.source, board.now, view] as const,
+        ),
+      );
+    }
+    const sorted = [...times].sort((a, b) => a - b);
+    viewMedians[view] = sorted[Math.floor(sorted.length / 2)] ?? Number.POSITIVE_INFINITY;
+    console.log(
+      `${view} median of ${VIEW_RUNS}: ${viewMedians[view]?.toFixed(1)}ms (budget ${VIEW_BUDGET_MS}ms)`,
+    );
+  }
+});
+
+Then('each median render time is under 100 ms', () => {
+  for (const view of ['timeline', 'graph']) {
+    expect(viewMedians[view], `${view} median`).toBeLessThan(VIEW_BUDGET_MS);
+  }
 });

@@ -11,13 +11,13 @@ When('the board renders', async ({ page, board }) => {
   await page.goto('/');
   await page.waitForSelector('html[data-harness="ready"]');
   await page.evaluate(
-    ([source, now]) =>
+    ([source, now, attrs]) =>
       (
         window as unknown as {
           __harness: { mount(s: string, n?: string): Promise<void> };
         }
-      ).__harness.mount(source as string, now),
-    [board.source, board.now] as const,
+      ).__harness.mount(source as string, now, attrs as Record<string, string> | undefined),
+    [board.source, board.now, board.attrs] as const,
   );
 });
 

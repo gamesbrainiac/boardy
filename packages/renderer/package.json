@@ -31,6 +31,7 @@
     "@boardy/vitest-preset": "workspace:*",
     "@playwright/test": "1.65.1",
     "@vitest/coverage-v8": "5.1.2",
+    "fast-check": "4.11.0",
     "playwright-bdd": "9.2.1",
     "typescript": "7.0.2",
     "vite": "8.3.8",

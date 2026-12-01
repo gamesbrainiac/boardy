@@ -19,3 +19,8 @@ Feature: Stable view across updates
     Given a rendered 200-task board
     When an update changing one task's status is applied
     Then the re-render completes in under 50ms
+
+  Scenario: Large board views render fast
+    Given the 200-task performance fixture with dependencies and 3 log entries per task
+    When each of the timeline and graph views renders
+    Then each median render time is under 100 ms

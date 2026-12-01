@@ -84,6 +84,10 @@ sourceSets.test {
 }
 
 tasks.test {
+    // The compatibility scenarios read fresh Plugin Verifier reports, so always produce them first.
+    // Without this, a rebuilt plugin leaves stale reports and those scenarios cannot genuinely run.
+    // verifyPlugin is up-to-date (and turbo caches this task) when plugin inputs have not changed.
+    dependsOn(tasks.named("verifyPlugin"))
     // Entry points: the Cucumber runner and the jcef unit tests; PlatformFixture is a helper, not a test.
     include("**/RunCucumberTest.class")
     // Plain JUnit unit tests for the JCEF-independent helpers (JS builder, URL policy).

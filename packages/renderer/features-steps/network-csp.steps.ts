@@ -1,8 +1,36 @@
-import { expect } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 import { Given, Then, When } from './fixtures.ts';
 
 type Harness = { mount(s: string, n?: string): Promise<void>; violations: string[] };
 const NOW = '2026-11-30T21:45:00Z';
+
+async function openView(
+  page: Page,
+  source: string,
+  now: string,
+  attrs: Record<string, string>,
+): Promise<void> {
+  await page.evaluate(
+    ([s, n, a]) =>
+      (window as unknown as { __harness: Harness }).__harness.mount(
+        s as string,
+        n as string,
+        a as Record<string, string>,
+      ),
+    [source, now, attrs] as const,
+  );
+  if (attrs.view === 'board') await page.locator('boardy-board [data-lane-mode="agent"]').click();
+  const target = page
+    .locator(
+      attrs.view === 'timeline'
+        ? 'boardy-board boardy-timeline [data-entry]'
+        : 'boardy-board [data-task-id]',
+    )
+    .first();
+  await expect(target).toBeVisible();
+  await target.click();
+  await expect(page.locator('boardy-board [data-drawer]')).toBeVisible();
+}
 
 let requests: string[] = [];
 let consoleMessages: string[] = [];
@@ -33,6 +61,10 @@ When(
     for (const id of ids) {
       await page.locator(`boardy-board [data-task-id="${id}"]`).first().click();
       await expect(page.locator('boardy-board [data-drawer]')).toHaveAttribute('data-drawer', id);
+    }
+    // The timeline, graph and agent-lane board views are exercised too.
+    for (const attrs of [{ view: 'timeline' }, { view: 'graph' }, { view: 'board' }]) {
+      await openView(page, board.source, board.now ?? NOW, attrs);
     }
     await page.waitForLoadState('networkidle');
   },
@@ -68,6 +100,9 @@ When('the board renders under the strict CSP with console capture', async ({ pag
   );
   const first = page.locator('boardy-board [data-task-id]').first();
   await first.click();
+  for (const attrs of [{ view: 'timeline' }, { view: 'graph' }, { view: 'board' }]) {
+    await openView(page, board.source, board.now ?? NOW, attrs);
+  }
   await page.waitForLoadState('networkidle');
 });
 

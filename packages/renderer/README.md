@@ -39,6 +39,52 @@ Properties:
 
 In a Lit template, bind the properties with `.source=${text}` or `.board=${model}`.
 
+## Views
+
+`<boardy-board>` has three tabs: **Board**, **Timeline** and **Graph**. The tabs form a keyboard-accessible tablist: Left and Right arrows move between tabs, and Home and End jump to the first and last.
+
+- **Board** is the column view. It has a **Lanes** control with three modes: None (the default), Group and Agent. Each lane shows every column in order. Lanes are ordered by first appearance in the file, and tasks without the grouping field go in a lane labelled "(none)", which comes last. Within the board, Up and Down move between cards in a column, Left and Right move to the nearest non-empty column, and PageUp and PageDown move between lanes. PageUp and PageDown land on the card in the same column in the nearest non-empty lane. If that column is empty there, they land on the first card of the lane.
+- **Timeline** lists every task Log entry from the whole board, newest first, with a separator for each UTC day. Each entry shows the UTC time, a relative time computed from `now` (`30s ago`, `30m ago`, `5h ago`, `3d ago`), the agent, the task id and the message. Malformed log lines are left out. The Agent filter lists every agent on the board. The Group filter appears only when the board has groups. Activating an entry (Enter or Space) opens that task's drawer. The view shows up to 500 entries. A "Show more" button then adds the next 500.
+- **Graph** draws tasks as nodes and dependencies as edges. Each arrow runs from a dependency to the task that depends on it. Layers run left to right by longest path from a source, and nodes are coloured by derived state.
+  - **Critical path**: the longest chain, counted in tasks, of tasks that are not done, connected by dependencies. It is highlighted only when the chain has at least two tasks, so a board with no dependencies highlights nothing. Done and cancelled tasks break the chain. Ties go to the chain that comes first in the file.
+  - **Cycles**: a dependency cycle is still drawn. One edge of each cycle is a back-edge, and it is drawn dashed in the warning colour. Layout ignores back-edges. Edges that point to unknown ids are omitted.
+  - **Keyboard**: nodes are focusable in layer order. Arrow keys move focus (Down and Right go forward, Up and Left go back), Enter opens the node's drawer, and Space activates it.
+
+The `view` property or attribute selects the active view: `board`, `timeline` or `graph`. The default is `board`. Any other value falls back to the Board view. The Board tab is then selected, and the attribute is left as the host wrote it.
+
+```html
+<boardy-board view="graph"></boardy-board>
+```
+
+When the user selects a tab, the component dispatches a bubbling, composed `boardy-view-change` CustomEvent with `detail: { view }`. Setting `view` from the host does not dispatch it. The renderer stores nothing. A host that wants the choice to survive a reload can save it itself:
+
+```html
+<boardy-board id="board"></boardy-board>
+
+<script type="module">
+  import '@boardy/renderer';
+
+  const board = document.getElementById('board');
+  const KEY = 'my-host:boardy-view';
+
+  // Restore the saved view. Storage can throw in private windows, so fall back to Board.
+  try {
+    board.view = localStorage.getItem(KEY) ?? 'board';
+  } catch {
+    board.view = 'board';
+  }
+
+  // Save each view the user picks.
+  board.addEventListener('boardy-view-change', (e) => {
+    try {
+      localStorage.setItem(KEY, e.detail.view);
+    } catch {
+      // Not saved; the view still works for this page load.
+    }
+  });
+</script>
+```
+
 ## IIFE and host protocol
 
 Load the stylesheet and the script. The script installs `window.boardy` and listens for messages. It updates the first `<boardy-board>` on the page.

@@ -13,15 +13,17 @@ const activeCardId = (page: Page) =>
         ?.shadowRoot?.activeElement?.getAttribute('data-task-id') ?? null,
   );
 
-async function mount(page: Page, source: string): Promise<void> {
+async function mount(page: Page, source: string, attrs?: Record<string, string>): Promise<void> {
   await page.goto('/');
   await page.waitForSelector('html[data-harness="ready"]');
   await page.evaluate(
-    (s) =>
+    ([s, a]) =>
       (
-        window as unknown as { __harness: { mount(s: string, n?: string): Promise<void> } }
-      ).__harness.mount(s, '2026-11-30T21:30:00Z'),
-    source,
+        window as unknown as {
+          __harness: { mount(s: string, n?: string, a?: Record<string, string>): Promise<void> };
+        }
+      ).__harness.mount(s, '2026-11-30T21:30:00Z', a),
+    [source, attrs] as const,
   );
 }
 
@@ -112,6 +114,36 @@ When(
             violations.push(
               `${scheme}/${open ? 'open' : 'closed'}: ${v.id} (${v.impact}) ${v.nodes.map((n) => n.target.join(' ')).join('; ')}`,
             );
+          }
+        }
+      }
+      // The timeline, graph and agent-lane board views get the same audit, drawer closed and open.
+      const variants: [string, Record<string, string> | undefined, string][] = [
+        ['timeline', { view: 'timeline' }, 'boardy-timeline [data-entry]'],
+        ['graph', { view: 'graph' }, 'boardy-graph [data-task-id]'],
+        ['lanes-agent', undefined, 'boardy-board [data-task-id]'],
+      ];
+      for (const [name, attrs, target] of variants) {
+        await mount(page, board.source, attrs);
+        if (name === 'lanes-agent')
+          await page.locator('boardy-board [data-lane-mode="agent"]').click();
+        for (const open of [false, true]) {
+          if (open) {
+            await page
+              .locator(
+                `boardy-board ${target}`.replace('boardy-board boardy-board', 'boardy-board'),
+              )
+              .first()
+              .click();
+            await expect(drawer(page)).toBeVisible();
+          }
+          const r = await new AxeBuilder({ page }).analyze();
+          for (const v of r.violations) {
+            if (v.impact === 'serious' || v.impact === 'critical') {
+              violations.push(
+                `${scheme}/${name}/${open ? 'open' : 'closed'}: ${v.id} (${v.impact}) ${v.nodes.map((n) => n.target.join(' ')).join('; ')}`,
+              );
+            }
           }
         }
       }

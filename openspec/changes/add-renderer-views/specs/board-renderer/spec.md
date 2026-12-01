@@ -57,7 +57,7 @@ The timeline view SHALL list every task Log entry from the whole board, newest f
 - **THEN** the detail drawer for T-002 opens
 
 ### Requirement: Dependency graph
-The graph view SHALL draw tasks as nodes and `depends` as edges, from a dependency to its dependent, in a layered left-to-right layout. Nodes SHALL be styled by derived state. The view SHALL highlight the critical path: the longest chain, by task count, of tasks that are not done, connected by dependencies. Nodes SHALL be keyboard-focusable in layer order, and activating a node SHALL open its drawer. Edges to unknown ids SHALL be omitted.
+The graph view SHALL draw tasks as nodes and `depends` as edges, from a dependency to its dependent, in a layered left-to-right layout. Nodes SHALL be styled by derived state. The view SHALL highlight the critical path: the longest chain, by task count, of not-done tasks connected by dependencies, when that chain has at least two tasks. Nodes SHALL be keyboard-focusable in layer order, and activating a node SHALL open its drawer. Edges to unknown ids SHALL be omitted.
 
 #### Scenario: Layers follow dependencies
 - **GIVEN** T-002 depends on T-001, and T-003 depends on T-002
@@ -73,6 +73,11 @@ The graph view SHALL draw tasks as nodes and `depends` as edges, from a dependen
 - **GIVEN** chain T-001 → T-002 → T-003 where T-001 is done
 - **WHEN** the graph view renders
 - **THEN** only T-002 and T-003 are marked as on the critical path
+
+#### Scenario: No chain means no critical path
+- **GIVEN** tasks T-001 and T-002 with no dependencies, neither done
+- **WHEN** the graph view renders
+- **THEN** no node is marked as on the critical path
 
 #### Scenario: Cycle drawn safely
 - **GIVEN** T-001 depends on T-002 and T-002 depends on T-001

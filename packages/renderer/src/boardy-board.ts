@@ -1,15 +1,27 @@
 import type { Board } from '@boardy/core';
 import { html, LitElement, nothing } from 'lit';
-import { boardStyles, renderColumns, tabStopId } from './board-view.js';
+import { boardStyles, renderColumns, tabStopId, tabStyles } from './board-view.js';
 import { emptyState, splitDiagnostics } from './boardy-diagnostics.js';
 import { renderRoster, rosterStyles } from './boardy-roster.js';
 import { ClockController } from './clock.js';
 import { toRoster } from './roster-model.js';
+import { type LaneBy, normalizeLaneBy } from './swimlanes.js';
 import { themeStyles } from './theme.js';
 import { resolveBoard, toViewModel } from './view-model.js';
 import './boardy-diagnostics.js';
+import './boardy-graph.js';
+import './boardy-timeline.js';
 import type { BoardyDrawer } from './boardy-drawer.js';
 import './boardy-drawer.js';
+
+export const VIEWS = ['board', 'timeline', 'graph'] as const;
+export type View = (typeof VIEWS)[number];
+const VIEW_LABELS: Record<View, string> = { board: 'Board', timeline: 'Timeline', graph: 'Graph' };
+
+/** Unknown values fall back to the board view. */
+export function normalizeView(v: unknown): View {
+  return VIEWS.find((x) => x === v) ?? 'board';
+}
 
 /**
  * Placeholder `<boardy-board>` element. Real rendering arrives in later changes.
@@ -21,11 +33,13 @@ export class BoardyBoard extends LitElement {
     board: { attribute: false },
     now: { attribute: false },
     uri: { type: String },
+    view: { type: String, reflect: true },
     openTaskId: { state: true },
     tabStop: { state: true },
+    laneBy: { state: true },
   };
 
-  static override styles = [themeStyles, boardStyles, rosterStyles];
+  static override styles = [themeStyles, boardStyles, rosterStyles, tabStyles];
 
   declare source: string;
   /** Parsed model; takes precedence over `source`. */
@@ -34,10 +48,14 @@ export class BoardyBoard extends LitElement {
   declare now: Date | string | undefined;
   /** Document uri of the source, echoed in reveal events. */
   declare uri: string | undefined;
+  /** Active view: board | timeline | graph. */
+  declare view: string;
   /** Task whose detail drawer is open. */
   declare openTaskId: string | undefined;
   /** Card currently in the roving tab order. */
   declare tabStop: string | undefined;
+  /** Swimlane grouping of the board view; defaults to none. */
+  declare laneBy: LaneBy;
   /** Task whose card should regain focus after the drawer closes. */
   private returnFocusId: string | undefined;
   private focusDrawer = false;
@@ -45,6 +63,8 @@ export class BoardyBoard extends LitElement {
   constructor() {
     super();
     this.source = '';
+    this.view = 'board';
+    this.laneBy = 'none';
     new ClockController(this, () => this.now === undefined);
     this.addEventListener('click', (e) => this.activateCard(e));
     this.addEventListener('keydown', (e) => {
@@ -61,9 +81,9 @@ export class BoardyBoard extends LitElement {
   /** Opens the drawer for the card an event came from; controls inside a card keep their own role. */
   private activateCard(e: Event): void {
     for (const node of e.composedPath()) {
-      if (!(node instanceof HTMLElement)) continue;
+      if (!(node instanceof Element)) continue;
       if (node.matches('button, a, [data-drawer]')) return;
-      const id = node.dataset.taskId;
+      const id = (node as HTMLElement).dataset.taskId;
       if (id !== undefined) {
         this.openTaskId = id;
         this.returnFocusId = id;
@@ -79,13 +99,24 @@ export class BoardyBoard extends LitElement {
     this.openTaskId = undefined;
   }
 
-  /** Arrow keys on a focused card: Up/Down within its column, Left/Right to the adjacent column. */
+  /**
+   * Keyboard model for cards. There is one tab stop for the whole board (roving tabindex), shared
+   * across lanes. Arrow keys never leave the current lane: Up/Down move within a column, Left/Right
+   * to the adjacent non-empty column. PageUp/PageDown move between lanes, landing on the first card
+   * of the same column in the nearest non-empty lane in that direction, or on the first card of
+   * that lane when the column is empty there. Without lanes the whole board is a single scope.
+   */
   private navigate(e: KeyboardEvent): void {
     const key = e.key;
-    if (!['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(key)) return;
     const target = e.composedPath()[0];
     if (!(target instanceof HTMLElement) || target.dataset.taskId === undefined) return;
-    const columns = [...(this.shadowRoot?.querySelectorAll<HTMLElement>('[data-column-id]') ?? [])];
+    if (key === 'PageUp' || key === 'PageDown') {
+      this.navigateLane(e, target, key === 'PageDown' ? 1 : -1);
+      return;
+    }
+    if (!['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(key)) return;
+    const scope = target.closest('[data-lane]') ?? this.shadowRoot;
+    const columns = [...(scope?.querySelectorAll<HTMLElement>('[data-column-id]') ?? [])];
     const lists = columns.map((c) => [...c.querySelectorAll<HTMLElement>('[data-task-id]')]);
     const col = lists.findIndex((l) => l.includes(target));
     if (col < 0) return;
@@ -105,6 +136,81 @@ export class BoardyBoard extends LitElement {
     }
     e.preventDefault();
     if (next && next !== target) next.focus();
+  }
+
+  private navigateLane(e: KeyboardEvent, target: HTMLElement, step: number): void {
+    const lanes = [...(this.shadowRoot?.querySelectorAll<HTMLElement>('[data-lane]') ?? [])];
+    const from = lanes.findIndex((l) => l.contains(target));
+    if (from < 0) return;
+    const columnId = target.closest<HTMLElement>('[data-column-id]')?.dataset.columnId;
+    for (let i = from + step; i >= 0 && i < lanes.length; i += step) {
+      const lane = lanes[i];
+      const cards = [...(lane?.querySelectorAll<HTMLElement>('[data-task-id]') ?? [])];
+      const same = cards.find(
+        (c) => c.closest<HTMLElement>('[data-column-id]')?.dataset.columnId === columnId,
+      );
+      const next = same ?? cards[0];
+      if (next) {
+        e.preventDefault();
+        next.focus();
+        return;
+      }
+    }
+  }
+
+  private setLaneBy(by: LaneBy): void {
+    this.laneBy = normalizeLaneBy(by);
+  }
+
+  /** Changes the view from the tab control and tells the host. */
+  private selectView(view: View, focus = false): void {
+    if (view === normalizeView(this.view)) return;
+    this.view = view;
+    this.dispatchEvent(
+      new CustomEvent('boardy-view-change', { detail: { view }, bubbles: true, composed: true }),
+    );
+    if (focus) {
+      void this.updateComplete.then(() =>
+        this.shadowRoot?.querySelector<HTMLElement>(`[data-tab="${view}"]`)?.focus(),
+      );
+    }
+  }
+
+  private tabKeys(e: KeyboardEvent): void {
+    const i = VIEWS.indexOf(normalizeView(this.view));
+    let next: number;
+    if (e.key === 'ArrowRight') next = (i + 1) % VIEWS.length;
+    else if (e.key === 'ArrowLeft') next = (i + VIEWS.length - 1) % VIEWS.length;
+    else if (e.key === 'Home') next = 0;
+    else if (e.key === 'End') next = VIEWS.length - 1;
+    else return;
+    e.preventDefault();
+    e.stopPropagation();
+    this.selectView(VIEWS[next] as View, true);
+  }
+
+  private renderTabs(active: View) {
+    return html`<div class="tabs" role="tablist" aria-label="View" @keydown=${(e: KeyboardEvent) => this.tabKeys(e)}>
+      ${VIEWS.map(
+        (v) =>
+          html`<button type="button" role="tab" class="tab" data-tab=${v} id=${`tab-${v}`} aria-selected=${v === active} aria-controls="view-panel" tabindex=${v === active ? 0 : -1} @click=${() => this.selectView(v)}>${VIEW_LABELS[v]}</button>`,
+      )}
+    </div>`;
+  }
+
+  private renderView(active: View, vm: ReturnType<typeof toViewModel>, model: Board) {
+    if (active === 'timeline')
+      return html`<boardy-timeline data-view="timeline" .board=${model} .now=${this.now}></boardy-timeline>`;
+    if (active === 'graph')
+      return html`<boardy-graph data-view="graph" .board=${model} .now=${this.now}></boardy-graph>`;
+    return html`<div data-view="board">${renderColumns(
+      vm,
+      model,
+      (card) => this.reveal(card.id, card.line),
+      tabStopId(vm, this.tabStop),
+      normalizeLaneBy(this.laneBy),
+      (by) => this.setLaneBy(by),
+    )}${renderRoster(toRoster(model, vm))}</div>`;
   }
 
   private reveal(taskId: string, line: number): void {
@@ -161,10 +267,11 @@ export class BoardyBoard extends LitElement {
     const model = resolveBoard({ source: this.source, board: this.board });
     const { errors, warnings } = splitDiagnostics(model, new Date(this.now ?? Date.now()));
     const vm = toViewModel(model, new Date(this.now ?? Date.now()));
+    const active = normalizeView(this.view);
     return html`<boardy-diagnostics .errors=${errors} .warnings=${warnings}></boardy-diagnostics>
       <h2>${vm.header.title}</h2>
-      ${renderColumns(vm, model, (card) => this.reveal(card.id, card.line), tabStopId(vm, this.tabStop))}
-      ${renderRoster(toRoster(model, vm))}
+      ${this.renderTabs(active)}
+      <div id="view-panel" role="tabpanel" aria-labelledby=${`tab-${active}`}>${this.renderView(active, vm, model)}</div>
       <boardy-drawer
         .task=${model.tasks.find((t) => t.id === this.openTaskId)}
         .lines=${model.cst.lines}

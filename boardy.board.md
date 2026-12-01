@@ -1,7 +1,7 @@
 ---
 boardy: 1
 title: Boardy OpenSpec build
-x-prefixes: { add-board-format: ABF, add-cli: AC, add-jetbrains-plugin: AJP, add-renderer: AR, add-vscode-extension: AVE, bootstrap-dev-workflow: BDW, fix-dogfooding-gaps: FDG, harden-jetbrains-platform: HJP }
+x-prefixes: { add-board-format: ABF, add-cli: AC, add-jetbrains-plugin: AJP, add-renderer: AR, add-renderer-views: ARV, add-vscode-extension: AVE, bootstrap-dev-workflow: BDW, fix-dogfooding-gaps: FDG, harden-jetbrains-platform: HJP }
 agents:
   haiku-1: { model: haiku, role: scaffolding }
   sonnet-1: { model: sonnet, role: implementation }
@@ -1342,4 +1342,143 @@ Log:
 - 2026-12-01T00:24:17Z opus-1: GREEN: verify-plugin passes with failureLevel gates, IC-242 and IU-253 both Compatible, no deprecated-usages.txt for either; test passes 17/17 scenarios in reports/bdd.json, 0 skipped; RevealMessageParserTest 17/17 (6 new strictness tests). Parser keeps default-strict JsonReader (no setLenient) instead of JsonParser.parseString, which is lenient and loses duplicate keys. instrumentCode=false; removed stale build/instrumented.
 - 2026-12-01T00:24:17Z opus-1: sent to review
 - 2026-12-01T00:24:34Z opus-1: done
+
+### ARV-101 View switcher
+status: done
+agent: sonnet-1
+group: add-renderer-views
+updated: 2026-12-01T00:29:26Z
+x-model: sonnet
+x-openspec: add-renderer-views#1.1
+
+View switcher (`view` property/attribute, tablist, `boardy-view-change`, unknown→board) with timeline and graph placeholders. Gherkin first: "Switch to timeline", "Host selects view", "Unknown view falls back"
+
+verify: scenarios pass and the existing renderer bdd stays green
+
+Log:
+- 2026-12-01T00:27:56Z sonnet-1: claimed
+- 2026-12-01T00:28:47Z sonnet-1: red: 3 views.feature scenarios fail (no view support), 42 others pass
+- 2026-12-01T00:29:02Z sonnet-1: green: build, unit, typecheck, bdd 45/45, trace 0 misses, biome, size-check ok
+- 2026-12-01T00:29:02Z sonnet-1: sent to review
+- 2026-12-01T00:29:26Z sonnet-1: done
+
+### ARV-201 `swimlanes.ts` pure model plus the lane selector UI in the board view
+status: done
+agent: sonnet-1
+depends: ARV-101
+group: add-renderer-views
+updated: 2026-12-01T00:33:40Z
+x-model: sonnet
+x-openspec: add-renderer-views#2.1
+
+`swimlanes.ts` pure model plus the lane selector UI in the board view. Unit tests first for ordering and "(none)". Gherkin: "Lanes by agent", "Lanes by group keep columns"
+
+verify: scenarios and unit tests pass, and keyboard nav still passes
+
+Log:
+- 2026-12-01T00:29:29Z sonnet-1: claimed
+- 2026-12-01T00:30:58Z sonnet-1: RED: toLanes unit tests and Lanes by agent / Lanes by group keep columns scenarios fail (no implementation)
+- 2026-12-01T00:33:28Z sonnet-1: GREEN: toLanes unit tests + both swimlane scenarios pass; keyboard/axe scenarios pass; size-check, trace literals 0 misses, biome clean. Remaining failures belong to graph/timeline work.
+- 2026-12-01T00:33:28Z sonnet-1: sent to review
+- 2026-12-01T00:33:40Z sonnet-1: done
+
+### ARV-301 `timeline-model.ts`
+status: done
+agent: sonnet-1
+depends: ARV-101
+group: add-renderer-views
+updated: 2026-12-01T00:33:03Z
+x-model: sonnet
+x-openspec: add-renderer-views#3.1
+
+`timeline-model.ts` (merge, sort, UTC day groups, relative time, filters, 500 cap) and the timeline component (entry opens drawer). Unit tests first. Gherkin: "Merged newest first", "Relative time", "Filter by agent", "Entry opens drawer"
+
+verify: scenarios and unit tests pass
+
+Log:
+- 2026-12-01T00:29:29Z sonnet-1: claimed
+- 2026-12-01T00:30:10Z sonnet-1: red: timeline-model unit tests + timeline.feature written first
+- 2026-12-01T00:32:57Z sonnet-1: green: timeline model+component, 4 scenarios pass, all gates clean
+- 2026-12-01T00:32:58Z sonnet-1: sent to review
+- 2026-12-01T00:33:03Z sonnet-1: done
+
+### ARV-401 `graph-layout.ts`: cycle breaking, longest-path layering, barycentric…
+status: done
+agent: opus-1
+group: add-renderer-views
+updated: 2026-12-01T00:31:33Z
+x-model: opus
+x-openspec: add-renderer-views#4.1
+
+`graph-layout.ts`: cycle breaking, longest-path layering, barycentric ordering, grid placement, critical path DP. Unit tests and a fast-check property (every non-cycle edge goes from a lower layer to a higher one; the critical path is a valid chain of not-done tasks)
+
+verify: tests pass and layout of 500 nodes takes under 20ms
+
+Log:
+- 2026-12-01T00:27:55Z opus-1: claimed
+- 2026-12-01T00:29:16Z opus-1: red: graph-layout.test.ts (scenarios, cycle/self/unknown/empty, fast-check property, 500-node perf) fails 13/16 against stub
+- 2026-12-01T00:30:30Z opus-1: green: graph-layout.ts 16/16 tests pass (property 300 runs, 500-node perf <20ms median), 100% coverage, typecheck+biome clean for graph-layout; remaining suite failures are in-flight swimlanes/timeline work
+- 2026-12-01T00:30:30Z opus-1: sent to review
+- 2026-12-01T00:30:59Z opus-1: red: min-2 critical path rule; new 'no chain means no critical path' test, self-dep and property updated, 3 fail
+- 2026-12-01T00:31:17Z opus-1: green: critical path needs >=2 tasks; 17/17 pass, 100% coverage, typecheck+biome clean for graph-layout
+- 2026-12-01T00:31:17Z opus-1: sent to review
+- 2026-12-01T00:31:33Z opus-1: done
+
+### ARV-402 Graph component
+status: done
+agent: sonnet-1
+depends: ARV-101, ARV-401
+group: add-renderer-views
+updated: 2026-12-01T00:35:31Z
+x-model: sonnet
+x-openspec: add-renderer-views#4.2
+
+Graph component (Lit svg, state classes, critical highlight, cycle edge style, roving focus, Enter opens drawer). Gherkin first: "Layers follow dependencies", "Critical path highlighted", "Done tasks break the critical path", "Cycle drawn safely", "Node opens drawer"
+
+verify: scenarios pass
+
+Log:
+- 2026-12-01T00:31:36Z sonnet-1: claimed
+- 2026-12-01T00:33:08Z sonnet-1: red: graph.feature six scenarios fail against placeholder (no graph nodes rendered)
+- 2026-12-01T00:35:18Z sonnet-1: green: 6 graph scenarios pass; build/test/bdd/typecheck/biome/size-check 54.0KB ok
+- 2026-12-01T00:35:18Z sonnet-1: sent to review
+- 2026-12-01T00:35:31Z sonnet-1: done
+
+### ARV-501 Extend the guardrails to the new views: the axe audit per view, the…
+status: done
+agent: sonnet-1
+depends: ARV-201, ARV-301, ARV-402
+group: add-renderer-views
+updated: 2026-12-01T00:37:26Z
+x-model: sonnet
+x-openspec: add-renderer-views#5.1
+
+Extend the guardrails to the new views: the axe audit per view, the zero-network and CSP scenarios with each view open, the size-check budget, and the performance fixture. Gherkin first: "Large board views render fast"
+
+verify: renderer bdd and size-check pass, and the axe audit is clean on all views
+
+Log:
+- 2026-12-01T00:35:34Z sonnet-1: claimed
+- 2026-12-01T00:35:59Z sonnet-1: red: bddgen fails, missing steps for 'Large board views render fast'
+- 2026-12-01T00:37:10Z sonnet-1: green: bdd x2 pass; fixed lane .board axe scrollable-region-focusable (tabindex+group); medians timeline ~28ms graph ~21ms
+- 2026-12-01T00:37:15Z sonnet-1: sent to review
+- 2026-12-01T00:37:26Z sonnet-1: done
+
+### ARV-502 Document views, swimlanes, the `view` attribute and the `boardy-view-change`…
+status: done
+agent: haiku-1
+depends: ARV-501
+group: add-renderer-views
+updated: 2026-12-01T00:38:59Z
+x-model: haiku
+x-openspec: add-renderer-views#5.2
+
+Document views, swimlanes, the `view` attribute and the `boardy-view-change` event in packages/renderer/README.md and docs/cli.md (`boardy view`)
+
+verify: the README snippet runs in the harness
+
+Log:
+- 2026-12-01T00:37:29Z haiku-1: claimed
+- 2026-12-01T00:38:53Z haiku-1: sent to review
+- 2026-12-01T00:38:59Z haiku-1: done
 

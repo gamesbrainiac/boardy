@@ -25,7 +25,7 @@ The renderer is built from Lit components (`boardy-board`, `board-view`, `boardy
   4. Place nodes on a fixed grid.
 
   This is roughly O(V+E) per sweep, and fine for hundreds of tasks.
-- **Critical path.** Take the longest chain, by node count, over the not-done subgraph, computed by DP on the acyclic graph (cycle edges removed). Ties break by file order of the chain's first node. Done and cancelled tasks are excluded, which is what makes "done tasks break the path" hold.
+- **Critical path.** Take the longest chain, by node count, over the not-done subgraph, computed by DP on the acyclic graph (cycle edges removed). Ties break by file order of the chain's first node. A chain shorter than two tasks is not a path, so a board without dependencies highlights nothing. Done and cancelled tasks are excluded, which is what makes "done tasks break the path" hold.
 - **SVG under CSP.** Lit `svg` templates. Geometry goes in SVG attributes (`x`, `y`, `d`), which the CSP allows. Colour comes from classes bound to `--boardy-*` tokens. Nothing sets inline styles.
 - **Accessibility.** Graph nodes are `<g role="button" tabindex>` with a roving tabindex in layer order, an `aria-label` of "T-003 Title, state, on critical path", and Enter to open. The tab control uses `role="tablist"`. The axe audit covers each view.
 - **Timeline.** Malformed log lines are excluded, and core already flags them (BD103). Day separators use UTC. Relative time uses compact units: `s`, `m`, `h`, `d`. The view renders up to 500 entries, then offers a "Show more" button.

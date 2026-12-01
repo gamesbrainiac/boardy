@@ -10,6 +10,8 @@ interface BoardWorld {
   source: string;
   /** Fixed clock value passed to the component, when a scenario sets one. */
   now?: string;
+  /** Attributes set on the element before it is mounted. */
+  attrs?: Record<string, string>;
 }
 
 /** State of one spawned `boardy view` process for the live-preview scenarios. */
