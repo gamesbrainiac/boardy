@@ -36,6 +36,72 @@ Acceptance:
 
 Tasks can carry dependencies, priorities, acceptance checklists, a log, and a lease that expires if the agent holding the task goes quiet. The full format is in [docs/format.md](docs/format.md), and there are more boards in [examples/](examples/).
 
+## Features
+
+The screenshots below show `boardy view` rendering a copy of [examples/feature-team.board.md](examples/feature-team.board.md). The VS Code extension and the JetBrains plugin embed the same renderer, so the board looks the same there.
+
+### Live kanban board
+
+The board re-renders whenever the file changes, so you see agents claim, move and finish tasks as it happens. Each card shows the task's state, group, priority, acceptance progress and the agent holding it. The header counts tasks by state, and columns show their WIP limit. The preview is read-only: it never edits the board.
+
+![Board view with columns, task cards and the agent roster](docs/images/board.png)
+
+### Derived task states
+
+Boardy works out each task's state from the file rather than trusting a label. A task is `blocked` while its dependencies are unfinished, and a claimed task turns `stale` when its lease runs out, which tells you an agent has gone quiet and the task can be reclaimed.
+
+### Agent roster and token usage
+
+The roster lists every registered agent with its model, role, current task and whether it is active or stale. If agents record their token usage, the roster shows the running total for each one.
+
+### Swimlanes
+
+Split the board into lanes by group or by agent to see who is working on what.
+
+![Board view split into lanes by group](docs/images/lanes.png)
+
+### Task details
+
+Open a card to see the full task: its fields, description, acceptance checklist and log. From there you can jump to the task's line in the markdown source.
+
+![Task drawer showing fields, acceptance checklist and log](docs/images/task-drawer.png)
+
+### Activity timeline
+
+The timeline gathers every log entry on the board into one feed, newest first, with filters for agent and group.
+
+![Timeline view listing log entries by day](docs/images/timeline.png)
+
+### Dependency graph
+
+The graph draws tasks as nodes and dependencies as arrows, coloured by state. It highlights the critical path, which is the longest chain of unfinished tasks, and marks dependency cycles.
+
+![Graph view with the critical path highlighted](docs/images/graph.png)
+
+### Replay
+
+Replay steps through the board's history on the graph, one log entry at a time. Play it back at 1×, 2× or 4× speed, or scrub to any point to see who did what and when.
+
+![Graph view in replay mode, part-way through the history](docs/images/replay.png)
+
+### Agent-safe CLI
+
+- **Atomic claims.** `boardy next --claim` picks the best ready task and claims it in one step, so two agents never take the same task.
+- **Leases.** A claim holds a lease that the agent extends with `boardy heartbeat`. If the agent stops, the lease expires and another agent can pick the task up.
+- **Locked, atomic writes.** Every command takes an exclusive lock on the board and writes the file atomically, so concurrent agents cannot corrupt it.
+- **Machine-readable output.** Every command accepts `--json` and uses distinct exit codes for validation errors, usage errors, conflicts, lock timeouts and missing tasks.
+- **Automatic bookkeeping.** Each change appends a timestamped log entry to the task it touches.
+
+### Validation
+
+`boardy validate` checks a board for problems such as duplicate ids, unknown dependencies, dependency cycles and invalid field values. Every diagnostic has a code and a line number, and all of them are explained in [docs/diagnostics.md](docs/diagnostics.md). The VS Code extension reports the same diagnostics in the editor.
+
+### Editor integrations
+
+- **VS Code:** a preview beside the source, diagnostics in the Problems panel and a status bar summary.
+- **JetBrains IDEs:** a split editor with the source on one side and the board on the other, themed to match the IDE.
+- **Any other editor:** `boardy view` serves the same live board in a browser, on localhost only.
+
 ## What is in the repo
 
 | Package              | What it is                                                                                              |
