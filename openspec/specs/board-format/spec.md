@@ -260,3 +260,16 @@ The core SHALL derive a board's history as events `{ timestamp, taskId, agent, k
 - **GIVEN** T-003 in a done-kind column with no Log section
 - **WHEN** the board history is reconstructed
 - **THEN** T-003 is reported as having unknown history
+
+### Requirement: Agent token count
+An agent registry entry MAY include `tokens`, a non-negative integer count of tokens that agent has spent. Registry edits SHALL write it after `model`, `role`, and `name`, and SHALL preserve it when other fields of the entry are updated.
+
+#### Scenario: Token count parsed
+- **GIVEN** `agents: { sonnet-1: { model: sonnet, tokens: 1834221 } }`
+- **WHEN** the board is parsed
+- **THEN** agent `sonnet-1` has tokens 1834221
+
+#### Scenario: Token count kept on update
+- **GIVEN** `agents: { sonnet-1: { model: sonnet, tokens: 500 } }`
+- **WHEN** agent `sonnet-1` is updated with role `implementation`
+- **THEN** its entry is `sonnet-1: { model: sonnet, role: implementation, tokens: 500 }`
