@@ -18,11 +18,11 @@ import type { Board, DerivedState } from '@boardy/core';
 /** Outer margin around the graph, in px. */
 export const GRAPH_PADDING = 16;
 /** Horizontal distance between layer columns, in px. */
-export const GRAPH_COL_WIDTH = 220;
+export const GRAPH_COL_WIDTH = 268;
 /** Vertical distance between rows within a layer, in px. */
 export const GRAPH_ROW_HEIGHT = 56;
 /** Node box width, in px. */
-export const GRAPH_NODE_WIDTH = 160;
+export const GRAPH_NODE_WIDTH = 212;
 /** Node box height, in px. */
 export const GRAPH_NODE_HEIGHT = 36;
 

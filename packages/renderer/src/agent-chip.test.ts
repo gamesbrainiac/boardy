@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { agentColor, agentHue, fnv1a, initials } from './agent-chip.js';
+import { agentColor, agentColors, agentHue, fnv1a, initials } from './agent-chip.js';
 
 describe('fnv1a', () => {
   it('matches the published 32-bit FNV-1a test vectors', () => {
@@ -43,5 +43,28 @@ describe('initials', () => {
   it('falls back to ? when nothing alphanumeric remains', () => {
     expect(initials('')).toBe('?');
     expect(initials('--')).toBe('?');
+  });
+});
+
+describe('agentColors', () => {
+  const lum = (rgb: string) => {
+    const [r, g, b] = (rgb.match(/\d+/g) ?? []).map(Number).map((c) => {
+      const v = c / 255;
+      return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * (r ?? 0) + 0.7152 * (g ?? 0) + 0.0722 * (b ?? 0);
+  };
+
+  it('clamps luminance per theme for every hue', () => {
+    for (let i = 0; i < 400; i++) {
+      const { light, dark } = agentColors(`agent-${i}`);
+      // White text on the light colour and dark text on the dark colour both reach 4.5:1.
+      expect(1.05 / (lum(light) + 0.05)).toBeGreaterThanOrEqual(4.5);
+      expect((lum(dark) + 0.05) / (0.0085 + 0.05)).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
+  it('is deterministic', () => {
+    expect(agentColors('backend-1')).toEqual(agentColors('backend-1'));
   });
 });

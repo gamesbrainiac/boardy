@@ -33,11 +33,30 @@ export class BoardyDiagnostics extends LitElement {
     themeStyles,
     css`
     :host { display: block; }
+    .wrap { padding: 12px 24px 0; font-size: 13px; }
+    @media (max-width: 899px) { .wrap { padding: 12px 16px 0; } }
     ul { margin: 0.25rem 0; padding-left: 1.25rem; }
-    .errors { border: 1px solid var(--_error-border); background: var(--_error-bg); color: var(--_error-fg); padding: 0.5rem 0.75rem; border-radius: 4px; }
-    .warnings { margin-top: 0.5rem; color: var(--_warning-fg); }
+    .errors { border: 1px solid var(--_error-border); border-left-width: 3px; background: var(--_error-bg); color: var(--_error-fg); padding: 8px 12px; border-radius: var(--_radius); }
+    .warnings { position: relative; color: var(--_warning-fg); font-size: 12px; }
+    :host(.pill) .wrap { padding: 0; }
+    summary {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 2px 10px; border: 1px solid var(--_border); border-radius: 999px;
+      list-style: none; line-height: 1.35;
+    }
+    summary::-webkit-details-marker { display: none; }
+    summary::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--_stale); }
+    summary:hover { border-color: var(--_muted); }
+    summary:focus-visible { outline: 2px solid var(--_accent); outline-offset: 2px; }
+    .warnings[open] ul {
+      position: absolute; z-index: 5; top: calc(100% + 6px); left: 0;
+      width: max-content; max-width: min(520px, 80vw); max-height: 50vh; overflow: auto;
+      margin: 0; padding: 8px 12px 8px 28px; color: var(--_fg);
+      background: var(--_surface); border: 1px solid var(--_border); border-radius: var(--_radius);
+    }
     summary { cursor: pointer; }
-    code { font-weight: 600; }
+    li + li { margin-top: 4px; }
+    code { font-family: inherit; font-weight: 600; }
   `,
   ];
 
@@ -57,7 +76,7 @@ export class BoardyDiagnostics extends LitElement {
   override render() {
     const { errors, warnings } = this;
     if (errors.length === 0 && warnings.length === 0) return nothing;
-    return html`
+    return html`<div class="wrap">
       ${
         errors.length > 0
           ? html`<div class="errors" role="alert">
@@ -74,7 +93,7 @@ export class BoardyDiagnostics extends LitElement {
             </details>`
           : nothing
       }
-    `;
+    </div>`;
   }
 }
 

@@ -1,6 +1,14 @@
 import type { Board } from '@boardy/core';
 import { html, LitElement, nothing } from 'lit';
-import { boardStyles, renderColumns, tabStopId, tabStyles } from './board-view.js';
+import {
+  boardStyles,
+  renderColumns,
+  renderLaneControl,
+  renderSummary,
+  sharedStyles,
+  tabStopId,
+  tabStyles,
+} from './board-view.js';
 import { emptyState, splitDiagnostics } from './boardy-diagnostics.js';
 import { renderRoster, rosterStyles } from './boardy-roster.js';
 import { ClockController } from './clock.js';
@@ -39,7 +47,7 @@ export class BoardyBoard extends LitElement {
     laneBy: { state: true },
   };
 
-  static override styles = [themeStyles, boardStyles, rosterStyles, tabStyles];
+  static override styles = [themeStyles, sharedStyles, boardStyles, rosterStyles, tabStyles];
 
   declare source: string;
   /** Parsed model; takes precedence over `source`. */
@@ -203,14 +211,13 @@ export class BoardyBoard extends LitElement {
       return html`<boardy-timeline data-view="timeline" .board=${model} .now=${this.now}></boardy-timeline>`;
     if (active === 'graph')
       return html`<boardy-graph data-view="graph" .board=${model} .now=${this.now}></boardy-graph>`;
-    return html`<div data-view="board">${renderColumns(
+    return html`<div class="layout" data-view="board"><div class="lanes">${renderColumns(
       vm,
       model,
       (card) => this.reveal(card.id, card.line),
       tabStopId(vm, this.tabStop),
       normalizeLaneBy(this.laneBy),
-      (by) => this.setLaneBy(by),
-    )}${renderRoster(toRoster(model, vm))}</div>`;
+    )}</div>${renderRoster(toRoster(model, vm))}</div>`;
   }
 
   private reveal(taskId: string, line: number): void {
@@ -227,6 +234,7 @@ export class BoardyBoard extends LitElement {
       const model = resolveBoard({ source: this.source, board: this.board });
       if (!model.tasks.some((t) => t.id === this.openTaskId)) this.openTaskId = undefined;
     }
+    this.toggleAttribute('drawer-open', this.openTaskId !== undefined);
     // A card that changes column is a new node; remember focus by task id to restore it.
     const active = this.shadowRoot?.activeElement;
     const card = active?.closest('[data-task-id]');
@@ -237,7 +245,47 @@ export class BoardyBoard extends LitElement {
         : undefined;
   }
 
+  private headerObserver: ResizeObserver | undefined;
+
+  /** Publishes the sticky header's height as --_header-h so sticky content can sit below it. */
+  override firstUpdated(): void {
+    // Scroll does not bubble; a capturing listener on the shadow root sees every column row.
+    this.shadowRoot?.addEventListener('scroll', this.markOverflow, true);
+    const header = this.shadowRoot?.querySelector<HTMLElement>('.header');
+    if (header === null || header === undefined || typeof ResizeObserver === 'undefined') return;
+    this.headerObserver = new ResizeObserver(() =>
+      this.style.setProperty('--_header-h', `${header.offsetHeight}px`),
+    );
+    this.headerObserver.observe(header);
+  }
+
+  /** Marks each column row that scrolls horizontally, by the side(s) with hidden content. */
+  private markOverflow = (): void => {
+    for (const row of this.shadowRoot?.querySelectorAll<HTMLElement>('.board') ?? []) {
+      const max = row.scrollWidth - row.clientWidth;
+      const start = row.scrollLeft > 1;
+      const end = max - row.scrollLeft > 1;
+      const value = start && end ? 'both' : start ? 'start' : end ? 'end' : undefined;
+      if (value === undefined) row.removeAttribute('data-overflow');
+      else if (row.dataset.overflow !== value) row.dataset.overflow = value;
+    }
+  };
+
+  override disconnectedCallback(): void {
+    window.removeEventListener('resize', this.markOverflow);
+    super.disconnectedCallback();
+    this.headerObserver?.disconnect();
+    this.headerObserver = undefined;
+  }
+
+  override connectedCallback(): void {
+    super.connectedCallback();
+    window.addEventListener('resize', this.markOverflow);
+    if (this.hasUpdated && this.headerObserver === undefined) this.firstUpdated();
+  }
+
   override updated(): void {
+    this.markOverflow();
     if (this.focusDrawer && this.openTaskId !== undefined) {
       this.focusDrawer = false;
       const drawer = this.shadowRoot?.querySelector<BoardyDrawer>('boardy-drawer');
@@ -268,16 +316,32 @@ export class BoardyBoard extends LitElement {
     const { errors, warnings } = splitDiagnostics(model, new Date(this.now ?? Date.now()));
     const vm = toViewModel(model, new Date(this.now ?? Date.now()));
     const active = normalizeView(this.view);
-    return html`<boardy-diagnostics .errors=${errors} .warnings=${warnings}></boardy-diagnostics>
-      <h2>${vm.header.title}</h2>
-      ${this.renderTabs(active)}
-      <div id="view-panel" role="tabpanel" aria-labelledby=${`tab-${active}`}>${this.renderView(active, vm, model)}</div>
+    return html`<boardy-diagnostics .errors=${errors} .warnings=${[]}></boardy-diagnostics>
+      <header class="header">
+        <div class="header-row">
+          <div class="title-group">
+            <h2 class="title">${vm.header.title}</h2>
+            <boardy-diagnostics class="pill" .errors=${[]} .warnings=${warnings}></boardy-diagnostics>
+          </div>
+          ${renderSummary(vm.header)}
+        </div>
+        <div class="toolbar">
+          ${this.renderTabs(active)}
+          ${
+            active === 'board'
+              ? renderLaneControl(normalizeLaneBy(this.laneBy), (by) => this.setLaneBy(by))
+              : nothing
+          }
+        </div>
+      </header>
+      <div class="content" id="view-panel" role="tabpanel" aria-labelledby=${`tab-${active}`}>
+        ${model.tasks.length === 0 ? emptyState() : nothing}${this.renderView(active, vm, model)}
+      </div>
       <boardy-drawer
         .task=${model.tasks.find((t) => t.id === this.openTaskId)}
         .lines=${model.cst.lines}
         @drawer-close=${() => this.closeDrawer()}
-      ></boardy-drawer>
-      ${model.tasks.length === 0 ? emptyState() : nothing}`;
+      ></boardy-drawer>`;
   }
 }
 

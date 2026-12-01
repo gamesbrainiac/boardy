@@ -1,4 +1,31 @@
+/*
+ * Host page stylesheet, shipped as boardy-renderer.css and linked by `boardy view`, the VS Code
+ * webview and the JetBrains page. It makes the page edge to edge: no body margin or padding and
+ * the board's background behind everything, using the same token chain as the component.
+ */
+:root {
+  color-scheme: light dark;
+}
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background: var(--boardy-bg, var(--vscode-editor-background, light-dark(#f6f7f9, #14171c)));
+}
 boardy-board {
   display: block;
-  font-family: system-ui, sans-serif;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+.boardy-host-notice {
+  margin: 0;
+  padding: 10px 24px;
+  font:
+    13px / 1.35 system-ui,
+    -apple-system,
+    "Segoe UI",
+    sans-serif;
+  color: var(--boardy-fg, var(--vscode-editor-foreground, light-dark(#1c2230, #e4e7ec)));
+  border-bottom: 1px solid
+    var(--boardy-border, var(--vscode-panel-border, light-dark(#dce0e6, #2a2f38)));
 }

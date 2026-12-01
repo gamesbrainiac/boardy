@@ -2,6 +2,7 @@ import type { Board } from '@boardy/core';
 import { css, html, LitElement, nothing } from 'lit';
 import { ref } from 'lit/directives/ref.js';
 import { chipColorRef, initials } from './agent-chip.js';
+import { sharedStyles } from './board-view.js';
 import { ClockController } from './clock.js';
 import { themeStyles } from './theme.js';
 import { TIMELINE_CAP, toTimeline } from './timeline-model.js';
@@ -18,33 +19,54 @@ export class BoardyTimeline extends LitElement {
 
   static override styles = [
     themeStyles,
+    sharedStyles,
     css`
       :host {
         display: block;
-        padding: var(--_space);
+        max-width: 960px;
       }
       .filters {
         display: flex;
-        gap: var(--_space);
-        margin-bottom: var(--_space);
+        flex-wrap: wrap;
+        gap: 8px 16px;
+        margin-bottom: 8px;
+        font-size: 12px;
+        color: var(--_muted);
+      }
+      label {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
       }
       select,
       .more {
         font: inherit;
+        font-size: 12px;
         color: var(--_fg);
-        background: var(--_bg);
+        background: var(--_surface);
         border: 1px solid var(--_border);
         border-radius: var(--_radius);
-        padding: 2px var(--_space);
+        padding: 3px 8px;
       }
       .more {
         cursor: pointer;
+        margin-top: 16px;
+      }
+      section + section {
+        margin-top: 8px;
       }
       h3 {
-        margin: var(--_space) 0 4px;
-        font-size: 1em;
+        position: sticky;
+        top: var(--_header-h, 0px);
+        z-index: 1;
+        margin: 0;
+        padding: 10px 0 6px;
+        font-size: 12px;
+        font-weight: 600;
         color: var(--_muted);
+        background: var(--_bg);
         border-bottom: 1px solid var(--_border);
+        font-variant-numeric: tabular-nums;
       }
       ul {
         list-style: none;
@@ -53,41 +75,46 @@ export class BoardyTimeline extends LitElement {
       }
       .entry {
         display: grid;
-        grid-template-columns: auto auto auto auto 1fr;
-        align-items: center;
-        gap: var(--_space);
-        padding: 4px var(--_space);
-        border-radius: var(--_radius);
+        grid-template-columns: 4.6em 4.4em 5.6em 2.2em minmax(0, 1fr);
+        align-items: baseline;
+        gap: 12px;
+        padding: 7px 8px 7px 14px;
+        border-left: 2px solid var(--_agent);
         cursor: pointer;
       }
-      .entry:hover,
-      .entry:focus-visible {
-        background: var(--_card-bg);
-      }
-      .entry:focus-visible {
-        outline: 2px solid var(--_accent);
+      .entry:hover {
+        background: var(--_surface);
       }
       .time,
       .relative {
         color: var(--_muted);
+        font-size: 12px;
         font-variant-numeric: tabular-nums;
+      }
+      .time {
+        color: var(--_fg);
       }
       .task-id {
         font-weight: 600;
+        font-size: 12px;
+        font-variant-numeric: tabular-nums;
       }
       .chip {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        min-width: 2em;
-        padding: 0 4px;
-        border-radius: 999px;
-        font-size: 0.85em;
-        color: var(--_chip-fg);
-        background: light-dark(var(--chip-color), hsl(from var(--chip-color) h s 68%));
+        justify-self: start;
+      }
+      .message {
+        overflow-wrap: anywhere;
       }
       .empty {
         color: var(--_muted);
+      }
+      @media (max-width: 599px) {
+        .entry {
+          grid-template-columns: 4.6em 5.6em 2.2em minmax(0, 1fr);
+        }
+        .relative {
+          display: none;
+        }
       }
     `,
   ];
@@ -149,11 +176,11 @@ export class BoardyTimeline extends LitElement {
             ${d.entries.map(
               (
                 e,
-              ) => html`<li class="entry" data-entry data-task-id=${e.taskId} tabindex="0" @keydown=${(ev: KeyboardEvent) => this.onKey(ev)}>
+              ) => html`<li class="entry agent" data-entry data-task-id=${e.taskId} tabindex="0" @keydown=${(ev: KeyboardEvent) => this.onKey(ev)} ${ref(chipColorRef(e.agent))}>
                 <span class="time" title=${e.timestamp}>${e.time}</span>
                 <span class="relative" data-relative>${e.relative}</span>
-                <span class="chip" data-agent=${e.agent} role="img" aria-label=${`Agent ${e.agent}`} ${ref(chipColorRef(e.agent))}><span aria-hidden="true">${initials(e.agent)}</span></span>
                 <span class="task-id">${e.taskId}</span>
+                <span class="chip agent" data-agent=${e.agent} role="img" aria-label=${`Agent ${e.agent}`}><span aria-hidden="true">${initials(e.agent)}</span></span>
                 <span class="message">${e.message}</span>
               </li>`,
             )}

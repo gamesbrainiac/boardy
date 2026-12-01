@@ -1,6 +1,6 @@
 import { parse } from '@boardy/core';
 import { describe, expect, it } from 'vitest';
-import { logNewestFirst, taskBodyMarkdown } from './boardy-drawer.js';
+import { logNewestFirst, shortTime, taskBodyMarkdown } from './boardy-drawer.js';
 
 const board = parse(
   [
@@ -73,5 +73,13 @@ describe('logNewestFirst', () => {
       { timestamp: '2026-01-01T00:00:00Z', agent: 'y', message: '', line: 2 },
     ];
     expect(logNewestFirst(entries).map((e) => e.agent)).toEqual(['y', 'x']);
+  });
+});
+
+describe('shortTime', () => {
+  it('shortens UTC timestamps and keeps anything else as written', () => {
+    expect(shortTime('2026-11-30T21:04:00Z')).toBe('2026-11-30 21:04 UTC');
+    expect(shortTime('2026-11-30T21:04Z')).toBe('2026-11-30 21:04 UTC');
+    expect(shortTime('2026-11-30T21:04:00+02:00')).toBe('2026-11-30T21:04:00+02:00');
   });
 });

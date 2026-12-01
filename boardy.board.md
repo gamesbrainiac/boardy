@@ -1,7 +1,7 @@
 ---
 boardy: 1
 title: Boardy OpenSpec build
-x-prefixes: { add-board-format: ABF, add-cli: AC, add-jetbrains-plugin: AJP, add-renderer: AR, add-renderer-views: ARV, add-vscode-extension: AVE, bootstrap-dev-workflow: BDW, fix-dogfooding-gaps: FDG, harden-jetbrains-platform: HJP }
+x-prefixes: { add-board-format: ABF, add-cli: AC, add-jetbrains-plugin: AJP, add-renderer: AR, add-renderer-views: ARV, add-vscode-extension: AVE, bootstrap-dev-workflow: BDW, fix-dogfooding-gaps: FDG, harden-jetbrains-platform: HJP, polish-renderer-design: PRD }
 agents:
   haiku-1: { model: haiku, role: scaffolding }
   sonnet-1: { model: sonnet, role: implementation }
@@ -1481,4 +1481,31 @@ Log:
 - 2026-12-01T00:37:29Z haiku-1: claimed
 - 2026-12-01T00:38:53Z haiku-1: sent to review
 - 2026-12-01T00:38:59Z haiku-1: done
+
+### PRD-101 Implement the design.md visual system across the renderer
+status: done
+agent: opus-1
+group: polish-renderer-design
+updated: 2026-12-01T01:20:35Z
+x-model: opus
+x-openspec: polish-renderer-design#1.1
+
+Implement the design.md visual system across the renderer (tokens, header, board, cards, lanes, roster rail, drawer sheet, timeline, graph) and the edge-to-edge host pages (`boardy view`, VS Code webview, JetBrains index.html). Iterate with dark and light screenshots of `boardy view` on the repo's own boardy.board.md at 1440px and 800px
+
+verify: renderer test, bdd (axe included) and size-check pass, VS Code and JetBrains suites pass, `pnpm verify` passes, and the before/after screenshots are attached in the report
+
+Log:
+- 2026-12-01T00:53:34Z opus-1: claimed
+- 2026-12-01T01:03:21Z opus-1: heartbeat
+- 2026-12-01T01:03:21Z opus-1: visual system in place: tokens, header meter/legend, cards with agent rails, roster rail, drawer sheet, timeline threads, graph rails/rings; host pages edge to edge
+- 2026-12-01T01:06:05Z opus-1: heartbeat
+- 2026-12-01T01:10:36Z opus-1: heartbeat
+- 2026-12-01T01:12:12Z opus-1: verify green (renderer test+bdd x2, size 57.8KB gz, vscode bdd, jetbrains test, BOARDY_OFFLINE verify); after-shots in scratchpad/shots
+- 2026-12-01T01:12:12Z opus-1: sent to review
+- 2026-12-01T01:13:18Z opus-1: review feedback pass: column flex + overflow fade, warnings pill on title row, wider graph nodes
+- 2026-12-01T01:14:45Z opus-1: heartbeat
+- 2026-12-01T01:17:53Z opus-1: feedback pass done: columns flex 1 1 0 (208-320px) with mask edge fade on overflow, 32px gap to rail; warnings pill on title row with dropdown list; graph nodes 212px (col 268), titles to 30 chars; all suites green, 58.4KB
+- 2026-12-01T01:17:53Z opus-1: sent to review
+- 2026-12-01T01:20:35Z orchestrator: orchestrator review: empty columns now collapse to 140px (min-width override); verified at 800px
+- 2026-12-01T01:20:35Z opus-1: done
 

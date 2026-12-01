@@ -37,13 +37,14 @@ export function buildHtml({
 <meta charset="UTF-8">
 <meta http-equiv="Content-Security-Policy" content="${buildCsp(cspSource, nonce)}">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light dark">
 <title>Boardy</title>
 <link rel="stylesheet" href="${stylesheetSrc}">
 </head>
 <body>
 <div id="boardy-root">
 <boardy-board></boardy-board>
-<p id="boardy-status" hidden></p>
+<p id="boardy-status" class="boardy-host-notice" hidden></p>
 </div>
 <script nonce="${nonce}" src="${bridgeSrc}"></script>
 <script nonce="${nonce}" src="${rendererSrc}"></script>

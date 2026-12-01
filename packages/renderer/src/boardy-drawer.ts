@@ -31,6 +31,12 @@ export function logNewestFirst(entries: readonly LogEntry[]): LogEntry[] {
   return [...entries].sort((a, b) => time(b) - time(a) || b.line - a.line);
 }
 
+/** `2026-11-30T21:04:00Z` reads as `2026-11-30 21:04 UTC`; anything else is shown as written. */
+export function shortTime(ts: string): string {
+  const m = /^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2})(?::\d{2}(?:\.\d+)?)?Z$/.exec(ts);
+  return m ? `${m[1]} ${m[2]} UTC` : ts;
+}
+
 const drawerStyles = css`
   :host {
     display: block;
@@ -39,40 +45,134 @@ const drawerStyles = css`
     font-size: var(--_font-size);
   }
   .drawer {
-    border: 1px solid var(--_border);
-    border-radius: var(--_radius);
-    padding: var(--_space) calc(2 * var(--_space));
-    margin: var(--_space);
+    position: fixed;
+    z-index: 10;
+    inset: 0 0 0 auto;
+    box-sizing: border-box;
+    width: min(440px, 100vw);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 20px 24px 32px;
+    background: var(--_surface);
+    border-left: 1px solid var(--_border);
+    box-shadow: -12px 0 32px -8px rgb(0 0 0 / 0.28);
+    line-height: 1.55;
     overflow-wrap: anywhere;
+    animation: slide-in 160ms ease-out;
+  }
+  .drawer:focus {
+    outline: none;
+  }
+  .drawer:focus-visible {
+    outline: 2px solid var(--_accent);
+    outline-offset: -2px;
+  }
+  @keyframes slide-in {
+    from {
+      transform: translateX(32px);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .drawer {
+      animation: none;
+    }
+  }
+  @media (max-width: 899px) {
+    .drawer {
+      width: 100vw;
+      border-left: 0;
+      padding: 16px;
+    }
   }
   .drawer-header {
     display: flex;
     justify-content: space-between;
-    align-items: baseline;
-    gap: var(--_space);
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 16px;
   }
   h3 {
     margin: 0;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.35;
   }
   .drawer-id {
+    display: block;
+    margin-bottom: 2px;
+    font-size: 12px;
     color: var(--_muted);
-    margin-right: 4px;
+    font-variant-numeric: tabular-nums;
+  }
+  .close {
+    flex: none;
+    display: inline-grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    margin: -4px -8px 0 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--_radius);
+    background: transparent;
+    color: var(--_muted);
+    font: inherit;
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .close:hover {
+    color: var(--_fg);
+    background: color-mix(in srgb, var(--_muted) 14%, transparent);
+  }
+  .close:focus-visible {
+    outline: 2px solid var(--_accent);
+    outline-offset: 2px;
   }
   dl {
     display: grid;
     grid-template-columns: max-content 1fr;
-    gap: 2px var(--_space);
+    gap: 4px 16px;
+    margin: 0 0 20px;
+    font-size: 12px;
+    line-height: 1.35;
   }
   dt {
     color: var(--_muted);
   }
   dd {
     margin: 0;
+    font-variant-numeric: tabular-nums;
+  }
+  h4 {
+    margin: 24px 0 8px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .body:not(:empty) {
+    padding-top: 16px;
+    border-top: 1px solid var(--_border);
+  }
+  .body > :first-child {
+    margin-top: 0;
+  }
+  code,
+  pre {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12px;
+  }
+  :not(pre) > code {
+    padding: 1px 4px;
+    border-radius: 4px;
+    background: color-mix(in srgb, var(--_muted) 14%, transparent);
   }
   pre {
     overflow-x: auto;
-    padding: var(--_space);
-    background: var(--_card-bg);
+    padding: 10px 12px;
+    border: 1px solid var(--_border);
+    border-radius: var(--_radius);
+    background: var(--_bg);
+    line-height: 1.45;
   }
   .img-placeholder {
     display: inline-block;
@@ -82,12 +182,46 @@ const drawerStyles = css`
   }
   .acceptance,
   .log {
+    margin: 0;
     padding-left: 0;
     list-style: none;
   }
+  .acceptance li {
+    display: flex;
+    gap: 8px;
+  }
   .check {
-    display: inline-block;
-    width: 1.5em;
+    flex: none;
+    width: 1.2em;
+    color: var(--_muted);
+  }
+  li[data-checked='true'] .check {
+    color: var(--_ready);
+  }
+  .log li {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0 10px;
+    padding: 6px 0;
+    border-top: 1px solid var(--_border);
+    font-size: 12px;
+    line-height: 1.45;
+  }
+  .log li:first-child {
+    border-top: 0;
+  }
+  .log-meta {
+    display: flex;
+    gap: 8px;
+    color: var(--_muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .log-agent {
+    color: var(--_fg);
+    font-weight: 600;
+  }
+  .log-message {
+    grid-column: 1 / -1;
   }
   time {
     color: var(--_muted);
@@ -153,7 +287,7 @@ export class BoardyDrawer extends LitElement {
     >
       <div class="drawer-header">
         <h3 id="drawer-title"><span class="drawer-id">${task.id}</span>${task.title}</h3>
-        <button type="button" data-drawer-close aria-label="Close details" @click=${this.close}>
+        <button type="button" class="close" data-drawer-close aria-label="Close details" title="Close (Escape)" @click=${this.close}>
           ×
         </button>
       </div>
@@ -182,8 +316,9 @@ export class BoardyDrawer extends LitElement {
               ${log.map(
                 (e) =>
                   html`<li data-log-entry>
-                    <time datetime=${e.timestamp}>${e.timestamp}</time> <strong>${e.agent}</strong>:
-                    ${e.message}
+                    <span class="log-meta"><time datetime=${e.timestamp} title=${e.timestamp}>${shortTime(e.timestamp)}</time>
+                    <span class="log-agent">${e.agent}</span></span>
+                    <span class="log-message">${e.message}</span>
                   </li>`,
               )}
             </ol>`

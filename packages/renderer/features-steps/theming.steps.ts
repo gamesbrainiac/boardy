@@ -37,20 +37,23 @@ Given(
   },
 );
 
+// The dark palette's bg and fg tokens (design.md, polish-renderer-design).
 Then('the dark palette is applied', async ({ page }) => {
   const bg = page.locator('boardy-board');
-  await expect(bg).toHaveCSS('background-color', rgb('#1e1e1e'));
-  await expect(bg).toHaveCSS('color', rgb('#d4d4d4'));
+  await expect(bg).toHaveCSS('background-color', rgb('#14171c'));
+  await expect(bg).toHaveCSS('color', rgb('#e4e7ec'));
 });
 
 Then('the board background is {string}', async ({ page }, hex: string) => {
   await expect(page.locator('boardy-board')).toHaveCSS('background-color', rgb(hex));
 });
 
+// State badges carry state colours; the accent marks the selected view tab and the focus ring.
 Then('accent-colored elements use {string}', async ({ page }, hex: string) => {
-  const badge = page
-    .locator('boardy-board .badge[data-state="claimed"], boardy-board .badge[data-state="ready"]')
-    .first();
-  await expect(badge).toBeVisible();
-  await expect(badge).toHaveCSS('color', rgb(hex));
+  const tab = page.locator('boardy-board [role="tab"][aria-selected="true"]');
+  await expect(tab).toBeVisible();
+  await expect(tab).toHaveCSS('border-bottom-color', rgb(hex));
+  const card = page.locator('boardy-board [data-task-id]').first();
+  await card.focus();
+  await expect(card).toHaveCSS('outline-color', rgb(hex));
 });

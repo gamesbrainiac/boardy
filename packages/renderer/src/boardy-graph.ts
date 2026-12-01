@@ -1,5 +1,8 @@
 import { type Board, derive } from '@boardy/core';
 import { css, LitElement, svg } from 'lit';
+import { ref } from 'lit/directives/ref.js';
+import { chipColorRef } from './agent-chip.js';
+import { sharedStyles } from './board-view.js';
 import {
   GRAPH_NODE_HEIGHT,
   GRAPH_NODE_WIDTH,
@@ -10,7 +13,7 @@ import {
 } from './graph-layout.js';
 import { resolveBoard } from './view-model.js';
 
-const TITLE_MAX = 20;
+const TITLE_MAX = 30;
 
 /** Dependency graph view: layered SVG, critical path highlight, keyboard roving focus. */
 export class BoardyGraph extends LitElement {
@@ -20,76 +23,90 @@ export class BoardyGraph extends LitElement {
     tabStop: { state: true },
   };
 
-  static override styles = css`
-    :host {
-      display: block;
-      overflow: auto;
-      padding: var(--_space);
-    }
-    svg {
-      display: block;
-      font-family: var(--_font-family);
-      font-size: var(--_font-size);
-    }
-    .edge {
-      fill: none;
-      stroke: var(--_muted);
-      stroke-width: 1.5;
-    }
-    .edge.cycle {
-      stroke: var(--_warn);
-      stroke-dasharray: 5 4;
-    }
-    .edge.critical {
-      stroke: var(--_accent);
-      stroke-width: 2.5;
-    }
-    .arrow {
-      fill: var(--_muted);
-    }
-    .arrow.cycle {
-      fill: var(--_warn);
-    }
-    .arrow.critical {
-      fill: var(--_accent);
-    }
-    .node {
-      cursor: pointer;
-      outline: none;
-    }
-    .node rect {
-      fill: var(--_card-bg);
-      stroke: var(--_border);
-      stroke-width: 1.5;
-    }
-    .node text {
-      fill: var(--_fg);
-    }
-    .node .id {
-      font-weight: 600;
-    }
-    .node.state-done rect {
-      stroke: var(--_muted);
-      opacity: 0.7;
-    }
-    .node.state-ready rect,
-    .node.state-claimed rect {
-      stroke: var(--_accent);
-    }
-    .node.state-blocked rect,
-    .node.state-stale rect {
-      stroke: var(--_warn);
-    }
-    .node.critical rect {
-      stroke: var(--_accent);
-      stroke-width: 3;
-    }
-    .node:focus-visible rect {
-      stroke: var(--_accent);
-      stroke-width: 3;
-      stroke-dasharray: 2 2;
-    }
-  `;
+  static override styles = [
+    sharedStyles,
+    css`
+      :host {
+        display: block;
+        overflow: auto;
+      }
+      svg {
+        display: block;
+        font-family: var(--_font-family);
+        font-size: 12px;
+      }
+      .edge {
+        fill: none;
+        stroke: var(--_muted);
+        stroke-width: 1.25;
+        opacity: 0.7;
+      }
+      .edge.cycle {
+        stroke: var(--_stale);
+        stroke-dasharray: 5 4;
+        opacity: 1;
+      }
+      .edge.critical {
+        stroke: var(--_critical);
+        stroke-width: 2;
+        opacity: 1;
+      }
+      .arrow {
+        fill: var(--_muted);
+      }
+      .arrow.cycle {
+        fill: var(--_stale);
+      }
+      .arrow.critical {
+        fill: var(--_critical);
+      }
+      .node {
+        cursor: pointer;
+        outline: none;
+      }
+      .box {
+        fill: var(--_surface);
+        stroke: var(--_border);
+        stroke-width: 1;
+      }
+      .rail {
+        fill: var(--_s, var(--_muted));
+      }
+      .node text {
+        fill: var(--_fg);
+      }
+      .node .id {
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+      }
+      .node .title {
+        fill: var(--_muted);
+      }
+      .backing {
+        fill: var(--_bg);
+      }
+      .node.state-done .face {
+        opacity: 0.55;
+      }
+      .node.agent.state-claimed .box {
+        stroke: var(--_agent);
+        stroke-width: 2;
+      }
+      .node.critical .box {
+        stroke: var(--_critical);
+        stroke-width: 2;
+      }
+      .ring {
+        fill: none;
+        stroke: var(--_accent);
+        stroke-width: 2;
+        visibility: hidden;
+      }
+      .node:focus-visible .ring {
+        visibility: visible;
+      }
+    `,
+  ];
 
   declare board: Board | undefined;
   declare now: Date | string | undefined;
@@ -97,6 +114,7 @@ export class BoardyGraph extends LitElement {
 
   private layout: GraphLayout = { nodes: [], edges: [], width: 0, height: 0 };
   private titles = new Map<string, string>();
+  private agents = new Map<string, string | undefined>();
 
   private move(e: KeyboardEvent, node: GraphNode): void {
     const nodes = this.layout.nodes;
@@ -134,14 +152,21 @@ export class BoardyGraph extends LitElement {
     const title = this.titles.get(node.id) ?? '';
     const shown = title.length > TITLE_MAX ? `${title.slice(0, TITLE_MAX - 1)}…` : title;
     const label = `${node.id} ${title}, ${node.state}${node.critical ? ', on critical path' : ''}`;
-    return svg`<g class="node state-${node.state}${node.critical ? ' critical' : ''}" role="button"
+    const agent = node.state === 'claimed' ? this.agents.get(node.id) : undefined;
+    return svg`<g class="node state-${node.state}${node.critical ? ' critical' : ''}${agent === undefined ? '' : ' agent'}" role="button"
+      data-tone=${node.state} ${ref(chipColorRef(agent))}
       tabindex=${node.id === stop ? 0 : -1} aria-label=${label}
       data-task-id=${node.id} data-layer=${node.layer} data-critical=${node.critical}
       transform="translate(${node.x},${node.y})"
       @keydown=${(e: KeyboardEvent) => this.move(e, node)}>
-      <rect width=${GRAPH_NODE_WIDTH} height=${GRAPH_NODE_HEIGHT} rx="6"></rect>
-      <text class="id" x="8" y="14">${node.id}</text>
-      <text class="title" x="8" y="29">${shown}</text>
+      <rect class="ring" x="-4" y="-4" width=${GRAPH_NODE_WIDTH + 8} height=${GRAPH_NODE_HEIGHT + 8} rx="9"></rect>
+      <rect class="backing" width=${GRAPH_NODE_WIDTH} height=${GRAPH_NODE_HEIGHT} rx="5"></rect>
+      <g class="face">
+        <rect class="box" width=${GRAPH_NODE_WIDTH} height=${GRAPH_NODE_HEIGHT} rx="5"></rect>
+        <rect class="rail" x="1" y="1" width="3" height=${GRAPH_NODE_HEIGHT - 2} rx="1.5"></rect>
+        <text class="id" x="12" y="15">${node.id}</text>
+        <text class="title" x="12" y="29">${shown}</text>
+      </g>
     </g>`;
   }
 
@@ -150,11 +175,12 @@ export class BoardyGraph extends LitElement {
     const derived = derive(model, new Date(this.now ?? Date.now()));
     this.layout = layoutGraph(model, derived);
     this.titles = new Map(model.tasks.map((t) => [t.id, t.title]));
+    this.agents = new Map(model.tasks.map((t) => [t.id, t.agent]));
     const { nodes, edges, width, height } = this.layout;
     const byId = new Map(nodes.map((n) => [n.id, n]));
     const stop = nodes.some((n) => n.id === this.tabStop) ? this.tabStop : nodes[0]?.id;
     const marker = (cls: string) =>
-      svg`<marker id=${`arrow-${cls}`} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="arrow ${cls}" d="M0,0 L10,5 L0,10 z"></path></marker>`;
+      svg`<marker id=${`arrow-${cls}`} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="arrow ${cls}" d="M0,0 L10,5 L0,10 z"></path></marker>`;
     return svg`<svg width=${width} height=${height} viewBox="0 0 ${width} ${height}" role="group" aria-label="Dependency graph" @focusin=${(
       e: Event,
     ) => {

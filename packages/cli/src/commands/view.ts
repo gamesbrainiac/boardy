@@ -133,11 +133,12 @@ function renderPage(nonce: string, title: string, source: string): string {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
 <title>${escapeHtml(title)} - Boardy</title>
 <link rel="stylesheet" href="/boardy-renderer.css">
 </head>
 <body data-live="connecting">
-<p id="boardy-notice" role="status" aria-live="polite" hidden>${escapeHtml(title)}: ${escapeHtml(MISSING_NOTICE)}</p>
+<p id="boardy-notice" class="boardy-host-notice" role="status" aria-live="polite" hidden>${escapeHtml(title)}: ${escapeHtml(MISSING_NOTICE)}</p>
 <boardy-board id="board"></boardy-board>
 <script src="/boardy-renderer.iife.js"></script>
 <script nonce="${nonce}">
