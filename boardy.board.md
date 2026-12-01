@@ -1,7 +1,7 @@
 ---
 boardy: 1
 title: Boardy OpenSpec build
-x-prefixes: { add-board-format: ABF, add-cli: AC, add-jetbrains-plugin: AJP, add-renderer: AR, add-renderer-views: ARV, add-vscode-extension: AVE, bootstrap-dev-workflow: BDW, fix-dogfooding-gaps: FDG, harden-jetbrains-platform: HJP, polish-renderer-design: PRD }
+x-prefixes: { add-board-format: ABF, add-cli: AC, add-graph-replay: AGR, add-jetbrains-plugin: AJP, add-renderer: AR, add-renderer-views: ARV, add-vscode-extension: AVE, bootstrap-dev-workflow: BDW, fix-dogfooding-gaps: FDG, harden-jetbrains-platform: HJP, polish-renderer-design: PRD }
 agents:
   haiku-1: { model: haiku, role: scaffolding }
   sonnet-1: { model: sonnet, role: implementation }
@@ -25,6 +25,9 @@ Scaffold `packages/core` (`@boardy/core`, ESM, tsconfig extending base, vitest c
 
 verify: `pnpm --filter @boardy/core build test` exits 0
 
+Log:
+- 2026-11-30T22:43:23Z haiku-1: done
+
 ### ABF-102 Create the conformance corpus skeleton
 status: done
 depends: ABF-101
@@ -35,6 +38,9 @@ x-openspec: add-board-format#1.2
 Create the conformance corpus skeleton (`packages/core/corpus/`: minimal, full-featured, CRLF, no-final-newline, code-fence, html-block boards) and shared Gherkin steps (`Given a board:` docstring, `When it is parsed/validated/derived at <time>`, `Then diagnostic <code> at line <n>`)
 
 verify: `pnpm gherkin --dry-run --tags "@board-format or @board-validation"` shows no undefined shared steps
+
+Log:
+- 2026-11-30T22:43:23Z sonnet-1: done
 
 ### ABF-201 Implement the line-based CST
 status: done
@@ -47,6 +53,9 @@ Implement the line-based CST (line array with terminators, fence tracking, span 
 
 verify: those scenarios and the property test pass
 
+Log:
+- 2026-11-30T22:43:23Z opus-1: done
+
 ### ABF-202 Frontmatter model: title, lease duration parsing, id_prefix, unknown and `x-`…
 status: done
 depends: ABF-201
@@ -57,6 +66,9 @@ x-openspec: add-board-format#2.2
 Frontmatter model: title, lease duration parsing, id_prefix, unknown and `x-` keys. Gherkin first: "Unknown frontmatter key preserved", "Extension key not warned", "Malformed frontmatter YAML" (BD003, already emitted by 2.1), plus BD043 coverage
 
 verify: scenarios pass
+
+Log:
+- 2026-11-30T22:59:34Z sonnet-1: done
 
 ### ABF-203 Columns
 status: done
@@ -69,6 +81,9 @@ Columns (custom, defaults, kinds, wip) and the agent registry. Gherkin first: "C
 
 verify: scenarios pass
 
+Log:
+- 2026-11-30T22:59:34Z sonnet-1: done
+
 ### ABF-204 Task headings and field block
 status: done
 depends: ABF-201
@@ -79,6 +94,9 @@ x-openspec: add-board-format#2.4
 Task headings and field block (ID regex, task extent, `##` sections ignored, field parsing, list splitting). Gherkin first: "Task parsed from heading", "Level-3 heading without an ID", "Section headings ignored", "Full field block", "Missing status"
 
 verify: scenarios pass
+
+Log:
+- 2026-11-30T22:59:34Z sonnet-1: done
 
 ### ABF-205 Acceptance and Log sections
 status: done
@@ -91,6 +109,9 @@ Acceptance and Log sections. Gherkin first: "Acceptance progress", "Log entries 
 
 verify: scenarios pass
 
+Log:
+- 2026-11-30T22:59:34Z sonnet-1: done
+
 ### ABF-301 Diagnostics registry
 status: done
 depends: ABF-203, ABF-204
@@ -101,6 +122,9 @@ x-openspec: add-board-format#3.1
 Diagnostics registry (`src/diagnostics.ts`), diagnostic shape, partial parsing, status and field value checks (BD021, BD040, BD041, BD042 with did-you-mean). Gherkin first: "Invalid agent id" (new BD013), "Diagnostic includes position", "One bad task does not hide others", "Unknown status", "Invalid priority", "Malformed lease timestamp"
 
 verify: scenarios pass
+
+Log:
+- 2026-11-30T22:59:34Z sonnet-1: done
 
 ### ABF-302 Dependency integrity
 status: done
@@ -113,6 +137,9 @@ Dependency integrity (BD030, BD031, BD032 with cycle path; self-dependency). Ghe
 
 verify: scenarios pass
 
+Log:
+- 2026-11-30T22:59:34Z sonnet-1: done
+
 ### ABF-303 Dependency satisfaction and `derive(board, now)` precedence rules
 status: done
 depends: ABF-203, ABF-302
@@ -123,6 +150,9 @@ x-openspec: add-board-format#3.3
 Dependency satisfaction and `derive(board, now)` precedence rules. Gherkin first: "Dependency satisfied", "Dependency on cancelled task", "Ready task", "Stale claim", "Blocked task"
 
 verify: scenarios pass
+
+Log:
+- 2026-11-30T22:59:34Z sonnet-1: done
 
 ### ABF-304 Consistency warnings BD110–BD114
 status: done
@@ -135,6 +165,9 @@ Consistency warnings BD110–BD114. Gherkin first: "WIP limit exceeded", "Active
 
 verify: scenarios and unit tests pass
 
+Log:
+- 2026-11-30T22:59:34Z sonnet-1: done
+
 ### ABF-401 Implement `setField` and `removeField` with minimal-diff guarantees
 status: done
 depends: ABF-205
@@ -145,6 +178,9 @@ x-openspec: add-board-format#4.1
 Implement `setField` and `removeField` with minimal-diff guarantees (insert the field line at the canonical position in the field block, and never reflow other lines). Gherkin first: "Status change touches one line", plus a fast-check property that a random single-field mutation changes exactly one line
 
 verify: scenario and property pass
+
+Log:
+- 2026-11-30T22:59:34Z opus-1: done
 
 ### ABF-402 Implement `appendLog`
 status: done
@@ -157,6 +193,9 @@ Implement `appendLog` (creates the `Log:` section when absent), `toggleAcceptanc
 
 verify: scenarios pass
 
+Log:
+- 2026-11-30T22:59:34Z sonnet-1: done
+
 ### ABF-501 Implement `toJSON(board, {now})` and write `schema/board.schema.json`
 status: done
 depends: ABF-303, ABF-205
@@ -167,6 +206,9 @@ x-openspec: add-board-format#5.1
 Implement `toJSON(board, {now})` and write `schema/board.schema.json`. Gherkin first: "Model validates against schema" (ajv over the corpus), plus golden `*.model.json` comparisons
 
 verify: scenario passes
+
+Log:
+- 2026-11-30T22:59:34Z sonnet-1: done
 
 ### ABF-502 Write `docs/diagnostics.md`
 status: done
@@ -179,6 +221,9 @@ Write `docs/diagnostics.md` (every code: meaning, example, fix) and a `tools/doc
 
 verify: scenario passes and verify includes doc-check
 
+Log:
+- 2026-11-30T22:59:34Z haiku-1: done
+
 ### ABF-503 Write `docs/format.md`
 status: done
 depends: ABF-402, ABF-501
@@ -189,6 +234,9 @@ x-openspec: add-board-format#5.3
 Write `docs/format.md` (normative reference plus an agent cheat-sheet) and `examples/*.board.md`; add a unit test asserting every example validates with zero errors
 
 verify: the test passes
+
+Log:
+- 2026-11-30T22:59:34Z haiku-1: done
 
 ### ABF-504 Add a browser-safety test
 status: done
@@ -201,6 +249,9 @@ Add a browser-safety test (esbuild `--platform=browser` bundle of `@boardy/core`
 
 verify: the test passes and the benchmark reports under 5ms for the 500-task corpus board
 
+Log:
+- 2026-11-30T22:59:34Z haiku-1: done
+
 ### AC-101 Scaffold `packages/cli`
 status: done
 depends: ABF-101
@@ -211,6 +262,9 @@ x-openspec: add-cli#1.1
 Scaffold `packages/cli` (`@boardy/cli`, bin `boardy`, commander, tsup single-file ESM bundle with shebang, vitest config with 90/85 thresholds) and `features/step_definitions/cli/` plus `board-concurrency/`
 
 verify: `pnpm --filter @boardy/cli build` produces `dist/boardy.js` and `node dist/boardy.js --help` exits 0
+
+Log:
+- 2026-11-30T22:43:23Z haiku-1: done
 
 ### AC-102 Gherkin CLI harness: temp-dir world, `Given a board file "<name>":` docstring…
 status: done
@@ -223,6 +277,9 @@ Gherkin CLI harness: temp-dir world, `Given a board file "<name>":` docstring, `
 
 verify: `pnpm gherkin --dry-run --tags "@cli or @board-concurrency"` reports no undefined harness steps
 
+Log:
+- 2026-11-30T22:43:23Z sonnet-1: done
+
 ### AC-103 Reporter layer
 status: done
 depends: AC-101
@@ -233,6 +290,9 @@ x-openspec: add-cli#1.3
 Reporter layer (text and JSON), error-to-exit-code mapping, `schema/cli-output.schema.json`, board discovery, and agent identity resolution. Gherkin first: "Single board in cwd", "Explicit file overrides environment", "Ambiguous board", "Missing agent identity", "Agent from environment", "Invalid option"
 
 verify: scenarios pass
+
+Log:
+- 2026-11-30T22:43:23Z sonnet-1: done
 
 ### AC-201 Implement the lockfile
 status: done
@@ -245,6 +305,9 @@ Implement the lockfile (O_EXCL create, JSON metadata, jittered backoff, `BOARDY_
 
 verify: unit tests pass
 
+Log:
+- 2026-11-30T22:59:34Z opus-1: done
+
 ### AC-202 Implement `withBoardTransaction`
 status: done
 depends: AC-201, AC-102, ABF-304
@@ -255,6 +318,9 @@ x-openspec: add-cli#2.2
 Implement `withBoardTransaction` (lock → fresh read → baseline diagnostics → command → validate → new-error comparison → atomic write → release) and the `log` command as the first consumer. Gherkin first: "Lock released after mutation", "Lock timeout", "Abandoned lock is broken", "Mutation introducing an error is refused", "Pre-existing errors do not block unrelated mutations", "Append message", "Move is logged"
 
 verify: scenarios pass
+
+Log:
+- 2026-11-30T23:13:35Z opus-1: done
 
 ### AC-301 `init` and `validate`
 status: done
@@ -267,6 +333,9 @@ x-openspec: add-cli#3.1
 
 verify: scenarios pass
 
+Log:
+- 2026-11-30T22:59:34Z sonnet-1: done
+
 ### AC-302 `list`
 status: done
 depends: AC-103, ABF-303
@@ -277,6 +346,9 @@ x-openspec: add-cli#3.2
 `list` (filters ANDed) and `show`. Gherkin first: "Filter by derived state", "Combined filters", "Unknown task id", "JSON success output"
 
 verify: scenarios pass
+
+Log:
+- 2026-11-30T22:59:34Z sonnet-1: done
 
 ### AC-401 `claim` and `heartbeat` with lease and ownership rules
 status: done
@@ -289,6 +361,9 @@ x-openspec: add-cli#4.1
 
 verify: scenarios pass
 
+Log:
+- 2026-11-30T23:13:35Z sonnet-1: done
+
 ### AC-402 `next`
 status: done
 depends: AC-401
@@ -299,6 +374,9 @@ x-openspec: add-cli#4.2
 `next` (priority/file-order selection, `--group`, `--reclaim`, `--claim`). Gherkin first: "Highest priority wins", "File order breaks ties", "Nothing ready", "Reclaim stale task", plus unit tests for ordering
 
 verify: scenarios pass
+
+Log:
+- 2026-11-30T23:13:35Z sonnet-1: done
 
 ### AC-403 `move`
 status: done
@@ -311,6 +389,9 @@ x-openspec: add-cli#4.3
 
 verify: scenarios pass
 
+Log:
+- 2026-11-30T23:13:35Z sonnet-1: done
+
 ### AC-404 `add`
 status: done
 depends: AC-202, ABF-402
@@ -322,6 +403,9 @@ x-openspec: add-cli#4.4
 
 verify: scenarios pass
 
+Log:
+- 2026-11-30T23:13:35Z sonnet-1: done
+
 ### AC-405 Concurrency stress acceptance
 status: done
 depends: AC-402, AC-403
@@ -332,6 +416,9 @@ x-openspec: add-cli#4.5
 Concurrency stress acceptance. Gherkin first: "Concurrent claimers get distinct tasks" (8 real processes), "Concurrent claim of same task", "Readers never see torn writes"; fix any races found
 
 verify: scenarios pass 20 consecutive runs (`pnpm gherkin --tags @board-concurrency` in a loop)
+
+Log:
+- 2026-11-30T23:13:35Z opus-1: done
 
 ### AC-406 Write `docs/cli.md`
 status: done
@@ -362,6 +449,9 @@ Implement `tools/openspec-board-sync` (`pnpm board:sync`): parse active changes'
 
 verify: tests pass and `pnpm board:sync` generates a `boardy.board.md` that `boardy validate` accepts with zero errors
 
+Log:
+- 2026-11-30T23:13:35Z sonnet-1: done
+
 ### AC-502 Write `docs/agents.md`: the agent loop
 status: done
 agent: haiku-1
@@ -391,6 +481,9 @@ Scaffold `packages/jetbrains`: Gradle wrapper, `settings.gradle.kts` with foojay
 
 verify: `pnpm --filter boardy-jetbrains build` produces a plugin zip on a JDK 17 machine
 
+Log:
+- 2026-11-30T22:43:23Z haiku-1: done
+
 ### AJP-102 Add the `copyRendererBundle` Gradle task
 status: done
 depends: AJP-101, AR-401
@@ -401,6 +494,9 @@ x-openspec: add-jetbrains-plugin#1.2
 Add the `copyRendererBundle` Gradle task (renderer `dist/boardy-renderer.iife.js` → resources, gitignored, with a clear failure if missing) and an `index.html` with strict CSP
 
 verify: the built plugin zip contains `boardy/boardy-renderer.iife.js` and the build fails with the documented message when the bundle is absent
+
+Log:
+- 2026-11-30T23:35:23Z sonnet-1: done
 
 ### AJP-103 Wire Cucumber-JVM to read `features/jetbrains-plugin/*.feature` from the repo…
 status: done
@@ -413,6 +509,9 @@ Wire Cucumber-JVM to read `features/jetbrains-plugin/*.feature` from the repo ro
 
 verify: `pnpm --filter boardy-jetbrains test` runs the scenario green and `pnpm trace` sees the feature
 
+Log:
+- 2026-11-30T22:43:23Z sonnet-1: done
+
 ### AJP-201 Implement the `FileEditorProvider` composing `TextEditorWithPreview`
 status: done
 depends: AJP-103
@@ -423,6 +522,9 @@ x-openspec: add-jetbrains-plugin#2.1
 Implement the `FileEditorProvider` composing `TextEditorWithPreview` (default split) with `BoardPreviewFileEditor` over the `BoardBrowser` interface. Gherkin first: "Board opens in split layout", "Layout toggle", "Markdown highlighting retained" (Boardy file type keeps the Markdown language via an optional `org.intellij.plugins.markdown` dependency config)
 
 verify: scenarios pass
+
+Log:
+- 2026-11-30T22:59:34Z sonnet-1: done
 
 ### AJP-202 Implement `JcefBoardBrowser`: the `boardy://app/` resource scheme handler, a…
 status: done
@@ -451,6 +553,9 @@ x-openspec: add-jetbrains-plugin#2.3
 Implement live updates: a `DocumentListener` with a 100ms `Alarm` debouncer that sends the latest text. Gherkin first: "Unsaved edit updates preview", "External write updates preview", "Burst of edits debounced"
 
 verify: scenarios pass
+
+Log:
+- 2026-11-30T22:59:34Z sonnet-1: done
 
 ### AJP-204 Implement the reveal bridge: `JBCefJSQuery` plus a strict…
 status: done
@@ -503,6 +608,9 @@ Implement the JCEF-unsupported fallback (plain `TextEditor` plus an `EditorNotif
 
 verify: the scenario passes
 
+Log:
+- 2026-11-30T22:59:34Z sonnet-1: done
+
 ### AJP-303 Configure `verifyPlugin` against IC 2024.2 and the latest release, and add a…
 status: done
 agent: haiku-1
@@ -550,6 +658,9 @@ Scaffold `packages/renderer` (`@boardy/renderer`, Lit, tsconfig, vitest config w
 
 verify: `pnpm --filter @boardy/renderer build` emits all three files
 
+Log:
+- 2026-11-30T22:43:23Z haiku-1: done
+
 ### AR-102 Set up playwright-bdd
 status: done
 depends: AR-101
@@ -560,6 +671,9 @@ x-openspec: add-renderer#1.2
 Set up playwright-bdd (Chromium only) over `features/board-renderer/`, a Vite harness page loading the IIFE under the strict CSP with fixture boards from the core corpus, a fake-clock helper, and shared steps (`Given the board fixture`, `When the board renders`, `Then the card <id> shows ...`)
 
 verify: `pnpm --filter @boardy/renderer test:bdd --dry-run` shows no undefined shared steps
+
+Log:
+- 2026-11-30T22:43:23Z sonnet-1: done
 
 ### AR-103 Add `tools/size-check`
 status: done
@@ -572,6 +686,9 @@ Add `tools/size-check` (gzip IIFE + CSS, 90 KB budget) to `pnpm verify`. Gherkin
 
 verify: the scenario passes and the real bundle passes the check
 
+Log:
+- 2026-11-30T22:43:23Z haiku-1: done
+
 ### AR-201 Implement the `toViewModel(board, now)` pure function
 status: done
 depends: AR-102, ABF-303
@@ -582,6 +699,9 @@ x-openspec: add-renderer#2.1
 Implement the `toViewModel(board, now)` pure function (header counts and progress, columns, cards, blockers, unknown-status column) with unit tests, and the `source`/`board`/`now` properties. Gherkin first: "Render from source text", "Board model takes precedence", "Progress excludes cancelled tasks"
 
 verify: scenarios and unit tests pass
+
+Log:
+- 2026-11-30T22:59:34Z sonnet-1: done
 
 ### AR-202 Columns and task cards UI
 status: done
@@ -594,6 +714,9 @@ Columns and task cards UI (WIP indicator, badges, priority, group, acceptance pr
 
 verify: scenarios pass
 
+Log:
+- 2026-11-30T22:59:34Z sonnet-1: done
+
 ### AR-203 Periodic re-derivation timer
 status: done
 depends: AR-201
@@ -604,6 +727,9 @@ x-openspec: add-renderer#2.3
 Periodic re-derivation timer (30s, only without `now`, cleared on disconnect). Gherkin first: "Lease expires while idle" with Playwright clock
 
 verify: scenario passes
+
+Log:
+- 2026-11-30T23:07:48Z sonnet-1: done
 
 ### AR-204 Diagnostics banner
 status: done
@@ -616,6 +742,9 @@ Diagnostics banner (errors listed with line; warnings collapsed count) and empty
 
 verify: scenarios pass
 
+Log:
+- 2026-11-30T22:59:34Z sonnet-1: done
+
 ### AR-301 Detail drawer with the safe markdown subset
 status: done
 depends: AR-202
@@ -627,6 +756,9 @@ Detail drawer with the safe markdown subset (Lit templates only, no innerHTML; l
 
 verify: scenarios and unit tests pass
 
+Log:
+- 2026-11-30T23:07:48Z opus-1: done
+
 ### AR-302 Agent roster sidebar
 status: done
 depends: AR-202
@@ -637,6 +769,9 @@ x-openspec: add-renderer#3.2
 Agent roster sidebar (registry plus referenced agents, current tasks, active/idle/stale). Gherkin first: "Roster includes unregistered agents", "Roster status reflects leases"
 
 verify: scenarios pass
+
+Log:
+- 2026-11-30T23:07:48Z sonnet-1: done
 
 ### AR-303 Zero-network and CSP guardrails
 status: done
@@ -664,6 +799,9 @@ IIFE host protocol: `window.boardy.update`, the `boardy/update` message guard, t
 
 verify: scenarios pass
 
+Log:
+- 2026-11-30T23:07:48Z sonnet-1: done
+
 ### AR-402 Stable updates
 status: done
 depends: AR-301, AR-401
@@ -675,6 +813,9 @@ Stable updates (keyed repeat; preserved scroll, drawer, and focus) and the 200-t
 
 verify: scenarios pass
 
+Log:
+- 2026-11-30T23:35:23Z sonnet-1: done
+
 ### AR-403 Theming tokens
 status: done
 depends: AR-202
@@ -685,6 +826,9 @@ x-openspec: add-renderer#4.3
 Theming tokens (`--boardy-*`, light/dark defaults, `--vscode-*` fallback chains). Gherkin first: "Dark mode default", "VS Code theme mapping"
 
 verify: scenarios pass
+
+Log:
+- 2026-11-30T23:35:23Z sonnet-1: done
 
 ### AR-404 Keyboard navigation
 status: done
@@ -734,6 +878,9 @@ x-openspec: add-renderer#5.1
 `view` command server: file resolution (single `*.board.md` default, exit 2 on zero/ambiguous/missing), port 4387 with free-port fallback, 127.0.0.1 bind, exact-path routes with nonce CSP, a build step that copies the renderer bundle into the CLI package, and `--no-open`/browser open. Gherkin first under `features/live-preview/`: "Serve a board file", "Ambiguous board file", "Missing file", "Port in use", "Path traversal rejected"
 
 verify: scenarios pass
+
+Log:
+- 2026-11-30T22:43:23Z sonnet-1: done
 
 ### AR-502 Live updates: directory `fs.watch` filtered by basename, 100ms debounce…
 status: done
@@ -806,6 +953,9 @@ Scaffold `packages/vscode` (`boardy-vscode`: package.json manifest with `engines
 
 verify: `pnpm --filter boardy-vscode build` emits `dist/extension.js`
 
+Log:
+- 2026-11-30T22:43:23Z haiku-1: done
+
 ### AVE-102 Build the extension-host Gherkin harness: a `@vscode/test-electron` runner…
 status: done
 depends: AVE-101, BDW-201
@@ -820,6 +970,7 @@ verify: `pnpm --filter boardy-vscode bdd` runs and the scenario passes
 
 Log:
 - 2026-11-30T23:33:57Z orchestrator: post-hoc: spec scenario 'Activates for a board workspace' was missing (orchestrator brief said to delete the proof feature); added 00-activation.feature, proven red without workspaceContains
+- 2026-11-30T22:43:23Z sonnet-1: done
 
 ### AVE-201 Implement the `PreviewController`
 status: done
@@ -832,6 +983,9 @@ Implement the `PreviewController` (WebviewPanel lifecycle, nonce CSP HTML templa
 
 verify: scenarios and unit tests pass
 
+Log:
+- 2026-11-30T22:43:23Z sonnet-1: done
+
 ### AVE-202 Follow the active board editor and auto-open setting
 status: done
 depends: AVE-201
@@ -842,6 +996,9 @@ x-openspec: add-vscode-extension#2.2
 Follow the active board editor and auto-open setting. Gherkin first: "Switch between boards", "Focusing a non-board file", "Auto-open enabled", "Auto-open disabled by default"
 
 verify: scenarios pass
+
+Log:
+- 2026-11-30T22:59:34Z sonnet-1: done
 
 ### AVE-203 Live sync: 100ms trailing debounce on `onDidChangeTextDocument`, a…
 status: done
@@ -854,6 +1011,9 @@ Live sync: 100ms trailing debounce on `onDidChangeTextDocument`, a FileSystemWat
 
 verify: scenarios pass
 
+Log:
+- 2026-11-30T22:59:34Z sonnet-1: done
+
 ### AVE-204 Reveal-in-editor from `boardy/reveal` messages via a heading-line lookup in…
 status: done
 depends: AVE-201, ABF-204
@@ -864,6 +1024,9 @@ x-openspec: add-vscode-extension#2.4
 Reveal-in-editor from `boardy/reveal` messages via a heading-line lookup in `@boardy/core`. Gherkin first: "Card activation reveals heading", "Reveal for unknown task ignored"
 
 verify: scenarios pass
+
+Log:
+- 2026-11-30T22:59:34Z sonnet-1: done
 
 ### AVE-205 Replace the stub with the real `@boardy/renderer` IIFE bundle copied into…
 status: done
@@ -893,6 +1056,9 @@ Problems panel integration: core-to-vscode diagnostic conversion (severity, rang
 
 verify: scenarios and unit tests pass
 
+Log:
+- 2026-11-30T22:59:34Z sonnet-1: done
+
 ### AVE-302 Status bar item from `derive(board, now)` counts with a 60s refresh and click…
 status: done
 depends: AVE-301, ABF-303
@@ -903,6 +1069,9 @@ x-openspec: add-vscode-extension#3.2
 Status bar item from `derive(board, now)` counts with a 60s refresh and click → open to the side; hidden for non-board editors. Gherkin first: "Counts reflect derived states", "Hidden for non-board editors"; plus a unit test for status text
 
 verify: scenarios pass
+
+Log:
+- 2026-11-30T22:59:34Z haiku-1: done
 
 ### AVE-401 Package with `vsce package --no-dependencies`, add a size and contents check…
 status: done
@@ -932,6 +1101,9 @@ Create root `package.json` (private, `packageManager` pnpm pinned, engines node>
 
 verify: `pnpm install` succeeds and `pnpm turbo run build --dry` lists the workspace
 
+Log:
+- 2026-11-30T22:29:09Z haiku-1: done
+
 ### BDW-102 Add `tsconfig.base.json`
 status: done
 depends: BDW-101
@@ -942,6 +1114,9 @@ x-openspec: bootstrap-dev-workflow#1.2
 Add `tsconfig.base.json` (strict, noUncheckedIndexedAccess, exactOptionalPropertyTypes, NodeNext) and `biome.json` (recommended rules, formatter on), with root scripts `lint`, `format`, `typecheck`
 
 verify: `pnpm lint && pnpm typecheck` exit 0 on the empty workspace
+
+Log:
+- 2026-11-30T22:29:09Z haiku-1: done
 
 ### BDW-103 Add a shared Vitest config preset
 status: done
@@ -954,6 +1129,9 @@ Add a shared Vitest config preset (`tools/vitest-preset`) with v8 coverage and p
 
 verify: `pnpm test` exits 0 with "no test files" allowed
 
+Log:
+- 2026-11-30T22:29:09Z haiku-1: done
+
 ### BDW-201 Wire Cucumber.js
 status: done
 depends: BDW-102
@@ -964,6 +1142,9 @@ x-openspec: bootstrap-dev-workflow#2.1
 Wire Cucumber.js (tsx loader, `strict: true`, `features/support/world.ts` with temp-dir fixture helpers) and the root `gherkin` script; write `features/dev-workflow/acceptance.feature` covering "Undefined step fails the run" first, then make it pass
 
 verify: `pnpm gherkin` passes and the feature exercises an undefined step in a fixture
+
+Log:
+- 2026-11-30T22:30:51Z sonnet-1: done
 
 ### BDW-202 Implement `tools/trace`
 status: done
@@ -976,6 +1157,9 @@ Implement `tools/trace` (`pnpm trace [--strict] [--change <name>]`) per spec and
 
 verify: `pnpm gherkin --tags @dev-workflow` passes and `pnpm trace` on this repo reports dev-workflow coverage
 
+Log:
+- 2026-11-30T22:43:23Z sonnet-1: done
+
 ### BDW-301 Implement `pnpm verify`
 status: done
 depends: BDW-103, BDW-202
@@ -986,6 +1170,9 @@ x-openspec: bootstrap-dev-workflow#3.1
 Implement `pnpm verify` (`tools/verify`): runs lint, format-check, typecheck, test with coverage, gherkin, trace, and `openspec validate --all --strict` sequentially, prints a step summary, and exits non-zero naming the failing step. Gherkin "All gates pass" and "One gate fails" first
 
 verify: those scenarios pass and `pnpm verify` exits 0 on the repo
+
+Log:
+- 2026-11-30T22:43:23Z sonnet-1: done
 
 ### BDW-302 Add `lefthook.yml`
 status: done
@@ -998,6 +1185,9 @@ Add `lefthook.yml` (pre-commit: biome check on staged files and typecheck; commi
 
 verify: both scenarios pass
 
+Log:
+- 2026-11-30T22:30:51Z sonnet-1: done
+
 ### BDW-303 Implement `tools/pin-check`
 status: done
 depends: BDW-201
@@ -1008,6 +1198,9 @@ x-openspec: bootstrap-dev-workflow#3.3
 Implement `tools/pin-check` (semver-range rejection, SHA-pinned `uses:` lint, `pnpm audit --audit-level high` with `audit-allowlist.json` expiry handling) and add it to verify. Gherkin "Unpinned action rejected" and "Range version rejected" first
 
 verify: both scenarios pass and the repo itself passes pin-check
+
+Log:
+- 2026-11-30T22:43:23Z sonnet-1: done
 
 ### BDW-304 Make coverage merge Vitest and Cucumber runs
 status: done
@@ -1020,6 +1213,9 @@ Make coverage merge Vitest and Cucumber runs (c8 / NODE_V8_COVERAGE) and enforce
 
 verify: the scenario passes
 
+Log:
+- 2026-11-30T22:59:34Z sonnet-1: done
+
 ### BDW-305 Make every BDD runner
 status: done
 depends: BDW-202, BDW-301
@@ -1030,6 +1226,9 @@ x-openspec: bootstrap-dev-workflow#3.5
 Make every BDD runner (root cucumber-js, playwright-bdd, the VS Code extension host, cucumber-jvm) write a machine-readable result report to `reports/bdd/<runner>.*`. Add `pnpm trace --results` to parse those reports and fail when a traced scenario has no passing result, and use `--results` in the verify trace step. Gherkin first: "Traced scenario that did not run"
 
 verify: the scenario passes, and `pnpm verify` fails when a runner is pointed at an empty features directory
+
+Log:
+- 2026-11-30T22:59:34Z sonnet-1: done
 
 ### BDW-401 Author `.github/workflows/ci.yml`
 status: done
@@ -1042,6 +1241,9 @@ Author `.github/workflows/ci.yml` (matrix ubuntu/macos/windows, Node 22, pnpm ca
 
 verify: `pnpm pin-check` passes on the workflows
 
+Log:
+- 2026-11-30T22:43:23Z haiku-1: done
+
 ### BDW-402 Add `pnpm ci:local`
 status: done
 depends: BDW-401
@@ -1053,6 +1255,9 @@ Add `pnpm ci:local` (runs the CI job steps with `CI=true`, using `act` when inst
 
 verify: the scenario passes
 
+Log:
+- 2026-11-30T22:59:34Z haiku-1: done
+
 ### BDW-403 Write `CONTRIBUTING.md` and root `AGENTS.md`
 status: done
 depends: BDW-301, BDW-302
@@ -1063,6 +1268,9 @@ x-openspec: bootstrap-dev-workflow#4.3
 Write `CONTRIBUTING.md` and root `AGENTS.md` (with `CLAUDE.md` importing it) covering the BDD loop, task line format, `pnpm verify` before ticking, the commit convention, and the feature-file layout
 
 verify: the documented commands run as written
+
+Log:
+- 2026-11-30T22:43:23Z haiku-1: done
 
 ### T-1 Deflake live-file.test.ts under load
 status: done
@@ -1508,4 +1716,129 @@ Log:
 - 2026-12-01T01:17:53Z opus-1: sent to review
 - 2026-12-01T01:20:35Z orchestrator: orchestrator review: empty columns now collapse to 140px (min-width override); verified at 800px
 - 2026-12-01T01:20:35Z opus-1: done
+
+### AGR-101 `packages/core/src/history.ts`
+status: done
+agent: sonnet-1
+group: add-graph-replay
+updated: 2026-12-01T01:29:42Z
+x-model: sonnet
+x-openspec: add-graph-replay#1.1
+
+`packages/core/src/history.ts` (vocabulary, events, ordering, unknown set), exported. Gherkin first: "Narration ignored", "Moved to column", "History from transition log", "Events ordered across tasks", "Task without history"; plus unit tests
+
+verify: scenarios pass and core coverage stays at 90/85
+
+Log:
+- 2026-12-01T01:26:21Z sonnet-1: claimed
+- 2026-12-01T01:26:44Z sonnet-1: red: history.feature + history.test.ts fail (no history module)
+- 2026-12-01T01:29:15Z sonnet-1: green: history() implemented; gherkin, unit, trace, typecheck, biome pass
+- 2026-12-01T01:29:15Z sonnet-1: sent to review
+- 2026-12-01T01:29:42Z sonnet-1: done
+
+### AGR-102 `tools/backfill-history`
+status: done
+agent: sonnet-1
+depends: AGR-101
+group: add-graph-replay
+updated: 2026-12-01T01:31:57Z
+x-model: sonnet
+x-openspec: add-graph-replay#1.2
+
+`tools/backfill-history` (x-openspec → tasks.md line incl. archive → first ticked revision via git and checkpoint refs → `done` Log entry by `<x-model>-1` at the commit's UTC time, dependency-ordered within a timestamp, idempotent, `--dry-run`). Unit tests against a temp git repo first
+
+verify: tests pass and the dry run on this repo reports a done timestamp for every task that lacks one
+
+Log:
+- 2026-12-01T01:29:45Z sonnet-1: claimed
+- 2026-12-01T01:30:47Z sonnet-1: red: tools/backfill-history tests fail, backfill.ts missing
+- 2026-12-01T01:31:32Z sonnet-1: green: 7 backfill tests pass; dry-run 70 entries, 7 timestamps, 0 unresolved
+- 2026-12-01T01:31:32Z sonnet-1: sent to review
+- 2026-12-01T01:31:57Z sonnet-1: done
+
+### AGR-201 `replay-model.ts`
+status: done
+agent: opus-1
+depends: AGR-101
+group: add-graph-replay
+updated: 2026-12-01T01:32:30Z
+x-model: opus
+x-openspec: add-graph-replay#2.1
+
+`replay-model.ts` (`stateAt`, not-started and before-history flags, layoutGraph override with positions fixed from the live layout) and `ReplayController` (injectable clock, speeds, auto-pause, clamp on update). Unit tests plus a property test (stepping forward then back returns identical states)
+
+verify: tests pass
+
+Log:
+- 2026-12-01T01:29:45Z opus-1: claimed
+- 2026-12-01T01:31:14Z opus-1: red: replay-model + replay-controller tests (spec scenarios, timing, fast-check) fail, modules missing
+- 2026-12-01T01:32:07Z opus-1: green: 210 renderer tests pass; replay-model 100/97 branch, replay-controller 100%; typecheck + biome clean. Note: not-started counts toward critical path (spec scenario requires it)
+- 2026-12-01T01:32:07Z opus-1: sent to review
+- 2026-12-01T01:32:30Z opus-1: done
+
+### AGR-202 Replay UI in the graph view
+status: doing
+agent: sonnet-1
+lease: 2026-12-01T02:02:34Z
+depends: AGR-201
+group: add-graph-replay
+updated: 2026-12-01T01:32:34Z
+x-model: sonnet
+x-openspec: add-graph-replay#2.2
+
+Replay UI in the graph view (toolbar, slider, live-region readout, keyboard, styling, reduced motion). Gherkin first: all nine board-renderer replay scenarios
+
+verify: scenarios pass, and existing graph, axe, CSP and network scenarios stay green with replay active
+
+Log:
+- 2026-12-01T01:32:34Z sonnet-1: claimed
+
+### AGR-301 Run the backfill on boardy.board.md
+status: done
+agent: orchestrator
+depends: AGR-102
+group: add-graph-replay
+updated: 2026-12-01T01:33:29Z
+x-model: haiku
+x-openspec: add-graph-replay#3.1
+
+Run the backfill on boardy.board.md (dry run first, then for real) and verify that `boardy validate` is clean and core `history()` reports no unknown tasks except ones that are genuinely undone
+
+verify: validate exits 0 and the counts are reported
+
+Log:
+- 2026-12-01T01:33:13Z orchestrator: claimed
+- 2026-12-01T01:33:29Z orchestrator: backfilled 70 done entries at 7 commit timestamps; 0 unresolved; idempotent re-run adds 0; history unknown only AGR-302 (not started)
+- 2026-12-01T01:33:29Z orchestrator: done
+
+### AGR-302 Document the transition vocabulary
+status: ready
+depends: AGR-202, AGR-301
+group: add-graph-replay
+x-model: haiku
+x-openspec: add-graph-replay#3.2
+
+Document the transition vocabulary (docs/format.md) and replay (renderer README, `boardy view` docs)
+
+verify: doc-check passes and the README snippet runs
+
+### AGR-103 Tie-break equal timestamps dependency-first in `history()`
+status: done
+agent: sonnet-1
+depends: AGR-101
+group: add-graph-replay
+updated: 2026-12-01T01:33:12Z
+x-model: sonnet
+x-openspec: add-graph-replay#1.3
+
+Tie-break equal timestamps dependency-first in `history()`. Gherkin first: "Equal timestamps follow dependencies"
+
+verify: the scenario passes, the existing history scenarios stay green, and core coverage stays at 90/85
+
+Log:
+- 2026-12-01T01:32:00Z sonnet-1: claimed
+- 2026-12-01T01:32:41Z sonnet-1: red: new history tests and scenario fail (equal-timestamp order)
+- 2026-12-01T01:33:04Z sonnet-1: green: dependency-first equal-timestamp ordering; gherkin, core coverage, trace, typecheck, biome pass
+- 2026-12-01T01:33:04Z sonnet-1: sent to review
+- 2026-12-01T01:33:12Z sonnet-1: done
 
