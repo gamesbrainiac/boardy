@@ -1,7 +1,7 @@
 ---
 boardy: 1
 title: Boardy OpenSpec build
-x-prefixes: { add-board-format: ABF, add-cli: AC, add-graph-replay: AGR, add-jetbrains-plugin: AJP, add-renderer: AR, add-renderer-views: ARV, add-vscode-extension: AVE, bootstrap-dev-workflow: BDW, fix-dogfooding-gaps: FDG, harden-jetbrains-platform: HJP, polish-renderer-design: PRD }
+x-prefixes: { add-board-format: ABF, add-cli: AC, add-graph-replay: AGR, add-jetbrains-plugin: AJP, add-renderer: AR, add-renderer-views: ARV, add-vscode-extension: AVE, bootstrap-dev-workflow: BDW, fix-dogfooding-gaps: FDG, harden-jetbrains-platform: HJP, isolate-partial-bdd-reports: IPBR, polish-renderer-design: PRD }
 agents:
   haiku-1: { model: haiku, role: scaffolding }
   sonnet-1: { model: sonnet, role: implementation }
@@ -1855,4 +1855,23 @@ Log:
 - 2026-12-01T01:33:04Z sonnet-1: green: dependency-first equal-timestamp ordering; gherkin, core coverage, trace, typecheck, biome pass
 - 2026-12-01T01:33:04Z sonnet-1: sent to review
 - 2026-12-01T01:33:12Z sonnet-1: done
+
+### IPBR-101 Make each runner route filtered runs to a partial report: root cucumber
+status: done
+agent: sonnet-1
+group: isolate-partial-bdd-reports
+updated: 2026-12-01T01:59:43Z
+x-model: sonnet
+x-openspec: isolate-partial-bdd-reports#1.1
+
+Make each runner route filtered runs to a partial report: root cucumber (`reports/bdd-partial/cucumber-js.json`; detect `--tags`/`-t`, `--name`/`-n`, feature path args, `--dry-run`), playwright-bdd (`reports/partial-bdd.json`; detect `--grep`/`-g`/`--grep-invert`, file args, `--last-failed`, `--only-changed`), VS Code (`BOARDY_FEATURES_DIR` or a tags env → `reports/partial-bdd.json`), cucumber-jvm (`CUCUMBER_FEATURES` or `cucumber.filter.*` → `reports/partial-bdd.json`). Gitignore the partial paths; keep turbo outputs pointing only at full reports. Gherkin first: "Tagged run leaves full report intact", "Trace ignores partial reports"
+
+verify: both pass, a tagged run in each runner leaves its full report byte-identical, and `pnpm verify` passes
+
+Log:
+- 2026-12-01T01:51:46Z sonnet-1: claimed
+- 2026-12-01T01:52:15Z sonnet-1: red: writing partial-reports.feature + steps, running before impl
+- 2026-12-01T01:54:10Z sonnet-1: green: implemented routing in cucumber.mjs, gherkin.ts, playwright config, vscode suite, jvm gradle
+- 2026-12-01T01:58:50Z sonnet-1: sent to review
+- 2026-12-01T01:59:43Z sonnet-1: done
 

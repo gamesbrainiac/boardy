@@ -96,6 +96,21 @@ tasks.test {
     // Override with the CUCUMBER_FEATURES env var (or -Dcucumber.features) to run other features.
     inputs.files(fileTree(layout.projectDirectory.dir("../../features/jetbrains-plugin")) { include("**/*.feature") })
     inputs.property("cucumberFeaturesEnv", providers.environmentVariable("CUCUMBER_FEATURES").orElse(""))
+    // A run restricted by features or filters writes reports/partial-bdd.json, never the full reports/bdd.json,
+    // which the traceability checker reads. The report plugin is set here because the annotation is static.
+    val cucumberFilterKeys = listOf("cucumber.features", "cucumber.filter.tags", "cucumber.filter.name")
+    cucumberFilterKeys.forEach { key ->
+        val env = key.uppercase().replace('.', '_')
+        val value = System.getProperty(key) ?: System.getenv(env)
+        if (!value.isNullOrEmpty()) {
+            systemProperty(key, value)
+        }
+        inputs.property("$key.filter", value ?: "")
+    }
+    val cucumberFiltered = cucumberFilterKeys.any { key ->
+        !(System.getProperty(key) ?: System.getenv(key.uppercase().replace('.', '_'))).isNullOrEmpty()
+    }
+    systemProperty("cucumber.plugin", "json:reports/" + if (cucumberFiltered) "partial-bdd.json" else "bdd.json")
     // Scenarios read the Plugin Verifier and Gradle problems reports and the plugin zip (for staleness),
     // so re-run the tests when any of them change instead of reporting UP-TO-DATE with old results.
     inputs.files(
