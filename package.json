@@ -24,6 +24,7 @@
     "verify": "node --import tsx tools/verify/src/cli.ts",
     "ci:local": "node --import tsx tools/verify/src/ci-local.ts",
     "board:sync": "node --import tsx tools/openspec-board-sync/src/cli.ts",
+    "backfill:history": "node --import tsx tools/backfill-history/src/cli.ts",
     "bdd": "turbo run bdd",
     "boardy": "node packages/cli/dist/boardy.js"
   },

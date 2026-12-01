@@ -38,6 +38,12 @@ export {
 } from './diagnostics.js';
 export { FORMAT_VERSION, type Frontmatter } from './frontmatter.js';
 export {
+  type BoardHistory,
+  type HistoryEvent,
+  type HistoryKind,
+  history,
+} from './history.js';
+export {
   type AgentModel,
   type BoardMetaModel,
   type BoardModel,

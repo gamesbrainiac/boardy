@@ -215,6 +215,38 @@ Agents and tools SHOULD edit with these mutations, or by hand with the same disc
 
 Every problem is reported with a stable code, a severity, and a 1-based line and column. Codes BD001–BD099 are errors. Codes BD100–BD199 are warnings. Validation does not stop at the first error: one bad task never hides the others. See [diagnostics.md](diagnostics.md) for every code, its meaning, an example and the fix.
 
+## 13. Transition log vocabulary and history
+
+Some Log messages record state transitions. Tools read them to reconstruct a board's history, which the graph replay uses. The vocabulary is fixed. The CLI writes these messages, and hand-written lines use the same text.
+
+The transition messages are exactly:
+
+| Log message                        | Meaning                                         |
+| ---------------------------------- | ----------------------------------------------- |
+| `added by <agent>`                 | The task was created by `<agent>`.              |
+| `claimed`                          | `<agent>` claimed the task.                     |
+| `claimed (reclaimed from <agent>)` | `<agent>` took over a claim from another agent. |
+| `sent to review`                   | The task moved to a review column.              |
+| `done`                             | The task was completed.                         |
+| `moved to <column-id>`             | The task moved to the named column.             |
+| `released`                         | The claim was released.                         |
+
+Rules:
+
+- Matching is exact and case-sensitive. `Done` and `done.` are not transitions.
+- The `<agent>` and `<column-id>` placeholders are single tokens with no spaces.
+- Any other Log message is narration, such as `heartbeat`, `red: tests fail` or `checked acceptance item 2`. Narration never changes reconstructed state.
+- A hand-written line in one of the forms above, such as `- 2026-11-30T21:10:00Z a: claimed`, counts as a transition. It is not distinguished from a line the CLI wrote.
+
+Events are ordered as follows:
+
+1. By timestamp.
+2. Within equal timestamps, dependency-first: a task's events come after those of the tasks it depends on. Dependency edges that are part of a cycle are ignored.
+3. Then by Log line order within the task.
+4. Then by file order of the tasks.
+
+A task with no transition events has **unknown history**. This is the case for a task with no Log section, or one whose Log holds only narration. Replay treats every task with unknown history as done from the start, and labels it "finished before history began". Such a task is not "not started". A task with at least one transition event always has known history.
+
 ## Agent cheat-sheet
 
 Use this block when editing a board by hand. Follow it exactly.

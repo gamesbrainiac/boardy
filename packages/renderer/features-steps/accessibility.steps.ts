@@ -121,10 +121,17 @@ When(
       const variants: [string, Record<string, string> | undefined, string][] = [
         ['timeline', { view: 'timeline' }, 'boardy-timeline [data-entry]'],
         ['graph', { view: 'graph' }, 'boardy-graph [data-task-id]'],
+        ['graph-replay', { view: 'graph' }, 'boardy-graph [data-task-id]'],
         ['lanes-agent', undefined, 'boardy-board [data-task-id]'],
       ];
       for (const [name, attrs, target] of variants) {
         await mount(page, board.source, attrs);
+        if (name === 'graph-replay') {
+          // Audit the graph with replay active, one step in.
+          await page.locator('boardy-board boardy-graph [data-replay-start]').click();
+          await page.locator('boardy-board boardy-graph [data-replay="forward"]').click();
+          await expect(page.locator('boardy-board boardy-graph [role="slider"]')).toBeVisible();
+        }
         if (name === 'lanes-agent')
           await page.locator('boardy-board [data-lane-mode="agent"]').click();
         for (const open of [false, true]) {

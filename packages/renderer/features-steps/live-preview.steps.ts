@@ -33,10 +33,18 @@ Given('board files {string} and {string}', async ({ preview }, a: string, b: str
 });
 
 Given('port {int} is already bound', async ({ preview }, port: number) => {
-  preview.blocker = createServer();
+  const blocker = createServer();
   await new Promise<void>((ok, fail) => {
-    preview.blocker?.once('error', fail);
-    preview.blocker?.listen(port, '127.0.0.1', ok);
+    blocker.once('error', (err: NodeJS.ErrnoException) => {
+      // Already bound by another process (e.g. a developer's own `boardy view`): the
+      // precondition holds, so proceed without owning the port.
+      if (err.code === 'EADDRINUSE') ok();
+      else fail(err);
+    });
+    blocker.listen(port, '127.0.0.1', () => {
+      preview.blocker = blocker;
+      ok();
+    });
   });
 });
 

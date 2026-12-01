@@ -3,12 +3,17 @@
 ## ADDED Requirements
 
 ### Requirement: Graph replay mode
-The graph view SHALL offer a "Replay" control that enters replay mode, and an "Exit replay" control that returns to the live state. In replay mode the graph SHALL show the board as of the current step. Before the first event, tasks with known history are "not started", and tasks with unknown history are shown as done and labelled "finished before history began".
+The graph view SHALL offer a "Replay" control that enters replay mode, and an "Exit replay" control that returns to the live state. In replay mode the graph and the header counts SHALL show the board as of the current step, and the header SHALL be labelled "Replaying". Before the first event, tasks with known history are "not started", and tasks with unknown history are shown as done and labelled "finished before history began".
 
 #### Scenario: Replay starts before history
 - **GIVEN** T-001 with Log lines `- 2026-11-30T21:00:00Z a: claimed` and `- 2026-11-30T22:00:00Z a: done`, and T-002 done with no Log section
 - **WHEN** the user activates "Replay" in the graph view
 - **THEN** T-001 is shown as not started and T-002 is shown as done with the label "finished before history began"
+
+#### Scenario: Header follows replay
+- **GIVEN** replay mode at the step where T-001 is claimed by `a`, while T-001 is done on the live board
+- **WHEN** the header renders
+- **THEN** the header counts show 1 claimed and 0 done for T-001's state, and the header is labelled "Replaying"
 
 #### Scenario: Exit returns to live
 - **GIVEN** replay mode at its first step

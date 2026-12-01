@@ -16,7 +16,7 @@ These Log messages SHALL denote state transitions: `added by <agent>`, `claimed`
 - **THEN** it has one event of kind `move` with column `qa` at 2026-11-30T21:10:00Z by agent `a`
 
 ### Requirement: Task history reconstruction
-The core SHALL derive a board's history as events `{ timestamp, taskId, agent, kind, column? }`, with kind one of added, claimed, review, done, move or released. Events SHALL be ordered by timestamp, then by Log line order, then by task file order. A task with no transition events SHALL be reported as having unknown history.
+The core SHALL derive a board's history as events `{ timestamp, taskId, agent, kind, column? }`, with kind one of added, claimed, review, done, move or released. Events SHALL be ordered by timestamp; equal timestamps SHALL be ordered so a task's events come after those of the tasks it depends on, then by Log line order, then by task file order. A task with no transition events SHALL be reported as having unknown history.
 
 #### Scenario: History from transition log
 - **GIVEN** T-001 with Log lines `- 2026-11-30T21:00:00Z a: claimed` and `- 2026-11-30T22:00:00Z a: done`
@@ -27,6 +27,11 @@ The core SHALL derive a board's history as events `{ timestamp, taskId, agent, k
 - **GIVEN** T-002 claimed at 2026-11-30T20:00:00Z and T-001 claimed at 2026-11-30T21:00:00Z
 - **WHEN** the board history is reconstructed
 - **THEN** the T-002 event comes before the T-001 event
+
+#### Scenario: Equal timestamps follow dependencies
+- **GIVEN** T-002 listed before T-001 in the file, T-002 depending on T-001, and both with `done` at 2026-11-30T23:00:00Z
+- **WHEN** the board history is reconstructed
+- **THEN** the T-001 event comes before the T-002 event
 
 #### Scenario: Task without history
 - **GIVEN** T-003 in a done-kind column with no Log section

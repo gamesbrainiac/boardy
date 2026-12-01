@@ -107,6 +107,13 @@ export const boardStyles = css`
     margin-right: auto;
     min-width: 0;
   }
+  .replaying {
+    font-size: 12px;
+    color: var(--_muted);
+    border: 1px solid var(--_border);
+    border-radius: 9px;
+    padding: 1px 8px;
+  }
   .title {
     margin: 0;
     font-size: 20px;

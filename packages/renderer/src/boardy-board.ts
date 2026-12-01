@@ -1,4 +1,4 @@
-import type { Board } from '@boardy/core';
+import type { Board, DerivedState } from '@boardy/core';
 import { html, LitElement, nothing } from 'lit';
 import {
   boardStyles,
@@ -45,6 +45,7 @@ export class BoardyBoard extends LitElement {
     openTaskId: { state: true },
     tabStop: { state: true },
     laneBy: { state: true },
+    replayCounts: { state: true },
   };
 
   static override styles = [themeStyles, sharedStyles, boardStyles, rosterStyles, tabStyles];
@@ -65,6 +66,8 @@ export class BoardyBoard extends LitElement {
   /** Swimlane grouping of the board view; defaults to none. */
   declare laneBy: LaneBy;
   /** Task whose card should regain focus after the drawer closes. */
+  /** Replayed state counts while the graph is in replay mode; undefined when live. */
+  declare replayCounts: Record<DerivedState, number> | undefined;
   private returnFocusId: string | undefined;
   private focusDrawer = false;
 
@@ -74,6 +77,9 @@ export class BoardyBoard extends LitElement {
     this.view = 'board';
     this.laneBy = 'none';
     new ClockController(this, () => this.now === undefined);
+    this.addEventListener('boardy-replay-counts', (e) => {
+      this.replayCounts = (e as CustomEvent<Record<DerivedState, number> | undefined>).detail;
+    });
     this.addEventListener('click', (e) => this.activateCard(e));
     this.addEventListener('keydown', (e) => {
       if (e.key === 'Enter') this.activateCard(e);
@@ -316,14 +322,27 @@ export class BoardyBoard extends LitElement {
     const { errors, warnings } = splitDiagnostics(model, new Date(this.now ?? Date.now()));
     const vm = toViewModel(model, new Date(this.now ?? Date.now()));
     const active = normalizeView(this.view);
+    const rc = active === 'graph' ? this.replayCounts : undefined;
+    const header = rc
+      ? (() => {
+          const total = vm.header.progress.total;
+          const done = rc.done;
+          return {
+            ...vm.header,
+            counts: rc,
+            progress: { done, total, percent: total === 0 ? 0 : Math.round((done / total) * 100) },
+          };
+        })()
+      : vm.header;
     return html`<boardy-diagnostics .errors=${errors} .warnings=${[]}></boardy-diagnostics>
       <header class="header">
         <div class="header-row">
           <div class="title-group">
             <h2 class="title">${vm.header.title}</h2>
+            ${rc ? html`<span class="replaying" data-replaying>Replaying</span>` : nothing}
             <boardy-diagnostics class="pill" .errors=${[]} .warnings=${warnings}></boardy-diagnostics>
           </div>
-          ${renderSummary(vm.header)}
+          ${renderSummary(header)}
         </div>
         <div class="toolbar">
           ${this.renderTabs(active)}

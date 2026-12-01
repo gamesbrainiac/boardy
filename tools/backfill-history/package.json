@@ -1,0 +1,24 @@
+{
+  "name": "@boardy/backfill-history",
+  "version": "0.0.0",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "description": "One-off backfill of `done` Log entries from the git history of OpenSpec tasks.md ticks",
+  "bin": {
+    "backfill-history": "./src/cli.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@boardy/core": "workspace:*"
+  },
+  "devDependencies": {
+    "@boardy/vitest-preset": "workspace:*",
+    "@types/node": "24.19.4",
+    "typescript": "7.0.2",
+    "vitest": "5.1.2"
+  }
+}

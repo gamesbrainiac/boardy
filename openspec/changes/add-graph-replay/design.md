@@ -6,7 +6,7 @@ The CLI already writes these transition messages through its transactions. On th
 
 ## Decisions
 
-- **History lives in core.** `history(board): { events, unknown: Set<id> }` is pure and browser-safe. Its vocabulary is fixed in the spec, so tools agree on it, and the CLI emitting it is now a contract. Events are sorted by timestamp, then Log line order, then task file order.
+- **History lives in core.** `history(board): { events, unknown: Set<id> }` is pure and browser-safe. Its vocabulary is fixed in the spec, so tools agree on it, and the CLI emitting it is now a contract. Events are sorted by timestamp. Ties go dependency-first (topological over `depends`, ignoring cycles), then Log line order, then file order. This keeps backfilled same-commit completions in prerequisite order without inventing timestamps.
 - **Replay state model.** `replay-model.ts` provides `stateAt(board, history, step)`, which returns a derived-like map:
   - `not-started` (new) before a task's first event;
   - `added` → backlog;
@@ -40,3 +40,7 @@ The CLI already writes these transition messages through its transactions. On th
 - [Coarse backfill timestamps] → They're stated in the proposal. Even pacing still steps one task at a time.
 - [Hand-written logs that mimic the vocabulary] → They count as transitions by definition, which is documented in format.md.
 - [Bundle growth] → The size-check gate applies. The expected cost is under 5 KB.
+
+## Addendum (implementation)
+
+- Not-started tasks DO count toward the replayed critical path. They are remaining work. Excluding them would contradict the "Critical path follows replay" scenario, where T-003 has not started when T-001 is done.

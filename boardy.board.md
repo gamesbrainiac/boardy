@@ -1777,12 +1777,11 @@ Log:
 - 2026-12-01T01:32:30Z opus-1: done
 
 ### AGR-202 Replay UI in the graph view
-status: doing
+status: done
 agent: sonnet-1
-lease: 2026-12-01T02:02:34Z
 depends: AGR-201
 group: add-graph-replay
-updated: 2026-12-01T01:32:34Z
+updated: 2026-12-01T01:44:39Z
 x-model: sonnet
 x-openspec: add-graph-replay#2.2
 
@@ -1792,6 +1791,14 @@ verify: scenarios pass, and existing graph, axe, CSP and network scenarios stay 
 
 Log:
 - 2026-12-01T01:32:34Z sonnet-1: claimed
+- 2026-12-01T01:37:49Z sonnet-1: red: wrote features/board-renderer/replay.feature (10 spec scenarios) + replay.steps.ts; ran with replay UI absent, 10 failed
+- 2026-12-01T01:39:57Z sonnet-1: green: replay UI in boardy-graph.ts (toolbar, slider, throttled live region, keyboard, styling, reduced motion); 10 replay scenarios pass; axe step extended with graph-replay
+- 2026-12-01T01:42:10Z sonnet-1: sent to review
+- 2026-12-01T01:42:38Z sonnet-1: claimed
+- 2026-12-01T01:43:23Z sonnet-1: red: added Header follows replay scenario and human-readable readout time assertions; fail against old build
+- 2026-12-01T01:44:16Z sonnet-1: green: header counts/progress follow replay with Replaying label, readout shows human UTC time with time[datetime]; all checks pass
+- 2026-12-01T01:44:16Z sonnet-1: sent to review
+- 2026-12-01T01:44:39Z sonnet-1: done
 
 ### AGR-301 Run the backfill on boardy.board.md
 status: done
@@ -1812,15 +1819,22 @@ Log:
 - 2026-12-01T01:33:29Z orchestrator: done
 
 ### AGR-302 Document the transition vocabulary
-status: ready
+status: done
+agent: haiku-1
 depends: AGR-202, AGR-301
 group: add-graph-replay
+updated: 2026-12-01T01:45:49Z
 x-model: haiku
 x-openspec: add-graph-replay#3.2
 
 Document the transition vocabulary (docs/format.md) and replay (renderer README, `boardy view` docs)
 
 verify: doc-check passes and the README snippet runs
+
+Log:
+- 2026-12-01T01:44:42Z haiku-1: claimed
+- 2026-12-01T01:45:43Z haiku-1: sent to review
+- 2026-12-01T01:45:49Z haiku-1: done
 
 ### AGR-103 Tie-break equal timestamps dependency-first in `history()`
 status: done

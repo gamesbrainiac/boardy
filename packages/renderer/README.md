@@ -85,6 +85,35 @@ When the user selects a tab, the component dispatches a bubbling, composed `boar
 </script>
 ```
 
+### Graph replay
+
+The Graph view has a **Replay** button. It enters replay mode, which steps through the board's transition history, and **Exit replay** returns to the live board. The history comes from the transition messages in each task's Log (see [format.md](../../docs/format.md#13-transition-log-vocabulary-and-history)). Each step applies exactly one event, such as a claim, a move or a done. Stepping back undoes exactly one event.
+
+The replay toolbar has these controls:
+
+- **Step back** (‹) and **Step forward** (›).
+- **Play** and **Pause**. Playback stops by itself at the last step.
+- A **speed** radio group, 1×, 2× and 4×. These advance one step every 600 ms, 300 ms and 150 ms.
+- A **scrubber**, a slider over the steps. Drag it, or focus it and use the keys below. The readout shows the step number, the event's UTC timestamp and a description such as "T-001 claimed by a".
+
+Keys, when the replay toolbar has focus:
+
+- **Space** plays and pauses. On a speed button, Space selects that speed instead.
+- **ArrowLeft** and **ArrowRight** step back and forward.
+
+Keys, when the scrubber has focus:
+
+- **ArrowLeft** and **ArrowDown** step back. **ArrowRight** and **ArrowUp** step forward.
+- **Home** goes to step 0 and **End** goes to the last step.
+
+The header follows replay. Its counts show the replayed states, and it is labelled "Replaying".
+
+Before a task's first event, it is **not started**: it has a dashed outline and is faded. A task with unknown history (no transition events) is shown as done from the start, with the tag "finished before history began". The critical path is recomputed at every step. Tasks that are not started still count as remaining work.
+
+When the page reports `prefers-reduced-motion: reduce`, state changes do not animate. Playback still advances at the same speed.
+
+Replay is read-only. It never edits the board and writes nothing. If the board file changes while replay is on, the history is recomputed and the current step is clamped; replay stays on.
+
 ## IIFE and host protocol
 
 Load the stylesheet and the script. The script installs `window.boardy` and listens for messages. It updates the first `<boardy-board>` on the page.

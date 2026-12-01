@@ -76,6 +76,18 @@ chore(deps): bump biome to 2.6.9
 
 Allowed types include `feat`, `fix`, `docs`, `refactor`, `test`, `chore`, `ci` and `build`.
 
+## Backfilling history (repo-only)
+
+`pnpm backfill:history` is a repo tool, not part of the `boardy` CLI or the published packages. It is for repos that adopt Boardy partway through a project. Tasks that were already done when their board was synced have no `done` Log entry, so graph replay shows them as "finished before history began".
+
+The tool appends one `done` Log entry to each done task that lacks one. The entry's timestamp is the commit time of the first git revision in which that task's checkbox in `tasks.md` was ticked, and its agent is the task's model-tier agent. Timestamps are commit times, so tasks completed in the same commit share one. The run is idempotent: tasks that already have a `done` event are skipped. Tasks it cannot resolve are reported and left unchanged.
+
+```sh
+pnpm backfill:history --dry-run
+```
+
+Options: `--dry-run` prints the entries it would write and writes nothing. `--file <board>` picks the board (default `boardy.board.md`). `--root <dir>` sets the repo root.
+
 ## Git hooks
 
 Lefthook runs on commit:
