@@ -156,4 +156,4 @@ The build SHALL produce a single `.vsix` containing the bundled extension, the r
 
 #### Scenario: VSIX contents
 - **WHEN** the package build runs
-- **THEN** a `.vsix` is produced that is no larger than 1 MB, contains `dist/extension.js` and `media/boardy-renderer.js`, and contains no `node_modules` directory
+- **THEN** a `.vsix` is produced that is no larger than 1 MB, contains `dist/extension.js` and `media/boardy-renderer.iife.js`, and contains no `node_modules` directory
