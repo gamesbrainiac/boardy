@@ -24,8 +24,9 @@ export function defaultSteps(env: NodeJS.ProcessEnv = process.env): Step[] {
       command: 'node',
       args: ['--import', 'tsx', 'tools/verify/src/coverage.ts'],
     },
-    { name: 'trace', command: 'pnpm', args: ['run', 'trace', '--results'] },
+    { name: 'trace', command: 'pnpm', args: ['run', 'trace', '--results', '--literals'] },
     { name: 'doc-check', command: 'pnpm', args: ['run', 'doc-check'] },
+    { name: 'fixture-check', command: 'pnpm', args: ['run', 'fixture-check'] },
     { name: 'pin-check', command: 'node', args: pinArgs },
     {
       name: 'openspec',

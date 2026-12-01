@@ -10,7 +10,7 @@ Feature: Reveal and shutdown
 
   Scenario: Ctrl-C exits cleanly
     Given a board file "plan.board.md" with T-001 in "ready"
-    And a running preview server on an ephemeral port
+    And a running "boardy view" on an ephemeral port
     When the preview receives SIGINT
     Then it exits with code 0 within 2 seconds
     And no stack trace is printed

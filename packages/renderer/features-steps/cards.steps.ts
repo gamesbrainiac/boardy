@@ -49,7 +49,7 @@ Given(
 );
 
 Given(
-  'a board with a task {word} with status {string} and no {string} column',
+  /^a board with a task (\S+) with status: (\S+) and no "([^"]+)" column$/,
   ({ board }, id: string, status: string, _col: string) => {
     board.now = NOW;
     board.source = doc(COLUMNS, '', [`### ${id} Lost\nstatus: ${status}\n`]);

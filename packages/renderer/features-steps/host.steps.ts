@@ -59,8 +59,9 @@ When(
 );
 
 When(
-  'the window receives message {string} with a board containing {int} tasks',
-  async ({ page }, type: string, n: number) => {
+  /^the window receives message \{ type: "([^"]+)", text \} with a board containing (\d+) tasks$/,
+  async ({ page }, type: string, count: string) => {
+    const n = Number(count);
     await page.evaluate(([t, s]) => window.postMessage({ type: t, text: s }, '*'), [
       type,
       boardOf(n),
@@ -68,7 +69,9 @@ When(
   },
 );
 
-When(/^the window receives message (\{.*\})$/, async ({ page }, json: string) => {
+When(/^the window receives message (\{.*\})$/, async ({ page }, literal: string) => {
+  // The spec's literal is JS object syntax (unquoted keys), so convert it to JSON.
+  const json = literal.replace(/([{,]\s*)([A-Za-z_]\w*)\s*:/g, '$1"$2":');
   await page.evaluate((m) => window.postMessage(JSON.parse(m), '*'), json);
   await page.waitForTimeout(100);
 });

@@ -79,6 +79,10 @@ Feature: Dependencies and derived task states
       ---
       boardy: 1
       title: Plan
+      columns:
+        - { id: backlog, kind: backlog }
+        - { id: doing, kind: active }
+        - { id: done, kind: done }
       ---
 
       ### T-001 First

@@ -27,6 +27,13 @@ describe('addCommand', () => {
     expect(() => addCommand('N', { group: 'a\nb' })(board, ctx)).toThrow(CliError);
     expect(() => addCommand('N', { group: ' ' })(board, ctx)).toThrow(CliError);
   });
+  it('uses an explicit prefix and rejects malformed ones', () => {
+    const { result } = addCommand('N', { prefix: 'OPS' })(board, ctx);
+    expect(result.id).toBe('OPS-1');
+    for (const bad of ['9x', 'A-B', '']) {
+      expect(() => addCommand('N', { prefix: bad })(board, ctx)).toThrow(CliError);
+    }
+  });
   it('fails without a backlog column', () => {
     const b = parse('---\nboardy: 1\ntitle: P\ncolumns:\n  - id: d\n    kind: done\n---\n');
     expect(() => addCommand('N', {})(b, ctx)).toThrow(/backlog/);

@@ -2,7 +2,7 @@ import { closestName } from './suggest.ts';
 
 export interface RequirementJson {
   name: string;
-  scenarios: { name: string }[];
+  scenarios: { name: string; rawText?: string }[];
 }
 
 export interface MainSpecJson {
@@ -19,6 +19,7 @@ export interface SpecScenario {
   capability: string;
   requirement: string;
   name: string;
+  rawText?: string | undefined;
   /** `main` for openspec/specs, otherwise the active change name. */
   origin: string;
 }
@@ -28,6 +29,10 @@ export interface GherkinScenario {
   name: string;
   file: string;
   line: number;
+  /** Step text, docstrings, tables and Background; excludes comments. */
+  text?: string | undefined;
+  /** Comments inside the scenario. */
+  comments?: { line: number; text: string }[] | undefined;
 }
 
 export const MAIN = 'main';
@@ -90,7 +95,13 @@ export function collectSpecScenarios(mains: MainSpecJson[], changes: ChangeJson[
     for (const req of spec.requirements) {
       if (dropped.has(`${spec.id}\u0000${trim(req.name)}`)) continue;
       for (const sc of req.scenarios) {
-        out.push({ capability: spec.id, requirement: req.name, name: trim(sc.name), origin: MAIN });
+        out.push({
+          capability: spec.id,
+          requirement: req.name,
+          name: trim(sc.name),
+          rawText: sc.rawText,
+          origin: MAIN,
+        });
       }
     }
   }
@@ -102,6 +113,7 @@ export function collectSpecScenarios(mains: MainSpecJson[], changes: ChangeJson[
           capability: delta.spec,
           requirement: delta.requirement.name,
           name: trim(sc.name),
+          rawText: sc.rawText,
           origin: change.id,
         });
       }

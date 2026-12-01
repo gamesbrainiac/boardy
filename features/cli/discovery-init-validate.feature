@@ -13,7 +13,7 @@ Feature: Board discovery, usage errors, init and validate
       ### T-001 Only task
       status: ready
       """
-    When I run "boardy list"
+    When I run "boardy list" without "--file"
     Then the exit code is 0
     And stdout contains "T-001"
 
@@ -38,7 +38,7 @@ Feature: Board discovery, usage errors, init and validate
       ### B-001 From b
       status: ready
       """
-    And the environment variable BOARDY_FILE is "a.board.md"
+    And the environment has BOARDY_FILE=a.board.md
     When I run "boardy list --file b.board.md"
     Then the exit code is 0
     And stdout contains "B-001"

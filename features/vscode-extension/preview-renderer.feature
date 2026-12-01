@@ -9,6 +9,7 @@ Feature: Renderer host integration
     And the same preview panel stays open with its HTML unchanged
 
   Scenario: Board content is sent only as data
-    Given a preview is opened
+    Given a task title containing "<script>alert(1)</script>"
+    When the preview is opened and updated
     Then the webview HTML contains no board text
     And the board text arrives only in the "update" message log

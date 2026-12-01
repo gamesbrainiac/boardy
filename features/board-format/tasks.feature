@@ -32,7 +32,7 @@ Feature: Board tasks
       Remember the milk.
       """
     When it is parsed
-    Then diagnostic BD102 is reported at line 8
+    Then diagnostic BD102 heading-not-task is reported at line 8
     And the board has 0 tasks
     And the section "Sprint 1" contains line 8
 
@@ -100,7 +100,7 @@ Feature: Board tasks
       agent: backend-1
       """
     When it is parsed
-    Then diagnostic BD020 is reported at line 6
+    Then diagnostic BD020 missing-status is reported at line 6
 
   Scenario: Unknown status
     Given a board:
@@ -114,5 +114,5 @@ Feature: Board tasks
       status: blocked
       """
     When it is validated
-    Then diagnostic BD021 is reported at line 7
+    Then diagnostic BD021 unknown-status is reported at line 7
     And the BD021 message mentions "backlog, ready, doing, review, done, cancelled"

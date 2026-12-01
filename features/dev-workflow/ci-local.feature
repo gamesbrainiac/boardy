@@ -4,6 +4,6 @@ Feature: Local CI parity
 
   Scenario: Local CI run
     Given a local CI step list whose "verify" step fails
-    When the local CI runner runs
+    When a contributor runs "pnpm ci:local"
     Then the local CI runner exits non-zero
     And the local CI output names the failing step "verify"

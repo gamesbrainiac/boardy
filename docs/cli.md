@@ -326,9 +326,10 @@ Options:
 - `--priority <p>`: one of `low`, `medium`, `high` or `urgent`.
 - `--status <column>`: column id (default: the first backlog column).
 - `--id <id>`: explicit task id (default: generated).
+- `--prefix <P>`: prefix for the generated id, such as `OPS` for `OPS-7`. Must match `[A-Za-z][A-Za-z0-9]*`. Default: the board's `id_prefix`, or `T` when the board sets none. Ignored when `--id` is given.
 - `--agent <id>`: agent id (default: `BOARDY_AGENT`).
 
-Exit codes: 0 on success; 1 when the new task would introduce a validation error, such as an unknown dependency or an invalid `--priority`; 2 for a missing agent.
+Exit codes: 0 on success; 1 when the new task would introduce a validation error, such as an unknown dependency or an invalid `--priority`; 2 for a missing agent or an invalid `--prefix` (the error code is `usage`).
 
 JSON `data`: `{task: {id, title, status}}`. A refusal adds `diagnostics` (see [JSON output](#json-output)).
 
@@ -336,10 +337,77 @@ JSON `data`: `{task: {id, title, status}}`. A refusal adds `diagnostics` (see [J
 boardy add "Ship it" --agent a1 --id T-010 --priority urgent --group ops --status ready
 boardy add "Orphan" --agent a1 --depends T-404 # exit 1
 boardy add "No agent" # exit 2
+boardy add "Deflake watcher" --prefix OPS --agent a1
+boardy add "Bad prefix" --prefix 9x --agent a1 # exit 2
 ```
 
 ```text
 T-010
+OPS-1
+```
+
+## boardy agent
+
+Manage the board's agent registry, the `agents` map in the frontmatter (see [format.md](format.md#4-agent-registry)). The subcommands are `add`, `remove` and `list`. `add` and `remove` go through the standard lock and transaction, and they change only the registry's lines. They append no Log entry, because no task is affected.
+
+Agent ids must match `[a-z0-9][a-z0-9_-]*`. Any other id is refused.
+
+### boardy agent add
+
+`boardy agent add <id> [--model <m>] [--role <r>] [--name <n>]` registers an agent. If the id is already registered, its entry is replaced, not merged: fields you leave out are dropped. A board with no `agents` key gets one.
+
+Options:
+
+- `--model <m>`: model name.
+- `--role <r>`: role, such as `backend` or `orchestrator`.
+- `--name <n>`: display name.
+- `--agent <id>`: acting agent id (default: `BOARDY_AGENT`). This is not the id being registered.
+
+Exit codes: 0 on success; 2 for an invalid agent id, or a missing acting agent.
+
+JSON `data`: `{agent: {id, model?, role?, name?}}`. Only the fields you set appear.
+
+### boardy agent remove
+
+`boardy agent remove <id> [--force]` removes the entry for `<id>`. It never changes tasks.
+
+If tasks still reference the agent, the command refuses with exit 3 and names them. The file is unchanged. Pass `--force` to remove the entry anyway. The tasks keep their `agent` values, so `boardy validate` then reports `BD110` for each of them.
+
+Removing an id that is not registered succeeds and changes nothing.
+
+Options:
+
+- `--force`: remove the entry even when tasks still reference the agent.
+- `--agent <id>`: acting agent id (default: `BOARDY_AGENT`).
+
+Exit codes: 0 on success; 2 for an invalid agent id, or a missing acting agent; 3 when tasks still reference the agent and `--force` is not given.
+
+JSON `data`: `{id}`.
+
+### boardy agent list
+
+`boardy agent list` prints the registry in file order, one agent per line: id, model, role and name, with `-` for a missing field. It takes no options beyond the global ones. A board with no registry lists nothing.
+
+Exit codes: 0 on success; 2 when no board is found.
+
+JSON `data`: `{agents: [{id, model?, role?, name?}]}`.
+
+```sh
+boardy agent add orchestrator --role orchestrator --agent a1
+boardy agent add haiku-1 --model haiku --role backend --name "Haiku One" --agent a1
+boardy agent add "Bad Id" --agent a1 # exit 2
+boardy agent list
+boardy agent list --json
+boardy add "Agent demo" --id T-020 --agent a1 --status ready
+boardy claim T-020 --agent haiku-1
+boardy agent remove haiku-1 --agent a1 # exit 3
+boardy agent remove haiku-1 --force --agent a1
+boardy agent remove orchestrator --force --agent a1
+```
+
+```text
+orchestrator	-	orchestrator	-
+haiku-1	haiku	backend	Haiku One
 ```
 
 ## boardy validate

@@ -3,7 +3,7 @@ Feature: Board input and header summary
   The renderer turns a board into a view model; these scenarios exercise it without a browser.
 
   Scenario: Render from source text
-    Given a board source titled "Auth service" with 3 tasks
+    Given a <boardy-board> source titled "Auth service" with 3 tasks
     When the view model is built from the source
     Then the header shows "Auth service"
     And 3 task cards are in the view model

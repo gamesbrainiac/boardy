@@ -57,9 +57,9 @@ Feature: List and show tasks
     And stderr contains "T-999"
 
   Scenario: JSON success output
-    When I run "boardy show T-004 --json"
+    When I run "boardy show T-001 --json"
     Then the exit code is 0
-    And the JSON field "ok" equals "true"
-    And the JSON field "data.task.id" equals "T-004"
-    And the JSON field "data.task.state" equals "claimed"
+    And the JSON output has ok: true
+    And the JSON field "data.task.id" equals "T-001"
+    And the JSON field "data.task.state" equals "ready"
     And the JSON output validates against "schema/cli-output.schema.json"

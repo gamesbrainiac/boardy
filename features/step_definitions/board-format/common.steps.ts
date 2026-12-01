@@ -40,6 +40,28 @@ When('derived states are computed at {string}', function (this: BoardyWorld, now
   this.derived = derive(requireBoard(this), new Date(now));
 });
 
+Given(/^a file "[^"]+" containing:$/, function (this: BoardyWorld, docString: string) {
+  this.boardText = docString;
+});
+
+Given(
+  /^a \.board\.md file with no YAML frontmatter:$/,
+  function (this: BoardyWorld, docString: string) {
+    this.boardText = docString;
+  },
+);
+
+Then(
+  'diagnostic {word} {word} is reported at line {int}',
+  function (this: BoardyWorld, code: string, name: string, line: number) {
+    const hit = this.diagnostics.find((d) => d.code === code && d.name === name && d.line === line);
+    assert.ok(
+      hit,
+      `expected ${code} ${name} at line ${line}; got ${JSON.stringify(this.diagnostics.map((d) => `${d.code} ${d.name}@${d.line}`))}`,
+    );
+  },
+);
+
 Then(
   'diagnostic {word} is reported at line {int}',
   function (this: BoardyWorld, code: string, line: number) {

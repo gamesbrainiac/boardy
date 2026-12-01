@@ -91,7 +91,7 @@ Then(
     assert.ok(current);
     const { api } = current;
     // Polled with a generous timeout so a slow CI host does not flake; debounce is unit-checked below.
-    await waitFor(() => section(lastText(api), id).includes(`column: ${column}`), {
+    await waitFor(() => section(lastText(api), id).includes(`status: ${column}`), {
       timeoutMs: 2_000,
       message: `${id} in column ${column}`,
     });

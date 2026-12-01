@@ -23,14 +23,25 @@ Given(
   },
 );
 
-When('the pin check runs', async function (this: BoardyWorld) {
-  const dir = await this.createTmpDir();
-  await this.runCommand(
+async function runPinCheck(world: BoardyWorld): Promise<void> {
+  const dir = await world.createTmpDir();
+  await world.runCommand(
     process.execPath,
     ['--import', 'tsx', cli, '--skip-audit', '--root', dir],
     repoRoot,
   );
+}
+
+When('the pin check runs', async function (this: BoardyWorld) {
+  await runPinCheck(this);
 });
+
+When(
+  'a contributor runs "pnpm verify" restricted to its pin check',
+  async function (this: BoardyWorld) {
+    await runPinCheck(this);
+  },
+);
 
 Then('it fails', function (this: BoardyWorld) {
   assert.equal(this.result?.exitCode, 1, this.result?.stdout);

@@ -54,5 +54,5 @@ Feature: Task acceptance and log sections
       - yesterday: did stuff
       """
     When it is validated
-    Then diagnostic BD103 is reported at line 10
+    Then diagnostic BD103 malformed-log-entry is reported at line 10
     And the board serializes to its source

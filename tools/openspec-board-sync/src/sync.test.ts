@@ -91,6 +91,33 @@ describe('syncBoard', () => {
     expect((await run(w)).ticked).toEqual([]);
   });
 
+  it('a fresh board gets id_prefix OPS and an orchestrator agent', async () => {
+    const w = workspace();
+    await run(w);
+    const board = parse(readFileSync(w.boardPath, 'utf8'));
+    expect(board.frontmatter?.idPrefix).toBe('OPS');
+    expect(board.frontmatter?.data.id_prefix).toBe('OPS');
+    expect(board.frontmatter?.agents.get('orchestrator')).toMatchObject({ role: 'orchestrator' });
+    for (const id of ['haiku-1', 'sonnet-1', 'opus-1']) {
+      expect(board.frontmatter?.agents.has(id)).toBe(true);
+    }
+  });
+
+  it('an existing board without id_prefix or orchestrator is left without them', async () => {
+    const w = workspace();
+    await run(w);
+    const stripped = readFileSync(w.boardPath, 'utf8')
+      .split('\n')
+      .filter((l) => !/^id_prefix:/.test(l) && !/^\s+orchestrator:/.test(l))
+      .join('\n');
+    writeFileSync(w.boardPath, stripped);
+    await run(w);
+    const after = readFileSync(w.boardPath, 'utf8');
+    expect(after).toBe(stripped);
+    expect(after).not.toMatch(/^id_prefix:/m);
+    expect(after).not.toMatch(/orchestrator:/);
+  });
+
   it('never rewrites existing board tasks', async () => {
     const w = workspace();
     await run(w);

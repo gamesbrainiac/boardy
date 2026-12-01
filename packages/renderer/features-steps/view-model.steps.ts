@@ -16,7 +16,7 @@ const task = (id: string, status = 'backlog') => `### ${id} Task ${id}\nstatus: 
 const ids = (list: string) => list.split(',').map((s) => s.trim());
 
 Given(
-  'a board source titled {string} with {int} tasks',
+  'a <boardy-board> source titled {string} with {int} tasks',
   ({ board: _board }, title: string, n: number) => {
     source = board(
       title,

@@ -8,6 +8,6 @@ Feature: Status bar summary
     Then the status bar item text contains "3 active · 5 ready · 1 stale"
 
   Scenario: Hidden for non-board editors
-    Given the status bar item is visible for "status-counts.board.md"
+    Given the status bar item is visible for "plan.board.md"
     When the user focuses "README.md"
     Then the item is hidden

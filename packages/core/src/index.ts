@@ -5,6 +5,7 @@
  * - `serialize(board)` reproduces the source byte-for-byte for an unmodified board.
  */
 
+export { type AgentInput, removeAgent, setAgent } from './agents.js';
 export {
   type AgentInfo,
   type Board,

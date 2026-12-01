@@ -27,14 +27,14 @@ Feature: Add and check commands
     And the current time is "2026-11-30T21:04:00Z"
 
   Scenario: Add task with dependency
-    When I run "boardy add 'Write docs' --depends T-003 --agent a"
+    When I run 'boardy add "Write docs" --depends T-003 --agent a'
     Then the exit code is 0
     And stdout contains "T-013"
     And task "T-013" in "plan.board.md" has depends "T-003"
     And task "T-013" in "plan.board.md" has status "backlog"
 
   Scenario: Add with unknown dependency rejected
-    When I run "boardy add X --depends T-404 --agent a"
+    When I run 'boardy add "X" --depends T-404 --agent a'
     Then the exit code is 1
     And stderr contains "BD031"
     And the file "plan.board.md" is unchanged

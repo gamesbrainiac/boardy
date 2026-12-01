@@ -7,7 +7,7 @@ import { type Board, setField } from '../../../packages/core/src/index.ts';
 import type { BoardyWorld } from '../../support/world.ts';
 
 /** Steps that run a command: the board directory is snapshotted before them and timed. */
-const COMMAND_STEP = /^I run "|in a board transaction$/;
+const COMMAND_STEP = /^I run ["']|in a board transaction$/;
 
 interface CommandSnapshot {
   files: Map<string, string>;
@@ -37,8 +37,9 @@ AfterStep(function (this: BoardyWorld, { pickleStep }) {
 });
 
 Given(
-  'a lock on {string} held by agent {string} acquired {int} seconds ago',
-  async function (this: BoardyWorld, board: string, agent: string, seconds: number) {
+  /^a lock (?:file )?on "([^"]+)" held by agent "([^"]+)" (?:acquired|with acquiredAt) (\d+) seconds ago$/,
+  async function (this: BoardyWorld, board: string, agent: string, secs: string) {
+    const seconds = Number(secs);
     const now = this.cliNow === undefined ? Date.now() : Date.parse(this.cliNow);
     // The holder is this (live) test process.
     const metadata = {
@@ -54,13 +55,20 @@ Given(
   },
 );
 
-Then('no lock file remains next to {string}', async function (this: BoardyWorld, board: string) {
-  const leftovers = (await readdir(await this.createTmpDir())).filter(
+Then(
+  /^no (?:lock|<board>\.lock) file remains next to "([^"]+)"$/,
+  async function (this: BoardyWorld, board: string) {
+    await assertNoLock(this, board);
+  },
+);
+
+async function assertNoLock(world: BoardyWorld, board: string): Promise<void> {
+  const leftovers = (await readdir(await world.createTmpDir())).filter(
     (name) =>
       name.startsWith(`${board}.lock`) || name.startsWith(`.${board}.`) || name.endsWith('.tmp'),
   );
   assert.deepEqual(leftovers, [], `left behind: ${leftovers.join(', ')}`);
-});
+}
 
 Then('the file {string} is unchanged', async function (this: BoardyWorld, name: string) {
   const snapshot = snapshots.get(this);

@@ -179,9 +179,9 @@ Feature: Board validation
     Then the diagnostic has code BD112, severity warning, and line 6
 
   Scenario: Every emitted code is documented
-    Given a diagnostics doc missing the "BD001" section
+    Given a docs/diagnostics.md fixture missing the "BD001" section
     When doc-check runs against the fixture doc
     Then it fails
     And the output names "BD001"
-    When doc-check runs against the real doc
+    When doc-check runs against the real docs/diagnostics.md
     Then doc-check exits with code 0

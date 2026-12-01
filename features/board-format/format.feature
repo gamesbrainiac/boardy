@@ -4,7 +4,7 @@ Feature: Board file format
   serializing an unmodified document reproduces it byte-for-byte.
 
   Scenario: Minimal valid board
-    Given a board:
+    Given a file "plan.board.md" containing:
       """
       ---
       boardy: 1
@@ -18,7 +18,7 @@ Feature: Board file format
     And the board has 0 tasks
 
   Scenario: Missing frontmatter
-    Given a board:
+    Given a .board.md file with no YAML frontmatter:
       """
       # Plan
 

@@ -69,6 +69,11 @@ async function run(p: Preview, args: string[]): Promise<void> {
   });
 }
 
+When('{string} runs without {string}', async ({ preview }, line: string, flag: string) => {
+  expect(line).not.toContain(flag);
+  await run(preview, split(line));
+});
+
 When('{string} runs', async ({ preview }, line: string) => {
   await run(preview, split(line));
 });
@@ -91,7 +96,7 @@ When('a client requests {string}', async ({ preview }, path: string) => {
   });
 });
 
-Then('it prints a loopback URL', async ({ preview }) => {
+Then('it prints a loopback URL {string}', async ({ preview }, _shape: string) => {
   expect(preview.url, preview.stderr).toMatch(/^http:\/\/127\.0\.0\.1:\d+\/$/);
 });
 
@@ -274,7 +279,7 @@ Given(
   },
 );
 
-Given('a running preview server on an ephemeral port', async ({ preview }) => {
+Given('a running {string} on an ephemeral port', async ({ preview }, _cmd: string) => {
   await run(preview, ['view', 'plan.board.md', '--no-open', '--port', '0']);
   expect(preview.url, preview.stderr).toBeTruthy();
 });

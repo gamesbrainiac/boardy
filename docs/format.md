@@ -83,6 +83,25 @@ agents:
   reviewer: { model: opus, role: review }
 ```
 
+### Editing the registry
+
+The CLI (`boardy agent add|remove`, and the core `setAgent`/`removeAgent` mutations) edits the registry with these guarantees:
+
+- **Only the `agents` lines change.** Every other frontmatter line, every task line and every comment outside the map stays byte-identical. The frontmatter is not re-serialised.
+- **Supported forms.** The `agents` value may be:
+  - a block map with flow values, such as `backend-1: { model: sonnet }` under `agents:`;
+  - a block map with block values, such as `backend-1:` followed by indented `model:` lines;
+  - a single-line flow map, such as `agents: { backend-1: { model: sonnet } }`.
+
+  A flow-style map that spans several lines is refused.
+- **Anchors and aliases are refused.** An `&anchor` or `*alias` anywhere in `agents` fails the edit with `unsupported-yaml`, and the board is unchanged.
+- **Ids are validated first.** An id that does not match `[a-z0-9][a-z0-9_-]*` fails with `invalid-agent-id` before anything is read or written.
+- **Re-parse check.** After the edit the frontmatter is parsed again and the result must match the intended registry. If it does not, the edit is rejected with `unsupported-yaml` and nothing is written.
+- **New entries** are written as one line in the form `<id>: { model: …, role: …, name: … }`, with the fields in that order and empty fields omitted. An existing entry is replaced in full, not merged.
+- **Missing registry.** If the frontmatter has no `agents` key, an `agents:` block with the new entry is inserted before the closing `---`.
+
+Edits never touch task `agent` values. Removing an agent that a task still references leaves that task's `agent` in place, and [BD110](diagnostics.md#bd110-unknown-agent) reports it.
+
 ## 5. Task headings and ids
 
 - A task starts with a level-3 heading: `### <ID> <title>`.

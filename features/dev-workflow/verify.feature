@@ -4,17 +4,17 @@ Feature: Single verification command
 
   Scenario: All gates pass
     Given a verify run whose steps all pass
-    When verify runs
+    When a contributor runs "pnpm verify"
     Then verify exits with code 0
 
   Scenario: One gate fails
     Given a verify run whose "typecheck" step fails
-    When verify runs
+    When a contributor runs "pnpm verify"
     Then verify exits non-zero
     And the verify output names the failing step "typecheck"
 
   Scenario: Coverage drop fails verification
-    Given a fixture package "core" with 88% line coverage
-    When verify runs its coverage step
+    Given a fixture package "packages/core" with 88% line coverage
+    When a contributor runs "pnpm verify" restricted to its coverage step
     Then verify exits non-zero
-    And the verify output names the package "core" and the metric "lines"
+    And the verify output names the package "packages/core" and the metric "lines"

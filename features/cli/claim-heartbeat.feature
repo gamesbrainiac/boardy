@@ -37,7 +37,7 @@ Feature: Claim and heartbeat commands
     And stderr contains "--agent"
 
   Scenario: Agent from environment
-    Given the environment variable BOARDY_AGENT is "backend-1"
+    Given the environment has BOARDY_AGENT=backend-1
     When I run "boardy claim T-001"
     Then the exit code is 0
     And task "T-001" in "plan.board.md" has agent "backend-1"
@@ -100,5 +100,5 @@ Feature: Claim and heartbeat commands
       """
     When I run "boardy claim T-001 --agent b --json"
     Then the exit code is 3
-    And the JSON field "ok" equals "false"
+    And the JSON output has ok: false
     And the JSON field "error.code" equals "conflict"

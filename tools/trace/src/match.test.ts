@@ -13,7 +13,13 @@ const gh = (capability: string, name: string, line = 1): GherkinScenario => ({
 });
 const added = (id: string, spec: string, ...scenarios: string[]): ChangeJson => ({
   id,
-  deltas: [{ spec, operation: 'ADDED', requirement: req(`R ${scenarios[0]}`, ...scenarios) }],
+  deltas: [
+    {
+      spec,
+      operation: 'ADDED',
+      requirement: req(`R ${scenarios[0]}`, ...scenarios),
+    },
+  ],
 });
 
 describe('collectSpecScenarios', () => {
@@ -25,7 +31,11 @@ describe('collectSpecScenarios', () => {
           id: 'c',
           deltas: [
             { spec: 'a', operation: 'REMOVED', requirement: req('Old') },
-            { spec: 'a', operation: 'ADDED', requirement: req('New', ' S new ') },
+            {
+              spec: 'a',
+              operation: 'ADDED',
+              requirement: req('New', ' S new '),
+            },
           ],
         },
       ],
@@ -46,7 +56,14 @@ describe('match', () => {
     });
     expect(r.ok).toBe(true);
     expect(r.summary).toEqual([
-      { capability: 'a', total: 2, covered: 2, pending: 0, untested: 0, orphans: 0 },
+      {
+        capability: 'a',
+        total: 2,
+        covered: 2,
+        pending: 0,
+        untested: 0,
+        orphans: 0,
+      },
     ]);
   });
 

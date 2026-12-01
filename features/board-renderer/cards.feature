@@ -9,7 +9,7 @@ Feature: Columns and task cards
     And the header of column "doing" has the WIP-exceeded warning style
 
   Scenario: Unknown status column
-    Given a board with a task T-001 with status "limbo" and no "limbo" column
+    Given a board with a task T-001 with status: limbo and no "limbo" column
     When the board renders
     Then the last column is "Unknown status" and holds T-001
 

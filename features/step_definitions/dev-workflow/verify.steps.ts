@@ -27,7 +27,7 @@ Given('a verify run whose {string} step fails', function (this: BoardyWorld, ste
   stepsJson = fakeSteps(step);
 });
 
-When('verify runs', async function (this: BoardyWorld) {
+When('a contributor runs "pnpm verify"', async function (this: BoardyWorld) {
   const env = process.env;
   const prev = env.BOARDY_VERIFY_STEPS;
   env.BOARDY_VERIFY_STEPS = stepsJson;
@@ -56,7 +56,8 @@ Then(
 
 Given(
   'a fixture package {string} with {int}% line coverage',
-  async function (this: BoardyWorld, pkg: string, percent: number) {
+  async function (this: BoardyWorld, pkgPath: string, percent: number) {
+    const pkg = pkgPath.replace(/^packages\//, '');
     await this.writeFile(`packages/${pkg}/src/index.ts`, 'export const x = 1;\n');
     const da = Array.from({ length: 100 }, (_, i) => `DA:${i + 1},${i < percent ? 1 : 0}`);
     await this.writeFile(
@@ -66,29 +67,33 @@ Given(
   },
 );
 
-When('verify runs its coverage step', async function (this: BoardyWorld) {
-  const root = await this.createTmpDir();
-  const coverageCli = resolve(repoRoot, 'tools/verify/src/coverage.ts');
-  const steps = JSON.stringify([
-    {
-      name: 'coverage',
-      command: process.execPath,
-      args: ['--import', 'tsx', coverageCli, '--root', root],
-    },
-  ]);
-  const prev = process.env.BOARDY_VERIFY_STEPS;
-  process.env.BOARDY_VERIFY_STEPS = steps;
-  try {
-    await this.runCommand(process.execPath, ['--import', 'tsx', cli], repoRoot);
-  } finally {
-    if (prev === undefined) delete process.env.BOARDY_VERIFY_STEPS;
-    else process.env.BOARDY_VERIFY_STEPS = prev;
-  }
-});
+When(
+  'a contributor runs "pnpm verify" restricted to its coverage step',
+  async function (this: BoardyWorld) {
+    const root = await this.createTmpDir();
+    const coverageCli = resolve(repoRoot, 'tools/verify/src/coverage.ts');
+    const steps = JSON.stringify([
+      {
+        name: 'coverage',
+        command: process.execPath,
+        args: ['--import', 'tsx', coverageCli, '--root', root],
+      },
+    ]);
+    const prev = process.env.BOARDY_VERIFY_STEPS;
+    process.env.BOARDY_VERIFY_STEPS = steps;
+    try {
+      await this.runCommand(process.execPath, ['--import', 'tsx', cli], repoRoot);
+    } finally {
+      if (prev === undefined) delete process.env.BOARDY_VERIFY_STEPS;
+      else process.env.BOARDY_VERIFY_STEPS = prev;
+    }
+  },
+);
 
 Then(
   'the verify output names the package {string} and the metric {string}',
-  function (this: BoardyWorld, pkg: string, metric: string) {
+  function (this: BoardyWorld, pkgPath: string, metric: string) {
+    const pkg = pkgPath.replace(/^packages\//, '');
     const out = `${this.result?.stdout}${this.result?.stderr}`;
     assert.ok(out.includes(`packages/${pkg}`) && out.includes(metric), out);
   },

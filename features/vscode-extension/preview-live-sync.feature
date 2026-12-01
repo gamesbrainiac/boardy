@@ -4,7 +4,7 @@ Feature: Preview live sync
 
   Scenario: Unsaved edit updates preview
     Given an open preview for "plan.board.md"
-    When the user changes "column: todo" to "column: doing" for T-002 without saving
+    When the user changes "status: ready" to "status: doing" for T-002 without saving
     Then within 300 ms the preview's model shows T-002 in column "doing"
 
   Scenario: Rapid typing is debounced

@@ -1,11 +1,12 @@
 ---
 boardy: 1
 title: Boardy OpenSpec build
-x-prefixes: { add-board-format: ABF, add-cli: AC, add-jetbrains-plugin: AJP, add-renderer: AR, add-vscode-extension: AVE, bootstrap-dev-workflow: BDW }
+x-prefixes: { add-board-format: ABF, add-cli: AC, add-jetbrains-plugin: AJP, add-renderer: AR, add-vscode-extension: AVE, bootstrap-dev-workflow: BDW, fix-dogfooding-gaps: FDG }
 agents:
   haiku-1: { model: haiku, role: scaffolding }
   sonnet-1: { model: sonnet, role: implementation }
   opus-1: { model: opus, role: design }
+  orchestrator: { role: orchestrator }
 ---
 
 # Boardy OpenSpec build
@@ -1076,4 +1077,230 @@ Log:
 - 2026-11-30T23:25:51Z orchestrator: claimed
 - 2026-11-30T23:25:52Z orchestrator: root cause: macOS FSEvents drops writes made while the stream starts (longer under load); added 1s stat safety poll + injectable watcher; 8 concurrent runs green
 - 2026-11-30T23:25:52Z orchestrator: done
+
+### FDG-101 Core `setAgent`/`removeAgent` in `packages/core`
+status: done
+agent: opus-1
+group: fix-dogfooding-gaps
+updated: 2026-12-01T00:06:16Z
+x-model: opus
+x-openspec: fix-dogfooding-gaps#1.1
+
+Core `setAgent`/`removeAgent` in `packages/core` (line-range edit using yaml source ranges; block, flow-value and flow-map forms; insert `agents:` when absent; reject `invalid-agent-id` and `unsupported-yaml`; re-parse check). Gherkin first: "Add agent to block-style registry", "Add agent when no registry exists", "Remove agent", "Invalid agent id rejected by mutation"; plus unit tests for comments and CRLF, and a property test that lines outside `agents` stay unchanged
+
+verify: scenarios and property test pass
+
+Log:
+- 2026-11-30T23:58:17Z opus-1: claimed
+- 2026-12-01T00:01:03Z opus-1: red: 4 @board-format agent-registry scenarios fail + 27 agents unit/property tests fail against stub setAgent/removeAgent
+- 2026-12-01T00:05:34Z opus-1: green: 4 agent-registry scenarios pass (36/36 @board-format); core 201 tests pass x3, agents.ts 98% lines/94% branches
+- 2026-12-01T00:05:48Z opus-1: sent to review
+- 2026-12-01T00:06:16Z opus-1: done
+
+### FDG-102 `boardy agent add|remove|list` command
+status: done
+agent: sonnet-1
+depends: FDG-101
+group: fix-dogfooding-gaps
+updated: 2026-12-01T00:08:05Z
+x-model: sonnet
+x-openspec: fix-dogfooding-gaps#1.2
+
+`boardy agent add|remove|list` command (transaction, exit codes 2/3, `--force`, JSON output and schema). Gherkin first: "Register an ad-hoc agent", "Remove referenced agent refused", "List agents as JSON"
+
+verify: scenarios pass
+
+Log:
+- 2026-12-01T00:06:19Z sonnet-1: claimed
+- 2026-12-01T00:06:50Z sonnet-1: red: features/cli/agent.feature added; 4 scenarios fail (unknown command 'agent')
+- 2026-12-01T00:07:13Z sonnet-1: green: gherkin @cli 44/44 pass
+- 2026-12-01T00:07:57Z sonnet-1: sent to review
+- 2026-12-01T00:08:05Z sonnet-1: done
+
+### FDG-201 `boardy add --prefix` with validation, falling back to the board's `id_prefix`
+status: done
+agent: haiku-1
+group: fix-dogfooding-gaps
+updated: 2026-11-30T23:59:41Z
+x-model: haiku
+x-openspec: fix-dogfooding-gaps#2.1
+
+`boardy add --prefix` with validation, falling back to the board's `id_prefix`. Gherkin first: "Add with explicit prefix", "Add uses board id_prefix", "Invalid prefix rejected" (keeping the existing add scenarios green)
+
+verify: scenarios pass
+
+Log:
+- 2026-11-30T23:58:18Z haiku-1: claimed
+- 2026-11-30T23:58:41Z haiku-1: red: 'Add with explicit prefix' and 'Invalid prefix rejected' fail (unknown option --prefix); 'Add uses board id_prefix' already passes via core default
+- 2026-11-30T23:59:35Z haiku-1: green: add --prefix (CLI option + validation before write), core addTask prefix override with unit test; cli gherkin 39/39, cli 161 and core 171 tests pass, build ok, biome clean, core+cli typecheck clean
+- 2026-11-30T23:59:35Z haiku-1: sent to review
+- 2026-11-30T23:59:41Z haiku-1: done
+
+### FDG-202 `board:sync` writes `id_prefix: OPS` and registers `orchestrator` on boards it…
+status: done
+agent: haiku-1
+depends: FDG-101
+group: fix-dogfooding-gaps
+updated: 2026-12-01T00:06:53Z
+x-model: haiku
+x-openspec: fix-dogfooding-gaps#2.2
+
+`board:sync` writes `id_prefix: OPS` and registers `orchestrator` on boards it creates (add-only: existing boards untouched). Unit tests first
+
+verify: tests pass, and a fresh sync into a temp dir yields a board where `boardy add` prints `OPS-1` and an orchestrator claim validates without BD110
+
+Log:
+- 2026-12-01T00:06:18Z haiku-1: claimed
+- 2026-12-01T00:06:48Z haiku-1: sent to review
+- 2026-12-01T00:06:53Z haiku-1: done
+
+### FDG-301 `tools/trace` literal extraction and matching
+status: done
+agent: sonnet-1
+group: fix-dogfooding-gaps
+updated: 2026-12-01T00:00:31Z
+x-model: sonnet
+x-openspec: fix-dogfooding-gaps#3.1
+
+`tools/trace` literal extraction and matching (`--literals` and `--literals=report`), waivers, drift warnings for id/code/hex classes. Gherkin first: "Missing spec literal fails", "Drift is reported as a warning", "Waiver accepted", "Waiver without reason rejected"; plus unit tests for the extractor
+
+verify: scenarios pass and `pnpm trace --literals=report` prints a per-capability miss count for this repo
+
+Log:
+- 2026-11-30T23:58:17Z sonnet-1: claimed
+- 2026-11-30T23:59:13Z sonnet-1: red: 4 literal scenarios and extractor unit tests written; failing (no literals.ts, --literals unknown)
+- 2026-12-01T00:00:10Z sonnet-1: green: gherkin @dev-workflow 19/19, trace unit 17/17; report-mode misses per capability measured
+- 2026-12-01T00:00:10Z sonnet-1: sent to review
+- 2026-12-01T00:00:31Z sonnet-1: done
+
+### FDG-302 Audit and fix `features/board-format`, `board-validation` and…
+status: done
+agent: sonnet-1
+depends: FDG-301
+group: fix-dogfooding-gaps
+updated: 2026-12-01T00:08:52Z
+x-model: sonnet
+x-openspec: fix-dogfooding-gaps#3.2
+
+Audit and fix `features/board-format`, `board-validation` and `board-concurrency` against the report (fix the Gherkin to use spec literals; waive only with a reason)
+
+verify: `pnpm trace --literals` reports 0 misses for those capabilities and their runners stay green
+
+Log:
+- 2026-12-01T00:04:36Z sonnet-1: claimed
+- 2026-12-01T00:07:58Z sonnet-1: Fixed all board-format/validation/concurrency literal misses; no waivers
+- 2026-12-01T00:07:58Z sonnet-1: sent to review
+- 2026-12-01T00:08:52Z sonnet-1: done
+
+### FDG-303 Audit and fix `features/cli` and `dev-workflow` the same way
+status: done
+agent: sonnet-1
+depends: FDG-301
+group: fix-dogfooding-gaps
+updated: 2026-12-01T00:08:52Z
+x-model: sonnet
+x-openspec: fix-dogfooding-gaps#3.3
+
+Audit and fix `features/cli` and `dev-workflow` the same way
+
+verify: 0 misses for those capabilities, scenarios green
+
+Log:
+- 2026-12-01T00:04:37Z sonnet-1: claimed
+- 2026-12-01T00:07:03Z sonnet-1: Fixed all cli/dev-workflow literal misses; no waivers
+- 2026-12-01T00:07:03Z sonnet-1: sent to review
+- 2026-12-01T00:08:52Z sonnet-1: done
+
+### FDG-304 Audit and fix `features/board-renderer` and `live-preview` the same way
+status: done
+agent: sonnet-1
+depends: FDG-301
+group: fix-dogfooding-gaps
+updated: 2026-12-01T00:08:52Z
+x-model: sonnet
+x-openspec: fix-dogfooding-gaps#3.4
+
+Audit and fix `features/board-renderer` and `live-preview` the same way
+
+verify: 0 misses, renderer bdd green
+
+Log:
+- 2026-12-01T00:04:37Z sonnet-1: claimed
+- 2026-12-01T00:05:41Z sonnet-1: Fixed 10 renderer/live-preview literal misses, no waivers
+- 2026-12-01T00:05:41Z sonnet-1: sent to review
+- 2026-12-01T00:08:52Z sonnet-1: done
+
+### FDG-305 Audit and fix `features/vscode-extension` and `jetbrains-plugin` the same way
+status: done
+agent: sonnet-1
+depends: FDG-301
+group: fix-dogfooding-gaps
+updated: 2026-12-01T00:08:52Z
+x-model: sonnet
+x-openspec: fix-dogfooding-gaps#3.5
+
+Audit and fix `features/vscode-extension` and `jetbrains-plugin` the same way
+
+verify: 0 misses, both IDE runners green
+
+Log:
+- 2026-12-01T00:04:38Z sonnet-1: claimed
+- 2026-12-01T00:07:29Z sonnet-1: vscode misses fixed; 4 waivers
+- 2026-12-01T00:07:30Z sonnet-1: sent to review
+- 2026-12-01T00:08:52Z sonnet-1: done
+
+### FDG-306 Switch the verify trace step to enforcing `--literals` and document literals…
+status: done
+agent: orchestrator
+depends: FDG-302, FDG-303, FDG-304, FDG-305
+group: fix-dogfooding-gaps
+updated: 2026-12-01T00:13:08Z
+x-model: haiku
+x-openspec: fix-dogfooding-gaps#3.6
+
+Switch the verify trace step to enforcing `--literals` and document literals and waivers in CONTRIBUTING.md
+
+verify: `pnpm verify` passes
+
+Log:
+- 2026-12-01T00:11:48Z orchestrator: claimed
+- 2026-12-01T00:13:08Z orchestrator: done
+
+### FDG-401 Update `docs/cli.md`
+status: done
+agent: haiku-1
+depends: FDG-102, FDG-201
+group: fix-dogfooding-gaps
+updated: 2026-12-01T00:10:02Z
+x-model: haiku
+x-openspec: fix-dogfooding-gaps#4.1
+
+Update `docs/cli.md` (agent command, `--prefix`), `docs/agents.md` (register yourself with `boardy agent add` before claiming) and `docs/format.md` (registry editing guarantees)
+
+verify: the cli doc test passes and the documented commands run against a temp board
+
+Log:
+- 2026-12-01T00:08:17Z haiku-1: claimed
+- 2026-12-01T00:09:57Z haiku-1: sent to review
+- 2026-12-01T00:10:02Z haiku-1: done
+
+### FDG-307 Add `tools/fixture-check`
+status: done
+agent: sonnet-1
+depends: FDG-301
+group: fix-dogfooding-gaps
+updated: 2026-12-01T00:11:41Z
+x-model: sonnet
+x-openspec: fix-dogfooding-gaps#3.7
+
+Add `tools/fixture-check` (every `*.board.md` under features/, packages/*/test-fixtures/, packages/*/corpus/ and examples/ validates with zero errors unless it is named `*.invalid.board.md`) as a verify step. Gherkin first: "Invalid unmarked fixture fails verification", "Intentionally invalid fixture allowed"; then fix or rename every currently failing fixture, starting with packages/vscode/test-fixtures/*.board.md (tasks use `column:`, which must be `status:`). In vscode-extension, replace the false `status: ready`/`status: doing` waivers in preview-live-sync.feature with real `status:` steps (add a `ready` column to the fixture), update the packaging scenario to the corrected spec (`media/boardy-renderer.iife.js`) and drop its waiver
+
+verify: `pnpm fixture-check` passes, vscode bdd green, and `pnpm trace --literals=report` shows no vscode waivers except the diagnostics `plan.board.md` one
+
+Log:
+- 2026-12-01T00:09:09Z sonnet-1: claimed
+- 2026-12-01T00:10:03Z sonnet-1: red: fixture-check scenarios fail (tool absent)
+- 2026-12-01T00:10:45Z sonnet-1: green: fixture-check passes, @dev-workflow green, trace literals 0 misses
+- 2026-12-01T00:11:25Z sonnet-1: sent to review
+- 2026-12-01T00:11:41Z sonnet-1: done
 

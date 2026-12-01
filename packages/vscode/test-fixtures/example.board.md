@@ -1,4 +1,5 @@
 ---
+boardy: 1
 columns:
   - id: todo
     kind: backlog
@@ -9,4 +10,4 @@ columns:
 ---
 
 ### T-1 Example task
-column: todo
+status: todo

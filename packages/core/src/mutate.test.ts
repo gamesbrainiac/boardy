@@ -231,6 +231,12 @@ describe('addTask', () => {
     ).toBe(true);
   });
 
+  it('uses an explicit prefix over id_prefix for generated ids', () => {
+    const b = parse('---\nboardy: 1\nid_prefix: BD\n---\n### BD-9 A\nstatus: x\n\n### OPS-2 B\n');
+    expect(addTask(b, { title: 'N', prefix: 'OPS' }).tasks.at(-1)?.id).toBe('OPS-3');
+    expect(addTask(b, { title: 'N' }).tasks.at(-1)?.id).toBe('BD-10');
+  });
+
   it('starts at 1, handles CRLF and no final newline', () => {
     expect(serialize(addTask(parse(`${FM}`), { title: 'A' })).slice(FM.length)).toBe(
       '\n### T-1 A\n\n',

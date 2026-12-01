@@ -220,6 +220,25 @@
         }
       }
     },
+    "agentListData": {
+      "type": "object",
+      "required": ["agents"],
+      "properties": {
+        "agents": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id"],
+            "properties": {
+              "id": { "type": "string" },
+              "model": { "type": "string" },
+              "role": { "type": "string" },
+              "name": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
     "showData": {
       "type": "object",
       "required": ["task"],
@@ -267,6 +286,26 @@
         "properties": {
           "data": {
             "$ref": "#/$defs/showData"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "ok": {
+            "const": true
+          },
+          "command": {
+            "const": "agent list"
+          }
+        },
+        "required": ["ok", "command"]
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "$ref": "#/$defs/agentListData"
           }
         }
       }

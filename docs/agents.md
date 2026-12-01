@@ -18,6 +18,19 @@ export BOARDY_FILE=/abs/path/to/plan.board.md  # the board to work on
 
 ## 2. The agent loop
 
+### Step 0: register yourself, once, before your first claim
+
+If the board has an `agents:` registry and your id is not in it, register yourself before you claim anything:
+
+```sh
+boardy agent list --json                     # is BOARDY_AGENT among data.agents[].id?
+boardy agent add backend-1 --model sonnet --role backend
+```
+
+Why: once a board has a registry, every task whose `agent` is not in it gets `BD110 unknown-agent` (a warning). Without an entry, each task you claim is flagged, `boardy validate` cannot tell who holds it, and the orchestrator sees no model or role for you. `boardy agent add` is the supported way to register; do not add the entry by hand. If your entry already exists, skip this step. Re-running `agent add` replaces the entry with the fields you pass.
+
+If you need a task that is not in the plan, create it with `boardy add`. Without `--prefix` it takes the board's `id_prefix` (`T` when unset). Pass `--prefix <P>` to use a different prefix, for example `boardy add "Triage flaky test" --prefix OPS --agent backend-1`.
+
 Run these steps in order for each task.
 
 ```sh
@@ -98,7 +111,7 @@ Always log the reason before `--force`. Never use `--force` to get past a confli
 
 ## 5. Rules
 
-- **Never hand-edit the board while other agents run.** Hand edits can be lost or can race the CLI's lock. Use `boardy` for every state change: claim, heartbeat, log, check, move, release, done, add.
+- **Never hand-edit the board while other agents run.** Hand edits can be lost or can race the CLI's lock. Use `boardy` for every state change: claim, heartbeat, log, check, move, release, done, add, agent.
 - **Parse output with `--json`.** Text output may change. Every command prints one JSON document on stdout with `--json`:
   - success: `{"ok":true,"command":"claim","data":{...}}`
   - failure: `{"ok":false,"command":"claim","error":{"code":"conflict","message":"..."}}`

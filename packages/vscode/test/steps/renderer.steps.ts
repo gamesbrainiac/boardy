@@ -1,5 +1,5 @@
 import * as assert from 'node:assert/strict';
-import { After, Then, When } from '@cucumber/cucumber';
+import { After, Given, Then, When } from '@cucumber/cucumber';
 import * as vscode from 'vscode';
 import type { BoardyApi } from '../../src/extension';
 import { waitFor } from '../support/poll';
@@ -92,4 +92,24 @@ After(async () => {
   }
   htmlBeforeChange = undefined;
   preview.reset();
+});
+
+Given('a task title containing {string}', async (title: string) => {
+  const { titles } = await boardText('plan.board.md');
+  assert.ok(titles.includes(title), `plan.board.md has no task titled ${title}`);
+});
+
+When('the preview is opened and updated', async () => {
+  const { preview } = await getApi();
+  preview.reset();
+  const root = vscode.workspace.workspaceFolders?.[0];
+  assert.ok(root, 'no workspace folder');
+  const doc = await vscode.workspace.openTextDocument(
+    vscode.Uri.joinPath(root.uri, 'plan.board.md'),
+  );
+  await vscode.window.showTextDocument(doc, vscode.ViewColumn.One);
+  await vscode.commands.executeCommand('boardy.preview.open');
+  await waitFor(() => preview.testState.messages.find((m) => m.type === 'update'), {
+    message: 'update message',
+  });
 });

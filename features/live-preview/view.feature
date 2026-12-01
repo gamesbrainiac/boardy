@@ -5,7 +5,7 @@ Feature: Start preview server
   Scenario: Serve a board file
     Given a valid board file "plan.board.md"
     When "boardy view plan.board.md --no-open" runs
-    Then it prints a loopback URL
+    Then it prints a loopback URL "http://127.0.0.1:<port>/"
     And the page renders the board
 
   Scenario: Ambiguous board file
@@ -22,7 +22,7 @@ Feature: Start preview server
   Scenario: Port in use
     Given a valid board file "plan.board.md"
     And port 4387 is already bound
-    When "boardy view plan.board.md --no-open" runs
+    When "boardy view plan.board.md --no-open" runs without "--port"
     Then it prints a loopback URL on a port other than 4387
 
   Scenario: Path traversal rejected

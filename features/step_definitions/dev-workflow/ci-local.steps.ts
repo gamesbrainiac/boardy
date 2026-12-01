@@ -22,7 +22,7 @@ Given(
   },
 );
 
-When('the local CI runner runs', async function (this: BoardyWorld) {
+When('a contributor runs "pnpm ci:local"', async function (this: BoardyWorld) {
   await this.runCommand(process.execPath, ['--import', 'tsx', cli], repoRoot, {
     ...process.env,
     BOARDY_CI_LOCAL_STEPS: stepsJson,

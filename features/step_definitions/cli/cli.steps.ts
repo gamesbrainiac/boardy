@@ -119,6 +119,30 @@ When('I run {string}', async function (this: BoardyWorld, line: string) {
   await runCli(this, line);
 });
 
+When(
+  'I run {string} without {string}',
+  async function (this: BoardyWorld, line: string, omitted: string) {
+    assert.ok(!splitArgs(line).includes(omitted), `${omitted} must be omitted`);
+    await runCli(this, line);
+  },
+);
+
+Given(
+  /^the environment has (BOARDY_[A-Z_]+)=(\S+)$/,
+  function (this: BoardyWorld, k: string, v: string) {
+    this.cliEnv[k] = v;
+    this.cliUnsetEnv.delete(k);
+  },
+);
+
+Then(
+  /^the JSON output has (\S+): (true|false)$/,
+  function (this: BoardyWorld, path: string, expected: string) {
+    const actual = jsonAt(stdoutJson(this), path);
+    assert.equal(String(actual), expected, `JSON ${path} was ${JSON.stringify(actual)}`);
+  },
+);
+
 Then('the exit code is {int}', function (this: BoardyWorld, code: number) {
   const r = result(this);
   assert.equal(r.exitCode, code, `stdout:\n${r.stdout}\nstderr:\n${r.stderr}`);

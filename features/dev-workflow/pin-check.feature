@@ -10,6 +10,6 @@ Feature: Supply-chain guardrails
 
   Scenario: Range version rejected
     Given a package.json dependency declared as "^1.2.3"
-    When the pin check runs
+    When a contributor runs "pnpm verify" restricted to its pin check
     Then it fails
     And the output names "left-pad@^1.2.3"

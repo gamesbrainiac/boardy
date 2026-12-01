@@ -11,6 +11,8 @@ const names = (table: DataTable): string[] => table.raw().map((row) => row[0] ??
 const scenarioBlocks = (scenarios: string[]): string =>
   scenarios.map((name) => `  Scenario: ${name}\n    Given a step\n`).join('\n');
 
+let lastChange = '';
+
 async function writeProposal(world: BoardyWorld, change: string): Promise<void> {
   await world.writeFile(
     `openspec/changes/${change}/proposal.md`,
@@ -34,6 +36,7 @@ Given(
 Given(
   'an active change {string} adding to capability {string} the scenarios:',
   async function (this: BoardyWorld, change: string, capability: string, table: DataTable) {
+    lastChange = change;
     await writeProposal(this, change);
     const scenarios = names(table)
       .map((n) => `#### Scenario: ${n}\n- **WHEN** it runs\n- **THEN** it works\n`)
@@ -50,7 +53,7 @@ Given(
   async function (this: BoardyWorld, path: string, tag: string, table: DataTable) {
     await this.writeFile(
       path,
-      `@${tag}\nFeature: Fixture feature\n\n${scenarioBlocks(names(table))}`,
+      `@${tag.replace(/^@/, '')}\nFeature: Fixture feature\n\n${scenarioBlocks(names(table))}`,
     );
   },
 );
@@ -59,6 +62,32 @@ When('the traceability check runs', async function (this: BoardyWorld) {
   await this.createTmpDir();
   await this.runCommand(process.execPath, ['--import', tsxLoader, traceCli]);
 });
+
+async function runTrace(world: BoardyWorld, args: string[]): Promise<void> {
+  await world.createTmpDir();
+  await world.runCommand(process.execPath, ['--import', tsxLoader, traceCli, ...args]);
+}
+
+/** The arguments of a `pnpm trace …` command line; `<name>` stands for the active change. */
+const traceArgs = (line: string): string[] =>
+  line
+    .replace(/^pnpm trace\s*/, '')
+    .replace('<name>', lastChange)
+    .split(' ')
+    .filter((a) => a !== '');
+
+When('the traceability check runs {string}', async function (this: BoardyWorld, line: string) {
+  await runTrace(this, traceArgs(line));
+});
+
+When(
+  'the traceability check runs {string} without {string}',
+  async function (this: BoardyWorld, line: string, omitted: string) {
+    const args = traceArgs(line);
+    assert.ok(!args.includes(omitted), `${omitted} must be omitted`);
+    await runTrace(this, args);
+  },
+);
 
 When(
   'the traceability check runs with arguments {string}',
@@ -132,3 +161,70 @@ Then(
     assert.ok(out.slice(out.indexOf('Scenarios not executed:')).includes(entry), out);
   },
 );
+
+Given(
+  'a spec scenario {string} for capability {string} with the step {string}',
+  async function (this: BoardyWorld, name: string, capability: string, step: string) {
+    await this.writeFile(
+      `openspec/specs/${capability}/spec.md`,
+      `# ${capability}\n\n## Purpose\n\nA purpose long enough to pass validation.\n\n## Requirements\n\n### Requirement: Main requirement\nThe system SHALL work.\n\n#### Scenario: ${name}\n- **GIVEN** ${step}\n- **WHEN** it runs\n- **THEN** it works\n`,
+    );
+  },
+);
+
+Given(
+  'a Gherkin scenario {string} for capability {string} using the text {string}',
+  async function (this: BoardyWorld, name: string, capability: string, text: string) {
+    await this.writeFile(
+      `features/${capability}/fixture.feature`,
+      `@${capability}\nFeature: Fixture feature\n\n  Scenario: ${name}\n    Given ${text}\n`,
+    );
+  },
+);
+
+Given(
+  'a Gherkin scenario {string} for capability {string} using the text {string} and the waiver {string}',
+  async function (
+    this: BoardyWorld,
+    name: string,
+    capability: string,
+    text: string,
+    waiver: string,
+  ) {
+    await this.writeFile(
+      `features/${capability}/fixture.feature`,
+      `@${capability}\nFeature: Fixture feature\n\n  Scenario: ${name}\n    ${waiver}\n    Given ${text}\n`,
+    );
+  },
+);
+
+Then(
+  'the traceability output reports {string} as a missing literal',
+  function (this: BoardyWorld, literal: string) {
+    const out = output(this);
+    assert.ok(out.includes('Missing literals:'), out);
+    assert.ok(out.slice(out.indexOf('Missing literals:')).includes(literal), out);
+  },
+);
+
+Then(
+  'the traceability output prints a drift warning naming {string}',
+  function (this: BoardyWorld, literal: string) {
+    const out = output(this);
+    assert.ok(out.includes('Literal drift (warning):'), out);
+    assert.ok(out.slice(out.indexOf('Literal drift (warning):')).includes(literal), out);
+  },
+);
+
+Then(
+  'the traceability output lists the waiver for {string}',
+  function (this: BoardyWorld, literal: string) {
+    const out = output(this);
+    assert.ok(out.includes('Literal waivers:'), out);
+    assert.ok(out.slice(out.indexOf('Literal waivers:')).includes(literal), out);
+  },
+);
+
+Then('the traceability output reports a malformed waiver', function (this: BoardyWorld) {
+  assert.ok(output(this).includes('Malformed literal waivers:'), output(this));
+});

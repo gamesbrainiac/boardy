@@ -14,6 +14,7 @@ export interface AddOptions {
   priority?: string | undefined;
   status?: string | undefined;
   id?: string | undefined;
+  prefix?: string | undefined;
 }
 
 export interface AddedTask {
@@ -28,6 +29,8 @@ function singleLine(name: string, value: string | undefined): string | undefined
   if (v === '' || /[\r\n]/.test(v)) throw usageError(`--${name} must be a non-empty single line`);
   return v;
 }
+
+const PREFIX = /^[A-Za-z][A-Za-z0-9]*$/;
 
 /** The pure `add` command: unknown statuses are rejected here, unknown dependencies by validation. */
 export function addCommand(title: string, opts: AddOptions): BoardCommand<AddedTask> {
@@ -47,7 +50,18 @@ export function addCommand(title: string, opts: AddOptions): BoardCommand<AddedT
       if (value !== undefined) fields[key] = value;
     }
     const id = singleLine('id', opts.id);
-    const next = addTask(board, { title, ...(id === undefined ? {} : { id }), fields });
+    const prefix = opts.prefix;
+    if (prefix !== undefined && !PREFIX.test(prefix)) {
+      throw usageError(`invalid prefix "${prefix}"`, [
+        'expected letters then letters or digits, e.g. OPS',
+      ]);
+    }
+    const next = addTask(board, {
+      title,
+      ...(id === undefined ? {} : { id }),
+      ...(prefix === undefined ? {} : { prefix }),
+      fields,
+    });
     const added = next.tasks[next.tasks.length - 1];
     if (!added) throw new Error('added task not found');
     return {

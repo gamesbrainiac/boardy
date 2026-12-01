@@ -3,7 +3,7 @@ Feature: Reveal task in editor
   Activating a card in the preview reveals the task's heading in the source editor.
 
   Scenario: Card activation reveals heading
-    Given an open preview for "reveal.board.md" where T-007's heading is on line 42
+    Given an open preview for "plan.board.md" where T-007's heading is on line 42
     When the preview posts a reveal message for T-007
     Then the source editor is focused with the cursor on line 42 and the line is visible
 

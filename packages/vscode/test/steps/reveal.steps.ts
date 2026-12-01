@@ -85,7 +85,7 @@ Then(
       message: `cursor on line ${line}`,
     });
     const editor = vscode.window.activeTextEditor;
-    assert.ok(editor?.document.uri.path.endsWith('reveal.board.md'));
+    assert.ok(editor?.document.uri.path.endsWith('plan.board.md'));
     assert.ok(
       editor?.visibleRanges.some((r) => r.start.line <= line - 1 && line - 1 <= r.end.line),
     );

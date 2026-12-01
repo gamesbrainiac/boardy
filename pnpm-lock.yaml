@@ -356,6 +356,18 @@ importers:
         specifier: 7.0.2
         version: 7.0.2
 
+  tools/fixture-check:
+    devDependencies:
+      '@boardy/core':
+        specifier: workspace:*
+        version: link:../../packages/core
+      '@types/node':
+        specifier: 24.19.4
+        version: 24.19.4
+      typescript:
+        specifier: 7.0.2
+        version: 7.0.2
+
   tools/openspec-board-sync:
     dependencies:
       '@boardy/core':

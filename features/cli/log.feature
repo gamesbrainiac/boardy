@@ -24,7 +24,7 @@ Feature: Log command and mutation bookkeeping
     And the current time is "2026-11-30T21:04:00Z"
 
   Scenario: Append message
-    When I run "boardy log T-001 'tests green' --agent a"
+    When I run 'boardy log T-001 "tests green" --agent a'
     Then the exit code is 0
     And the last log entry of task "T-001" in "plan.board.md" is "2026-11-30T21:04:00Z a: tests green"
     And task "T-001" in "plan.board.md" has updated "2026-11-30T21:04:00Z"

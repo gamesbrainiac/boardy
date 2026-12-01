@@ -8,7 +8,7 @@ const repoRoot = resolve(import.meta.dirname, '../../..');
 const cli = resolve(repoRoot, 'tools/doc-check/src/cli.ts');
 
 Given(
-  'a diagnostics doc missing the {string} section',
+  /^a docs\/diagnostics\.md fixture missing the "([^"]*)" section$/,
   async function (this: BoardyWorld, code: string) {
     const sections = Object.values(DIAGNOSTICS)
       .filter((d) => d.code !== code)
@@ -26,7 +26,7 @@ When('doc-check runs against the fixture doc', async function (this: BoardyWorld
   );
 });
 
-When('doc-check runs against the real doc', async function (this: BoardyWorld) {
+When(/^doc-check runs against the real docs\/diagnostics\.md$/, async function (this: BoardyWorld) {
   await this.runCommand(
     process.execPath,
     ['--import', 'tsx', cli, '--doc', resolve(repoRoot, 'docs/diagnostics.md')],

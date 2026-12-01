@@ -1,0 +1,20 @@
+{
+  "name": "@boardy/fixture-check",
+  "version": "0.0.0",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "description": "Fixture gate: every *.board.md fixture validates with zero errors unless named *.invalid.board.md",
+  "bin": {
+    "fixture-check": "./src/cli.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "echo 'no unit tests'"
+  },
+  "devDependencies": {
+    "@boardy/core": "workspace:*",
+    "@types/node": "24.19.4",
+    "typescript": "7.0.2"
+  }
+}

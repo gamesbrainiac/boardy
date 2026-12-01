@@ -51,6 +51,7 @@ Undefined or pending steps fail the run (`strict: true`).
 | ------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `pnpm verify`                         | Runs lint, typecheck, test, bdd, gherkin, coverage, trace, pin-check and `openspec validate --all --strict` in order. Stops at the first failure and names it. `--continue` keeps going. |
 | `pnpm trace`                          | Checks spec scenarios against Gherkin scenarios by capability and name. Pending is allowed for active changes.                                                                           |
+| `pnpm trace --literals[=report]`      | Also checks that each Gherkin scenario uses its spec scenario's literal values (backticks, quoted strings, task ids, BD codes, timestamps, hex colours). `pnpm verify` enforces it.      |
 | `pnpm trace --strict --change <name>` | Fails on any untested scenario in the named active change. Run before archiving.                                                                                                         |
 | `pnpm pin-check`                      | Rejects semver ranges in `package.json` and `uses:` lines not pinned to a 40-char SHA. Runs `pnpm audit --audit-level high` unless `--skip-audit` is passed.                             |
 | `pnpm gherkin --tags "@<capability>"` | Runs only the scenarios with that tag. Add `--dry-run` to check step wiring without executing.                                                                                           |
@@ -90,8 +91,9 @@ Changes are planned and tracked with OpenSpec. Use the matching skill at each st
 
 1. **Propose.** `openspec-propose` creates `proposal.md`, `design.md`, `specs/` and `tasks.md` under `openspec/changes/<name>/`.
 2. **Apply.** `openspec-apply-change` works through `tasks.md`. Each task is one agent, one concern. Run `pnpm verify` before ticking a task.
-3. **Trace.** Run `pnpm trace --strict --change <name>`. Every spec scenario must have a passing Gherkin counterpart.
-4. **Archive.** `openspec-archive-change` finalizes the change and moves it to `openspec/changes/archive/`.
+3. **Trace.** Run `pnpm trace --strict --literals --results --change <name>`. Every spec scenario must have a passing Gherkin counterpart that uses the spec's literal values. If a literal truly can't be reproduced, add `# literal-waiver: <literal> — <reason>` inside the scenario. The reason must be true and specific, because reviewers read every waiver. Never waive to hide a broken fixture; fix the fixture.
+4. **Fixtures.** Every fixture board must validate (`pnpm fixture-check`). Name intentionally invalid ones `*.invalid.board.md`.
+5. **Archive.** `openspec-archive-change` finalizes the change and moves it to `openspec/changes/archive/`.
 
 Task line format (from `openspec/config.yaml`):
 

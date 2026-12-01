@@ -18,12 +18,12 @@ const rgb = (hex: string): string => {
   return `rgb(${n >> 16}, ${(n >> 8) & 255}, ${n & 255})`;
 };
 
-Given('the page reports prefers-color-scheme dark and no host variables', async ({ page }) => {
+Given('the page reports prefers-color-scheme: dark and no host variables', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'dark' });
 });
 
 Given(
-  'the document defines --vscode-editor-background as {string}',
+  /^the document defines --vscode-editor-background: (#[0-9a-fA-F]+)$/,
   async ({ page }, value: string) => {
     await page.emulateMedia({ colorScheme: 'light' });
     await setRootVar(page, '--vscode-editor-background', value);
@@ -31,7 +31,7 @@ Given(
 );
 
 Given(
-  'the host sets --boardy-accent to {string} on the document root',
+  /^the host sets --boardy-accent: (#[0-9a-fA-F]+) on the document root$/,
   async ({ page }, value: string) => {
     await setRootVar(page, '--boardy-accent', value);
   },

@@ -9,12 +9,12 @@ Feature: Host protocol
 
   Scenario: Update via postMessage
     Given a page with the IIFE bundle and a rendered board with 3 tasks
-    When the window receives message "boardy/update" with a board containing 4 tasks
+    When the window receives message { type: "boardy/update", text } with a board containing 4 tasks
     Then 4 task cards are rendered
 
   Scenario: Unrelated message ignored
     Given a page with the IIFE bundle and a rendered board with 3 tasks
-    When the window receives message {"type":"other","text":"x"}
+    When the window receives message { type: "other", text: "x" }
     Then the rendered board is unchanged
 
   Scenario: Reveal event emitted

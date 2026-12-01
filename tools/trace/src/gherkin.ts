@@ -1,7 +1,7 @@
 import { readdir, readFile } from 'node:fs/promises';
 import { join, relative } from 'node:path';
 import { AstBuilder, GherkinClassicTokenMatcher, Parser } from '@cucumber/gherkin';
-import { type GherkinDocument, IdGenerator } from '@cucumber/messages';
+import { type GherkinDocument, IdGenerator, type Step } from '@cucumber/messages';
 import type { GherkinScenario } from './match.ts';
 
 export const UNTAGGED = '(untagged)';
@@ -30,13 +30,44 @@ export function scenariosOf(
   if (!feature) return [];
   const tags = feature.tags.map((t) => t.name.replace(/^@/, ''));
   const capability = tags.find((t) => knownCapabilities.has(t)) ?? tags[0] ?? UNTAGGED;
+  const stepText = (steps: readonly Step[]): string[] =>
+    steps.flatMap((st) => [
+      `${st.keyword}${st.text}`,
+      st.docString?.content ?? '',
+      ...(st.dataTable?.rows.flatMap((r) => r.cells.map((c) => c.value)) ?? []),
+    ]);
+  const background = feature.children.flatMap((c) =>
+    c.background ? stepText(c.background.steps) : [],
+  );
+  const flat = feature.children.flatMap((child) => (child.rule ? child.rule.children : [child]));
   const out: GherkinScenario[] = [];
-  for (const child of feature.children) {
-    const scenarios = child.rule ? child.rule.children.map((c) => c.scenario) : [child.scenario];
-    for (const sc of scenarios) {
-      if (sc) out.push({ capability, name: sc.name.trim(), file, line: sc.location.line });
-    }
-  }
+  flat.forEach((child, i) => {
+    const sc = child.scenario;
+    if (!sc) return;
+    const next = flat[i + 1];
+    const nextStart = next?.scenario
+      ? Math.min(next.scenario.location.line, ...next.scenario.tags.map((t) => t.location.line))
+      : Number.POSITIVE_INFINITY;
+    const comments = doc.comments
+      .filter((c) => c.location.line > sc.location.line && c.location.line < nextStart)
+      .map((c) => ({ line: c.location.line, text: c.text }));
+    const text = [
+      ...background,
+      sc.name,
+      ...stepText(sc.steps),
+      ...sc.examples.flatMap((e) =>
+        [e.tableHeader, ...e.tableBody].flatMap((r) => r?.cells.map((c) => c.value) ?? []),
+      ),
+    ].join('\n');
+    out.push({
+      capability,
+      name: sc.name.trim(),
+      file,
+      line: sc.location.line,
+      text,
+      comments,
+    });
+  });
   return out;
 }
 

@@ -36,7 +36,9 @@ interface CucumberJsonFeature {
 export async function findReports(root: string): Promise<string[]> {
   const out: string[] = [];
   const add = async (dir: string, pick: (name: string) => boolean) => {
-    for (const e of await readdir(join(root, dir), { withFileTypes: true }).catch(() => [])) {
+    for (const e of await readdir(join(root, dir), {
+      withFileTypes: true,
+    }).catch(() => [])) {
       if (e.isFile() && pick(e.name)) out.push(join(dir, e.name));
     }
   };
@@ -71,7 +73,12 @@ export function parseCucumberJson(
     const capability = tags.find((t) => knownCapabilities.has(t)) ?? tags[0] ?? '(untagged)';
     for (const el of feature.elements ?? []) {
       if (el.type !== undefined && el.type !== 'scenario') continue;
-      out.push({ capability, name: (el.name ?? '').trim(), status: statusOf(el), report });
+      out.push({
+        capability,
+        name: (el.name ?? '').trim(),
+        status: statusOf(el),
+        report,
+      });
     }
   }
   return out;

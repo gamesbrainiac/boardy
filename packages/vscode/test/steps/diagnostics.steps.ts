@@ -45,7 +45,7 @@ Given(
 );
 
 When('the document is opened', async () => {
-  await open('blocked.board.md');
+  await open('blocked.invalid.board.md');
 });
 
 Then(

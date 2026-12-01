@@ -5,7 +5,7 @@ Feature: Git hooks enforce commit hygiene
   Scenario: Non-conventional commit message rejected
     Given a git repository with the Boardy hooks installed
     And a staged file with valid content
-    When I commit with the message "did some stuff"
+    When I commit with the message "fixed stuff"
     Then the commit is rejected
     And the output explains the commit message problem
 

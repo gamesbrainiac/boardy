@@ -40,7 +40,9 @@ export type MutationErrorCode =
   | 'invalid-key'
   | 'invalid-value'
   | 'invalid-index'
-  | 'duplicate-id';
+  | 'duplicate-id'
+  | 'invalid-agent-id'
+  | 'unsupported-yaml';
 
 /** Thrown when a mutation's arguments cannot produce a valid edit. */
 export class MutationError extends Error {
@@ -279,14 +281,16 @@ export function toggleAcceptance(
 
 export interface NewTask {
   readonly title: string;
-  /** Explicit id; generated from `id_prefix` when absent. */
+  /** Explicit id; generated from `prefix` (default: `id_prefix`) when absent. */
   readonly id?: string;
+  /** Prefix for a generated id; overrides the board's `id_prefix`. */
+  readonly prefix?: string;
   /** Field values by key; written in canonical order, unknown keys after the known ones. */
   readonly fields?: Readonly<Record<string, string>>;
 }
 
-function nextId(board: Board): string {
-  const prefix = board.frontmatter?.idPrefix ?? 'T';
+function nextId(board: Board, override?: string): string {
+  const prefix = override ?? board.frontmatter?.idPrefix ?? 'T';
   const suffix = new RegExp(`^${prefix.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}-(\\d+)$`);
   let max = 0;
   let width = 0;
@@ -313,7 +317,7 @@ export function addTask(board: Board, task: NewTask): Board {
   if (title === '' || /[\r\n]/.test(title)) {
     throw new MutationError('invalid-value', 'task title must be a non-empty single line');
   }
-  const id = task.id ?? nextId(board);
+  const id = task.id ?? nextId(board, task.prefix);
   if (!TASK_ID.test(id)) {
     throw new MutationError('invalid-value', `invalid task id "${id}": expected e.g. T-013`);
   }

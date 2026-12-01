@@ -5,7 +5,10 @@ import type { ChangeJson, MainSpecJson } from './match.ts';
 const run = promisify(execFile);
 
 async function openspecJson<T>(cwd: string, args: string[]): Promise<T> {
-  const { stdout } = await run('openspec', args, { cwd, maxBuffer: 64 * 1024 * 1024 });
+  const { stdout } = await run('openspec', args, {
+    cwd,
+    maxBuffer: 64 * 1024 * 1024,
+  });
   const start = stdout.indexOf('{');
   return JSON.parse(stdout.slice(start)) as T;
 }

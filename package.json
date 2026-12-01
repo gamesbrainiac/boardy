@@ -18,6 +18,7 @@
     "gherkin": "node --import tsx tools/verify/src/gherkin.ts",
     "pin-check": "node --import tsx tools/pin-check/src/cli.ts",
     "doc-check": "node --import tsx tools/doc-check/src/cli.ts",
+    "fixture-check": "node --import tsx tools/fixture-check/src/cli.ts",
     "size-check": "node --import tsx tools/size-check/src/cli.ts",
     "trace": "node --import tsx tools/trace/src/cli.ts",
     "verify": "node --import tsx tools/verify/src/cli.ts",

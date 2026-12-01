@@ -1,5 +1,6 @@
 import { Command, CommanderError } from 'commander';
 import { runAdd } from './commands/add.js';
+import { runAgentAdd, runAgentList, runAgentRemove } from './commands/agent.js';
 import { runCheck } from './commands/check.js';
 import { runClaim } from './commands/claim.js';
 import { runDone } from './commands/done.js';
@@ -182,6 +183,7 @@ function addTaskCommands(program: Command, io: RunIo, reporter: Reporter): void 
     .option('--priority <p>', 'priority (p0..p3)')
     .option('--status <column>', 'column id (default: the first backlog column)')
     .option('--id <id>', 'explicit task id (default: generated)')
+    .option('--prefix <P>', 'id prefix for the generated id (default: the board id_prefix)')
     .option('--agent <id>', 'agent id (default: BOARDY_AGENT)')
     .action(async (title: string, opts: Record<string, string | undefined>) => {
       const agent = opts.agent ?? globals().agent;
@@ -197,6 +199,46 @@ function addTaskCommands(program: Command, io: RunIo, reporter: Reporter): void 
       const agent = opts.agent ?? globals().agent;
       await runCheck(id, n, { file: globals().file, agent }, io, reporter);
     });
+}
+
+/** `agent add|remove|list`: the board's agent registry. */
+function addAgentCommands(program: Command, io: RunIo, reporter: Reporter): void {
+  const globals = () => program.opts<{ file?: string; agent?: string }>();
+  const agent = program.command('agent').description('manage the agent registry');
+  agent
+    .command('add')
+    .description('register an agent (or replace its entry)')
+    .argument('<id>', 'agent id')
+    .option('--model <m>', 'model name')
+    .option('--role <r>', 'role')
+    .option('--name <n>', 'display name')
+    .option('--agent <id>', 'acting agent id (default: BOARDY_AGENT)')
+    .action(async (id: string, opts: Record<string, string | undefined>) => {
+      await runAgentAdd(
+        id,
+        { ...opts, file: globals().file, agent: opts.agent ?? globals().agent },
+        io,
+        reporter,
+      );
+    });
+  agent
+    .command('remove')
+    .description('remove an agent from the registry')
+    .argument('<id>', 'agent id')
+    .option('--force', 'remove even if tasks still reference the agent (tasks are untouched)')
+    .option('--agent <id>', 'acting agent id (default: BOARDY_AGENT)')
+    .action(async (id: string, opts: { force?: boolean; agent?: string }) => {
+      await runAgentRemove(
+        id,
+        { ...opts, file: globals().file, agent: opts.agent ?? globals().agent },
+        io,
+        reporter,
+      );
+    });
+  agent
+    .command('list')
+    .description('list registered agents')
+    .action(() => runAgentList(globals().file, io, reporter));
 }
 
 /** `move`, `release` and `done`: column changes of a task the caller owns (or nobody does). */
@@ -249,6 +291,7 @@ export async function runCli(argv: readonly string[], io: RunIo): Promise<number
   addTaskCommands(program, io, reporter);
   addLeaseCommands(program, io, reporter);
   addFlowCommands(program, io, reporter);
+  addAgentCommands(program, io, reporter);
   program.exitOverride();
   program.configureOutput({
     writeOut: (s) => io.stdout.write(s),

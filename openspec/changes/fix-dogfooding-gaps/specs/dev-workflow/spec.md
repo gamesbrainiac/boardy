@@ -24,3 +24,16 @@ With `--literals`, the traceability checker SHALL extract literal tokens from ea
 - **GIVEN** a comment `# literal-waiver: T-007` with no reason
 - **WHEN** `pnpm trace --literals` runs
 - **THEN** it exits non-zero reporting the malformed waiver
+
+### Requirement: Test fixture boards are valid
+Every `*.board.md` file under `features/`, `packages/*/test-fixtures/`, `packages/*/corpus/` and `examples/` SHALL validate with zero errors, except files named `*.invalid.board.md`. `pnpm verify` SHALL fail when an unmarked fixture has errors, naming the file and its diagnostics.
+
+#### Scenario: Invalid unmarked fixture fails verification
+- **GIVEN** a fixture `packages/vscode/test-fixtures/plan.board.md` whose tasks use `column: todo` instead of `status: todo`
+- **WHEN** the fixture check runs
+- **THEN** it exits non-zero and reports `BD020` for `plan.board.md`
+
+#### Scenario: Intentionally invalid fixture allowed
+- **GIVEN** a fixture named `blocked.invalid.board.md` with a `BD021` error
+- **WHEN** the fixture check runs
+- **THEN** it exits 0

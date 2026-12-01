@@ -5,7 +5,9 @@
  * New tasks start in `ready` (derived state shows `blocked` while dependencies are open) or in
  * `done` when already ticked. A fresh board gets an `agents` registry with one agent per model
  * tier (haiku-1, sonnet-1, opus-1) so orchestrators can set `agent:` without BD110 warnings;
- * the tool never assigns agents itself. Prefixes live in the frontmatter key `x-prefixes`.
+ * the tool never assigns agents itself. A fresh board also gets `id_prefix: OPS` and an
+ * `orchestrator` agent. Prefixes live in the frontmatter key `x-prefixes`. Existing boards are
+ * never given these keys: sync only creates boards that do not exist yet.
  *
  * Sync is add-only: existing tasks are never deleted or rewritten, except that status moves to
  * the done column when tasks.md ticks it. The reverse direction ticks tasks.md with a targeted
@@ -63,11 +65,13 @@ export interface SyncResult {
 const INITIAL_BOARD = `---
 boardy: 1
 title: Boardy OpenSpec build
+id_prefix: OPS
 x-prefixes: {}
 agents:
   haiku-1: { model: haiku, role: scaffolding }
   sonnet-1: { model: sonnet, role: implementation }
   opus-1: { model: opus, role: design }
+  orchestrator: { role: orchestrator }
 ---
 
 # Boardy OpenSpec build
