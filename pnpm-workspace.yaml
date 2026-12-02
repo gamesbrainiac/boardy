@@ -6,3 +6,11 @@ allowBuilds:
   "@vscode/vsce-sign": false
   esbuild: true
   lefthook: true
+
+# Security overrides for transitive dependencies flagged by `pnpm audit` (pin-check).
+# Remove each once the packages that pull it in ship a patched range.
+overrides:
+  # GHSA-ghv9-86vm-4v8m (critical), via @fission-ai/openspec and c8.
+  cross-spawn: 7.1.2
+  # 16 high advisories fixed in tar 8.0.2+, via @fission-ai/openspec > skills (wants ^7.5.22).
+  tar: 8.0.4
