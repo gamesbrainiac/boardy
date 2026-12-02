@@ -234,6 +234,9 @@ Then('{string} has no error diagnostics', async function (this: BoardyWorld, nam
 
 When(
   'one process runs {int} {string} mutations on {string} while another parses it at least {int} times',
+  // 200 locked, fsync'd mutations take ~3s on an idle machine, so cucumber's 5s default fails
+  // under load (concurrent runs, CI). The spec sets no time limit; the assertions are unchanged.
+  { timeout: 30_000 },
   async function (
     this: BoardyWorld,
     writes: number,
