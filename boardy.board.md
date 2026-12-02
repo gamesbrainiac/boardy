@@ -1,12 +1,14 @@
 ---
 boardy: 1
 title: Boardy OpenSpec build
-x-prefixes: { add-agent-token-usage: AATU, add-board-format: ABF, add-cli: AC, add-graph-replay: AGR, add-jetbrains-plugin: AJP, add-renderer: AR, add-renderer-views: ARV, add-vscode-extension: AVE, bootstrap-dev-workflow: BDW, fix-dogfooding-gaps: FDG, harden-jetbrains-platform: HJP, isolate-partial-bdd-reports: IPBR, polish-renderer-design: PRD }
+x-prefixes: { add-agent-token-usage: AATU, add-board-format: ABF, add-cli: AC, add-graph-replay: AGR, add-jetbrains-plugin: AJP, add-renderer: AR, add-renderer-views: ARV, add-vscode-extension: AVE, add-zed-extension: AZE, bootstrap-dev-workflow: BDW, fix-dogfooding-gaps: FDG, harden-jetbrains-platform: HJP, isolate-partial-bdd-reports: IPBR, polish-renderer-design: PRD }
 agents:
-  haiku-1: { model: haiku, role: scaffolding, tokens: 60602 }
-  sonnet-1: { model: sonnet, role: implementation, tokens: 196299 }
-  opus-1: { model: opus, role: design }
+  haiku-1: { model: haiku, role: scaffolding, tokens: 181847 }
+  sonnet-1: { model: sonnet, role: implementation, tokens: 423488 }
+  opus-1: { model: opus, role: design, tokens: 55872 }
   orchestrator: { role: orchestrator }
+  sonnet-2: { model: sonnet, role: implementation, tokens: 101887 }
+  sonnet-3: { model: sonnet, role: implementation, tokens: 87463 }
 ---
 
 # Boardy OpenSpec build
@@ -1954,4 +1956,245 @@ Log:
 - 2026-12-01T02:17:28Z haiku-1: claimed
 - 2026-12-01T02:18:20Z haiku-1: sent to review
 - 2026-12-01T02:18:27Z haiku-1: done
+
+### AZE-101 Move the vscode-free diagnostic mapping
+status: cancelled
+agent: sonnet-1
+group: add-zed-extension
+updated: 2026-12-02T19:52:33Z
+x-model: sonnet
+x-openspec: add-zed-extension#1.1
+
+Move the vscode-free diagnostic mapping (`toDiagnosticInfo`, `docsTarget`, `DIAGNOSTIC_SOURCE`) from `packages/vscode/src/diagnostics.ts` into `@boardy/core` as `toEditorDiagnostic(d, lineText, docsBaseUrl)` with its unit tests, and make `packages/vscode` import it with no behaviour change
+
+verify: `pnpm --filter @boardy/core test` and `pnpm --filter boardy-vscode test` pass, and `pnpm --filter boardy-vscode bdd` still passes "Error shown in Problems"
+
+Log:
+- 2026-12-02T18:51:16Z sonnet-1: claimed
+- 2026-12-02T18:51:37Z sonnet-1: red: editor-diagnostics.test.ts fails, ./editor-diagnostics.js module missing
+- 2026-12-02T18:52:19Z sonnet-1: green: toEditorDiagnostic in core; vscode uses it; core 239 tests, vscode 10 tests, bdd 23/23
+- 2026-12-02T18:52:19Z sonnet-1: sent to review
+- 2026-12-02T18:52:53Z sonnet-1: done
+- 2026-12-02T19:52:33Z sonnet-1: cancelled: Zed extension dropped by the user (Zed cannot show the board preview); work discarded, backup kept outside the repo
+- 2026-12-02T19:52:33Z sonnet-1: moved to cancelled
+
+### AZE-102 Extend `tools/pin-check` to git-tracked `Cargo.toml` files: parse them with…
+status: cancelled
+agent: sonnet-2
+group: add-zed-extension
+updated: 2026-12-02T19:52:34Z
+x-model: sonnet
+x-openspec: add-zed-extension#1.2
+
+Extend `tools/pin-check` to git-tracked `Cargo.toml` files: parse them with `smol-toml` (exact pin), require `=x.y.z` or `path`/`workspace = true` in `[dependencies]`, `[dev-dependencies]`, `[build-dependencies]` and `[workspace.dependencies]`, and require a `Cargo.lock` beside the manifest or its workspace root. Gherkin first in `features/dev-workflow/pin-check.feature`: "Cargo range version rejected", "Missing Cargo lockfile rejected"
+
+verify: both scenarios pass, and `pnpm pin-check` passes on the current repo
+
+Log:
+- 2026-12-02T18:51:16Z sonnet-2: claimed
+- 2026-12-02T18:51:44Z sonnet-2: red: unit tests fail (checkCargoManifests missing); Cargo range scenario exits 0 instead of 1
+- 2026-12-02T18:52:54Z sonnet-2: green: checkCargoManifests added, wired into cli; unit + 2 scenarios pass
+- 2026-12-02T18:52:54Z sonnet-2: sent to review
+- 2026-12-02T18:58:54Z sonnet-2: orchestrator: fixed escaped-quote literal in Cargo range scenario; full verify passed
+- 2026-12-02T18:58:54Z sonnet-2: done
+- 2026-12-02T19:52:33Z sonnet-2: cancelled: Zed extension dropped by the user (Zed cannot show the board preview); work discarded, backup kept outside the repo
+- 2026-12-02T19:52:34Z sonnet-2: moved to cancelled
+
+### AZE-201 Add `vscode-languageserver` 11.0.2 and `vscode-languageserver-textdocument`…
+status: cancelled
+agent: sonnet-3
+group: add-zed-extension
+updated: 2026-12-02T19:52:34Z
+x-model: sonnet
+x-openspec: add-zed-extension#2.1
+
+Add `vscode-languageserver` 11.0.2 and `vscode-languageserver-textdocument` 1.0.16 (exact) to `@boardy/cli`. Implement `src/lsp/server.ts` (`startLanguageServer({ input, output, now })`) and `src/commands/lsp.ts`, registered as `boardy lsp` without discovery or reporter. Add the `features/language-server/` harness: steps in `features/step_definitions/language-server/` that spawn `packages/cli/dist/boardy.js lsp` and speak JSON-RPC. Write the `## boardy lsp` section in `docs/cli.md` (text fences only). Gherkin first, `lifecycle.feature`: "Initialize advertises capabilities", "Only protocol messages on stdout", "Clean shutdown", "Exit without shutdown", "Client disappears"
+
+verify: the scenarios pass, vitest covers the server in-process through `PassThrough` streams, `cli-doc.test.ts` passes, and `packages/cli` coverage stays at or above 90% lines and 85% branches
+
+Log:
+- 2026-12-02T18:51:16Z sonnet-3: claimed
+- 2026-12-02T18:53:44Z sonnet-3: red: 5 @language-server scenarios failed (timeouts, no working lsp command in build) and vitest lsp suites failed on import before fix
+- 2026-12-02T18:54:20Z sonnet-3: green: lsp server, command, harness, 5 scenarios, unit tests, docs
+- 2026-12-02T18:54:20Z sonnet-3: sent to review
+- 2026-12-02T18:58:54Z sonnet-3: done
+- 2026-12-02T19:52:34Z sonnet-3: cancelled: Zed extension dropped by the user (Zed cannot show the board preview); work discarded, backup kept outside the repo
+- 2026-12-02T19:52:34Z sonnet-3: moved to cancelled
+
+### AZE-202 Publish diagnostics for `.board.md` documents on open and change, clear them…
+status: cancelled
+agent: sonnet-1
+depends: AZE-101, AZE-201
+group: add-zed-extension
+updated: 2026-12-02T19:52:34Z
+x-model: sonnet
+x-openspec: add-zed-extension#2.2
+
+Publish diagnostics for `.board.md` documents on open and change, clear them on close, ignore other URIs, and map with `toEditorDiagnostic` using the base `https://github.com/gamesbrainiac/boardy/blob/main/docs/diagnostics.md`. Gherkin first, `diagnostics.feature`: "Plain markdown ignored", "Diagnostics on open", "Diagnostics cleared after fix", "Diagnostics cleared on close", "Valid board has no diagnostics", "Error diagnostic fields", "Warning diagnostic severity" (with the spec's literal line 14, BD021, BD102, `docs/diagnostics.md#bd021`)
+
+verify: the scenarios pass, `pnpm trace --literals` is clean, and coverage holds
+
+Log:
+- 2026-12-02T18:59:38Z sonnet-1: claimed
+- 2026-12-02T19:01:03Z sonnet-1: red: gherkin diagnostics scenarios time out (no publishDiagnostics from old dist); minimal-board step undefined
+- 2026-12-02T19:01:15Z sonnet-1: green: diagnostics module + tests
+- 2026-12-02T19:01:37Z sonnet-1: green: gherkin 12/12, cli 181 tests, cov lines 98.26 branches 92.91, literals ok
+- 2026-12-02T19:01:37Z sonnet-1: sent to review
+- 2026-12-02T19:32:51Z sonnet-1: done
+- 2026-12-02T19:52:34Z sonnet-1: cancelled: Zed extension dropped by the user (Zed cannot show the board preview); work discarded, backup kept outside the repo
+- 2026-12-02T19:52:34Z sonnet-1: moved to cancelled
+
+### AZE-203 Implement task hover on heading lines in the Markdown format from design.md…
+status: cancelled
+agent: sonnet-1
+depends: AZE-201
+group: add-zed-extension
+updated: 2026-12-02T19:52:35Z
+x-model: sonnet
+x-openspec: add-zed-extension#2.3
+
+Implement task hover on heading lines in the Markdown format from design.md, with `now` from `BOARDY_NOW` via the `commands/board-io.ts` clock helper. Gherkin first, `hover.feature`: "Hover outside a board", "Hover a claimed task", "Hover a stale task", "Hover shows dependency states", "Hover off a heading"; then add the hover format to the `docs/cli.md` `boardy lsp` section
+
+verify: the scenarios pass with the spec's literals ("claimed", "backend-1", "2026-11-30T21:30:00Z", "lease expired", "T-001 (ready)"), and coverage holds
+
+Log:
+- 2026-12-02T19:33:37Z sonnet-1: claimed
+- 2026-12-02T19:35:31Z sonnet-1: red: 3 hover scenarios failed (stub returned null)
+- 2026-12-02T19:35:31Z sonnet-1: green: hover.ts + steps + docs; 17/17 scenarios, cli tests 188 pass
+- 2026-12-02T19:35:31Z sonnet-1: sent to review
+- 2026-12-02T19:37:20Z sonnet-1: done
+- 2026-12-02T19:52:35Z sonnet-1: cancelled: Zed extension dropped by the user (Zed cannot show the board preview); work discarded, backup kept outside the repo
+- 2026-12-02T19:52:35Z sonnet-1: moved to cancelled
+
+### AZE-301 Scaffold `packages/zed` as a Cargo workspace: root package `boardy-zed`
+status: cancelled
+agent: opus-1
+depends: AZE-102
+group: add-zed-extension
+updated: 2026-12-02T19:52:35Z
+x-model: opus
+x-openspec: add-zed-extension#3.1
+
+Scaffold `packages/zed` as a Cargo workspace: root package `boardy-zed` (cdylib, `zed_extension_api = "=0.7.0"`) and member `crates/launch` (`boardy-zed-launch`, no Zed dependency), plus `rust-toolchain.toml` (1.100.1, `wasm32-wasip2`, rustfmt, clippy), `extension.toml` (id `boardy`, schema_version 1, `[language_servers.boardy]` for `Markdown`), a `LICENSE` copy (MIT), a committed `Cargo.lock`, `package.json` (`boardy-zed`: `build`/`test`/`bdd` scripts per design.md), `turbo.json` inputs and a `.gitignore` entry for `packages/zed/target/`. Spike: install it as a dev extension in the local Zed and confirm it loads with no errors in "zed: open log"
+
+verify: `pnpm --filter boardy-zed build` produces `target/wasm32-wasip2/release/boardy_zed.wasm`, `pnpm pin-check` passes, and the spike result is reported
+
+Log:
+- 2026-12-02T18:59:42Z opus-1: claimed
+- 2026-12-02T18:59:45Z opus-1: red: pnpm --filter boardy-zed build matches no project; packages/zed/target/wasm32-wasip2/release/boardy_zed.wasm does not exist
+- 2026-12-02T19:01:31Z opus-1: green: packages/zed Cargo workspace (boardy-zed cdylib + crates/launch); wasm builds (227 KB), fmt/clippy/2 unit tests pass, pin-check, turbo build, biome clean
+- 2026-12-02T19:01:31Z opus-1: sent to review
+- 2026-12-02T19:32:52Z opus-1: done
+- 2026-12-02T19:52:35Z opus-1: cancelled: Zed extension dropped by the user (Zed cannot show the board preview); work discarded, backup kept outside the repo
+- 2026-12-02T19:52:35Z opus-1: moved to cancelled
+
+### AZE-302 Wire cucumber-rs 0.23.0
+status: cancelled
+agent: sonnet-2
+depends: AZE-301
+group: add-zed-extension
+updated: 2026-12-02T19:52:36Z
+x-model: sonnet
+x-openspec: add-zed-extension#3.2
+
+Wire cucumber-rs 0.23.0 (exact, `output-json`) in `crates/launch/tests/bdd.rs` (harness = false), reading `features/zed-extension/*.feature` from the repo root. Write `packages/zed/reports/bdd.json` for full runs and `packages/zed/reports/partial-bdd.json` when filtered. Add `@zed-extension` to `EXCLUDED` in `cucumber.mjs`, as a targeted edit. Gherkin first, `manifest.feature`: "Server registered for Markdown", "License at extension root", "Extension compiles for Zed"
+
+verify: `pnpm --filter boardy-zed bdd` passes, the report is written, and `pnpm trace --results` counts the scenarios as passed
+
+Log:
+- 2026-12-02T19:33:39Z sonnet-2: claimed
+- 2026-12-02T19:34:51Z sonnet-2: red: pnpm --filter boardy-zed bdd failed: step 'the extension manifest packages/zed/extension.toml' did not match any step function (1 failed scenario); cucumber-expression '/' alternation
+- 2026-12-02T19:35:27Z sonnet-2: green: bdd 3/3 pass, partial report separate, trace zed 3/5 0 misses
+- 2026-12-02T19:35:27Z sonnet-2: sent to review
+- 2026-12-02T19:37:20Z sonnet-2: done
+- 2026-12-02T19:52:36Z sonnet-2: cancelled: Zed extension dropped by the user (Zed cannot show the board preview); work discarded, backup kept outside the repo
+- 2026-12-02T19:52:36Z sonnet-2: moved to cancelled
+
+### AZE-303 Implement `server_command(which)` in `crates/launch` with the exact error…
+status: cancelled
+agent: sonnet-1
+depends: AZE-302
+group: add-zed-extension
+updated: 2026-12-02T19:52:36Z
+x-model: sonnet
+x-openspec: add-zed-extension#3.3
+
+Implement `server_command(which)` in `crates/launch` with the exact error text, and `language_server_command` in `boardy-zed` using `worktree.which("boardy")` and args `["lsp"]`. Gherkin first, `launch.feature`: "boardy on PATH", "boardy not on PATH" (literal `/usr/local/bin/boardy`, "boardy was not found on PATH", the install URL)
+
+verify: the scenarios pass, and `cargo clippy --workspace -- -D warnings` and `cargo fmt --check` are clean
+
+Log:
+- 2026-12-02T19:37:54Z sonnet-1: claimed
+- 2026-12-02T19:38:10Z sonnet-1: red: 'boardy not on PATH' scenario failed, error lacked install URL
+- 2026-12-02T19:38:25Z sonnet-1: green: server_command error carries install URL (INSTALL_URL const); launch.feature + steps pass 5/5
+- 2026-12-02T19:38:25Z sonnet-1: sent to review
+- 2026-12-02T19:39:07Z sonnet-1: done
+- 2026-12-02T19:52:36Z sonnet-1: cancelled: Zed extension dropped by the user (Zed cannot show the board preview); work discarded, backup kept outside the repo
+- 2026-12-02T19:52:36Z sonnet-1: moved to cancelled
+
+### AZE-304 Write the docs: `packages/zed/README.md`
+status: cancelled
+agent: haiku-1
+depends: AZE-203, AZE-303
+group: add-zed-extension
+updated: 2026-12-02T19:52:37Z
+x-model: haiku
+x-openspec: add-zed-extension#3.4
+
+Write the docs: `packages/zed/README.md` (prerequisites: rustup and `boardy` on PATH via `npm install --global ./packages/cli`; "zed: install dev extension"; the supported Zed version for API 0.7.0; the `boardy view` side-by-side preview workflow; troubleshooting via "zed: open log"), `packages/zed/SMOKE.md` (manual checklist: diagnostics, hover, a non-board `.md` ignored, `boardy` missing from PATH), Zed in the root `README.md` (Editor integrations, the repo table, Getting started, Rust in the prerequisites), the same Rust note in `CONTRIBUTING.md`, and the Zed tip in `packages/cli/README.md`
+
+verify: every documented command runs as written, and `pnpm doc-check` passes
+
+Log:
+- 2026-12-02T19:39:10Z haiku-1: claimed
+- 2026-12-02T19:39:19Z haiku-1: red: no packages/zed/README.md or SMOKE.md; root README, CONTRIBUTING lack any Rust/Zed mention (grep 'Zed' finds only packages/cli/README.md); doc-check passes (25 codes)
+- 2026-12-02T19:40:54Z haiku-1: green: wrote packages/zed/README.md and SMOKE.md; added Zed to root README (feature list, repo table, prerequisites, editor install, status note), CONTRIBUTING prerequisites and the packages/cli Zed tip. Ran build/test/bdd, scratch global install, doc-check, biome, cli test: all pass
+- 2026-12-02T19:40:57Z haiku-1: sent to review
+- 2026-12-02T19:41:44Z haiku-1: orchestrator: added explicit <a id=bdnnn> anchors to docs/diagnostics.md so #bd021-style links resolve on GitHub
+- 2026-12-02T19:41:45Z haiku-1: done
+- 2026-12-02T19:52:37Z haiku-1: cancelled: Zed extension dropped by the user (Zed cannot show the board preview); work discarded, backup kept outside the repo
+- 2026-12-02T19:52:37Z haiku-1: moved to cancelled
+
+### AZE-305 Add Cargo caching to `.github/workflows/ci.yml` with `actions/cache` pinned to…
+status: cancelled
+agent: haiku-1
+depends: AZE-302
+group: add-zed-extension
+updated: 2026-12-02T19:52:37Z
+x-model: haiku
+x-openspec: add-zed-extension#3.5
+
+Add Cargo caching to `.github/workflows/ci.yml` with `actions/cache` pinned to a full commit SHA (`~/.cargo/registry`, `~/.cargo/git`, `packages/zed/target`, keyed on `packages/zed/Cargo.lock`) before the verify step on every OS
+
+verify: the workflow lint step and `pnpm pin-check` pass, and `pnpm ci:local` passes
+
+Log:
+- 2026-12-02T19:37:54Z haiku-1: claimed
+- 2026-12-02T19:38:05Z haiku-1: red: baseline ci.yml has 0 actions/cache steps; pin-check passes, gherkin 'Unpinned action rejected' passes (1 scenario). No cache before verify step.
+- 2026-12-02T19:38:18Z haiku-1: green: added actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 (v6.1.0) step 'Cache Cargo' before Verify in verify job only (all OSes); paths ~/.cargo/registry, ~/.cargo/git, packages/zed/target; key runner.os + hashFiles(Cargo.lock, rust-toolchain.toml), restore-keys runner.os-cargo-. jetbrains untouched. pin-check, gherkin, yaml parse, biome all pass.
+- 2026-12-02T19:38:19Z haiku-1: sent to review
+- 2026-12-02T19:38:32Z haiku-1: done
+- 2026-12-02T19:52:37Z haiku-1: cancelled: Zed extension dropped by the user (Zed cannot show the board preview); work discarded, backup kept outside the repo
+- 2026-12-02T19:52:37Z haiku-1: moved to cancelled
+
+### AZE-401 Run the end-to-end gates and the manual smoke test with the user: `pnpm…
+status: cancelled
+agent: orchestrator
+lease: 2026-12-02T20:16:15Z
+depends: AZE-202, AZE-203, AZE-304, AZE-305
+group: add-zed-extension
+updated: 2026-12-02T19:52:38Z
+x-model: sonnet
+x-openspec: add-zed-extension#4.1
+
+Run the end-to-end gates and the manual smoke test with the user: `pnpm verify` from a clean checkout, `pnpm trace --strict --change add-zed-extension --results`, and `packages/zed/SMOKE.md` in Zed (the user confirms)
+
+verify: `pnpm verify` exits 0, trace reports every new scenario passed, and the user confirms the smoke test
+
+Log:
+- 2026-12-02T19:41:45Z orchestrator: claimed
+- 2026-12-02T19:46:15Z orchestrator: automated gates green: uncached pnpm verify 13/13, pnpm ci:local passed, trace --strict --change add-zed-extension --results all passed; awaiting user Zed smoke test
+- 2026-12-02T19:46:15Z orchestrator: heartbeat
+- 2026-12-02T19:52:38Z orchestrator: cancelled: Zed extension dropped by the user (Zed cannot show the board preview); work discarded, backup kept outside the repo
+- 2026-12-02T19:52:38Z orchestrator: moved to cancelled
 
