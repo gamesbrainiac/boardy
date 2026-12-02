@@ -7,6 +7,8 @@ reused for a different meaning.
 Each example is a complete `.board.md` document that triggers the code it is listed under.
 Diagnostics are reported at the line and column shown in the message.
 
+<a id="bd001"></a>
+
 ## BD001 missing-frontmatter
 
 **Severity:** error
@@ -35,6 +37,8 @@ title: Plan
 ---
 ```
 
+<a id="bd002"></a>
+
 ## BD002 unsupported-version
 
 **Severity:** error
@@ -55,6 +59,8 @@ title: Plan
 **Fix:** Set `boardy: 1`. If the file was written for a newer format, upgrade the tooling
 instead of editing the version by hand.
 
+<a id="bd003"></a>
+
 ## BD003 invalid-frontmatter
 
 **Severity:** error
@@ -74,6 +80,8 @@ title: [Plan
 
 **Fix:** Correct the YAML at the reported line. Quote strings that contain `[`, `]`, `:` or
 `#`, and make `columns` a list of entries.
+
+<a id="bd010"></a>
 
 ## BD010 invalid-column-kind
 
@@ -98,6 +106,8 @@ columns:
 
 **Fix:** Use one of `backlog`, `ready`, `active`, `review`, `done` or `cancelled`.
 
+<a id="bd011"></a>
+
 ## BD011 invalid-column-id
 
 **Severity:** error
@@ -120,6 +130,8 @@ columns:
 ```
 
 **Fix:** Use a lowercase id that starts with a letter, such as `todo`.
+
+<a id="bd012"></a>
 
 ## BD012 duplicate-column-id
 
@@ -144,6 +156,8 @@ columns:
 
 **Fix:** Give each column a unique id, or remove the duplicate entry.
 
+<a id="bd013"></a>
+
 ## BD013 invalid-agent-id
 
 **Severity:** error
@@ -165,6 +179,8 @@ role: backend
 
 **Fix:** Rename the agent to lowercase letters, digits, `-` or `_`, such as `backend-1`, and
 update every task `agent` value that refers to it.
+
+<a id="bd020"></a>
 
 ## BD020 missing-status
 
@@ -188,6 +204,8 @@ priority: high
 
 **Fix:** Add a `status: <column id>` line to the task's field block, such as `status: ready`.
 
+<a id="bd021"></a>
+
 ## BD021 unknown-status
 
 **Severity:** error
@@ -209,6 +227,8 @@ status: stuck
 ```
 
 **Fix:** Use one of the listed column ids, such as `ready`, or add the column to `columns`.
+
+<a id="bd030"></a>
 
 ## BD030 duplicate-id
 
@@ -237,6 +257,8 @@ status: ready
 
 **Fix:** Give the second task a new ID, and update any `depends` entries that should point to it.
 
+<a id="bd031"></a>
+
 ## BD031 unknown-dependency
 
 **Severity:** error
@@ -259,6 +281,8 @@ depends: T-099
 ```
 
 **Fix:** Correct the ID to an existing task, or remove the entry.
+
+<a id="bd032"></a>
 
 ## BD032 dependency-cycle
 
@@ -289,6 +313,8 @@ depends: T-001
 
 **Fix:** Remove one of the `depends` entries that closes the loop.
 
+<a id="bd040"></a>
+
 ## BD040 invalid-timestamp
 
 **Severity:** error
@@ -313,6 +339,8 @@ lease: tomorrow
 
 **Fix:** Write the timestamp in UTC, such as `2026-11-30T21:04:00Z`.
 
+<a id="bd041"></a>
+
 ## BD041 invalid-priority
 
 **Severity:** error
@@ -335,6 +363,8 @@ priority: p1
 ```
 
 **Fix:** Use `low`, `medium`, `high` or `urgent`.
+
+<a id="bd042"></a>
 
 ## BD042 malformed-field
 
@@ -361,6 +391,8 @@ status ready
 **Fix:** Write the line as `key: value` with a lowercase key, such as `status: ready`. Text that
 is not a field belongs in the body, after a blank line.
 
+<a id="bd043"></a>
+
 ## BD043 invalid-duration
 
 **Severity:** error
@@ -380,6 +412,8 @@ lease: 30
 ```
 
 **Fix:** Add a unit, such as `lease: 30m` or `lease: 2h`.
+
+<a id="bd101"></a>
 
 ## BD101 unknown-key
 
@@ -401,6 +435,8 @@ owner: ana
 
 **Fix:** Rename the key with an `x-` prefix, such as `x-owner`, to mark it as an extension. The
 prefix keeps the key without a warning.
+
+<a id="bd102"></a>
 
 ## BD102 heading-not-task
 
@@ -425,6 +461,8 @@ Some notes.
 
 **Fix:** Give the heading a task ID, as in `### T-001 Notes`, or use a level-2 heading (`##`)
 for a section.
+
+<a id="bd103"></a>
 
 ## BD103 malformed-log-entry
 
@@ -455,6 +493,8 @@ Log:
 **Fix:** Write the entry as `- <ISO-8601 UTC timestamp> <agent-id>: <message>`, such as
 `- 2026-11-30T21:04:00Z backend-1: claimed`.
 
+<a id="bd110"></a>
+
 ## BD110 unknown-agent
 
 **Severity:** warning
@@ -482,6 +522,8 @@ agent: ana
 
 **Fix:** Add the agent to the `agents` registry, or correct the `agent` value to a registered
 id.
+
+<a id="bd111"></a>
 
 ## BD111 wip-exceeded
 
@@ -518,6 +560,8 @@ agent: backend-1
 
 **Fix:** Move a task out of the column, or raise its `wip` limit.
 
+<a id="bd112"></a>
+
 ## BD112 active-unassigned
 
 **Severity:** warning
@@ -542,6 +586,8 @@ status: doing
 **Fix:** Add an `agent` field naming who is working on the task, or move the task to a column
 that is not `active`.
 
+<a id="bd113"></a>
+
 ## BD113 orphan-lease
 
 **Severity:** warning
@@ -565,6 +611,8 @@ lease: 2026-11-30T21:04:00Z
 ```
 
 **Fix:** Add the `agent` that holds the lease, or remove the `lease` field.
+
+<a id="bd114"></a>
 
 ## BD114 cancelled-dependency
 
@@ -593,6 +641,8 @@ depends: T-001
 ```
 
 **Fix:** Remove the dependency, or replace the cancelled task with one that will be completed.
+
+<a id="bd044"></a>
 
 ## BD044 invalid-token-count
 
