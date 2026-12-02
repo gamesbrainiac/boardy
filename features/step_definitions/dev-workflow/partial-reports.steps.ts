@@ -48,9 +48,12 @@ Given(
       'features/step_definitions/fixture.steps.ts',
       "import { Given } from '@cucumber/cucumber';\nGiven('a step', () => {});\n",
     );
+    // Clear BOARDY_PARTIAL_REPORT: when this suite itself runs filtered, the fixture's full run
+    // must still write the full report.
     const res = await this.runCommand(process.execPath, ['--import', tsxLoader, gherkinCli], root, {
       ...process.env,
       NODE_V8_COVERAGE: undefined,
+      BOARDY_PARTIAL_REPORT: undefined,
     });
     assert.equal(res.exitCode, 0, res.stdout + res.stderr);
     fullSha = await sha(join(root, report));
@@ -68,7 +71,7 @@ When('{string} runs', async function (this: BoardyWorld, line: string) {
     process.execPath,
     ['--import', tsxLoader, gherkinCli, ...args],
     this.tmpDir,
-    { ...process.env, NODE_V8_COVERAGE: undefined },
+    { ...process.env, NODE_V8_COVERAGE: undefined, BOARDY_PARTIAL_REPORT: undefined },
   );
   assert.equal(this.result?.exitCode, 0, (this.result?.stdout ?? '') + (this.result?.stderr ?? ''));
 });
