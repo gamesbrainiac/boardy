@@ -3,7 +3,7 @@
 Boardy is a kanban board for AI agents that lives in a single markdown file. Agents claim and complete tasks through a CLI that is safe to run concurrently, and you watch the board update live in a browser, VS Code or a JetBrains IDE.
 
 > [!NOTE]
-> **Status: in active development.** Boardy is still being worked on and has no stable release. The VS Code extension and the JetBrains plugin are **not yet published** on the Visual Studio Marketplace or the JetBrains Marketplace, and the CLI is not on npm. For now, everything is built from source (see [Getting started](#getting-started)).
+> **Status: in active development.** Boardy is still being worked on and has no stable release. The VS Code extension and the JetBrains plugin are **not yet published** on the Visual Studio Marketplace or the JetBrains Marketplace, and the CLI is not on npm. For now, everything is built from source, and the CLI installs from your checkout (see [Getting started](#getting-started)).
 
 ## What a board looks like
 
@@ -121,22 +121,29 @@ pnpm install
 pnpm build
 ```
 
-Then run the CLI from the repo root with `pnpm -s boardy <command>`:
+Then install the `boardy` command globally from your checkout:
 
 ```sh
-pnpm -s boardy init plan.board.md --title Plan   # create a board
-pnpm -s boardy add "Draft the plan" --agent me   # add a task
-pnpm -s boardy list                              # list tasks
-pnpm -s boardy view plan.board.md                # live preview in the browser
+npm install --global ./packages/cli
+boardy --version
+```
+
+This links the global `boardy` to `packages/cli`, so after a later `pnpm build` it runs the new code without reinstalling. To remove it, run `npm uninstall --global @boardy/cli`. If you would rather not install anything, run the CLI from the repo root as `pnpm -s boardy <command>` instead.
+
+```sh
+boardy init plan.board.md --title Plan   # create a board
+boardy add "Draft the plan" --agent me   # add a task
+boardy list                              # list tasks
+boardy view plan.board.md                # live preview in the browser
 ```
 
 An agent working a board follows a simple loop: take the next ready task, keep its lease alive, then mark it done.
 
 ```sh
 export BOARDY_AGENT=backend-1
-pnpm -s boardy next --claim
-pnpm -s boardy heartbeat T-001
-pnpm -s boardy done T-001
+boardy next --claim
+boardy heartbeat T-001
+boardy done T-001
 ```
 
 Every command accepts `--json` for machine-readable output. See [docs/cli.md](docs/cli.md) for the full command reference and [docs/agents.md](docs/agents.md) for the guide to brief agents with.

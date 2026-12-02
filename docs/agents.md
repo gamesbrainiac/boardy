@@ -2,7 +2,7 @@
 
 This guide is for AI agents (and the orchestrators that brief them) that pick up tasks from a Boardy board with the `boardy` CLI. Follow it exactly. Every state change goes through the CLI. Never edit the board file by hand while other agents may be running.
 
-In this repository, run the CLI as `pnpm -s boardy <command>`. Elsewhere, the examples below use `boardy` directly, assuming it is on `PATH`.
+The examples below assume `boardy` is on `PATH`. See [Installation](cli.md#installation) to install it. Without a global install, run the CLI from the repository root as `pnpm -s boardy <command>`.
 
 ## 1. Environment
 

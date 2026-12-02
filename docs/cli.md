@@ -4,9 +4,23 @@
 
 The file format itself is documented in [format.md](format.md) and diagnostic codes in [diagnostics.md](diagnostics.md).
 
+## Installation
+
+Boardy is not on npm yet. Build it from a checkout of this repository, then install the `boardy` command globally with npm:
+
+```text
+pnpm install
+pnpm build
+npm install --global ./packages/cli
+```
+
+npm links the global `boardy` to `packages/cli`, so rebuilding picks up changes without reinstalling. Remove it with `npm uninstall --global @boardy/cli`. Without a global install, run `pnpm -s boardy <command>` from the repository root. The examples below assume `boardy` is on `PATH`.
+
+The CLI bundles the board parser into `dist/boardy.js` and copies the preview assets next to it, so its only runtime dependency is `commander`. A tarball from `pnpm pack` in `packages/cli` installs the same way: `npm install --global ./boardy-cli-0.0.0.tgz`.
+
 ## Conventions
 
-The examples in this document are executed by `packages/cli/src/cli-doc.test.ts`, which runs every `sh` block in document order inside a scratch directory. That directory holds a copy of `examples/minimal.board.md` named `plan.board.md`, and `BOARDY_NOW` is set to `2026-11-30T21:00:00Z`. A trailing `# exit N` comment states the expected exit code; without it an example must exit 0. The `text` blocks show sample output and are not executed. Examples never touch `boardy.board.md` or any other real board.
+The examples in this document are executed by `packages/cli/src/cli-doc.test.ts`, which runs every `sh` block in document order inside a scratch directory. That directory holds a copy of `examples/minimal.board.md` named `plan.board.md`, and `BOARDY_NOW` is set to `2026-11-30T21:00:00Z`. A trailing `# exit N` comment states the expected exit code; without it an example must exit 0. The `text` blocks show sample output or setup commands and are not executed. Examples never touch `boardy.board.md` or any other real board.
 
 ## Board discovery
 

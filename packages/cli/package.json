@@ -17,10 +17,10 @@
     "test": "vitest run --coverage"
   },
   "dependencies": {
-    "@boardy/core": "workspace:*",
     "commander": "15.1.0"
   },
   "devDependencies": {
+    "@boardy/core": "workspace:*",
     "@boardy/renderer": "workspace:*",
     "@boardy/vitest-preset": "workspace:*",
     "@types/node": "24.19.4",

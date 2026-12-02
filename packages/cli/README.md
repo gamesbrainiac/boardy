@@ -2,6 +2,8 @@
 
 The `boardy` command-line tool for `.board.md` files. This README covers `boardy view`, the live preview server. The full command reference is in [docs/cli.md](../../docs/cli.md).
 
+To put `boardy` on your `PATH`, build the repository and run `npm install --global ./packages/cli` from its root. See [Installation](../../docs/cli.md#installation) for details.
+
 ## boardy view
 
 `boardy view` serves a live, read-only preview of one board in your browser. It re-renders as the file changes on disk, so you can keep a board open while agents or editors update it.

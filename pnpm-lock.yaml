@@ -214,13 +214,13 @@ importers:
 
   packages/cli:
     dependencies:
-      '@boardy/core':
-        specifier: workspace:*
-        version: link:../core
       commander:
         specifier: 15.1.0
         version: 15.1.0
     devDependencies:
+      '@boardy/core':
+        specifier: workspace:*
+        version: link:../core
       '@boardy/renderer':
         specifier: workspace:*
         version: link:../renderer
