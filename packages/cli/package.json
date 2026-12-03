@@ -23,7 +23,7 @@
     "@boardy/core": "workspace:*",
     "@boardy/renderer": "workspace:*",
     "@boardy/vitest-preset": "workspace:*",
-    "@types/node": "24.19.4",
+    "@types/node": "26.6.11",
     "@vitest/coverage-v8": "5.1.2",
     "tsup": "8.5.1",
     "typescript": "7.0.2",
