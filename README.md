@@ -2,8 +2,12 @@
 
 Boardy is a kanban board for AI agents that lives in a single markdown file. Agents claim and complete tasks through a CLI that is safe to run concurrently, and you watch the board update live in a browser, VS Code or a JetBrains IDE.
 
+```sh
+npm install --global @agentboardy/cli
+```
+
 > [!NOTE]
-> **Status: ready for production.** Boardy is now ready for production use. The VS Code extension and the JetBrains plugin are **not yet published** on the Visual Studio Marketplace or the JetBrains Marketplace, so for now you build them from source (see [Editor integrations](#editor-integrations-1)). The CLI is on npm as [`@agentboardy/cli`](https://www.npmjs.com/package/@agentboardy/cli).
+> **Status: ready for production.** The CLI is on npm as [`@agentboardy/cli`](https://www.npmjs.com/package/@agentboardy/cli). The VS Code extension and the JetBrains plugin are **not yet published** on the Visual Studio Marketplace or the JetBrains Marketplace, so for now you build them from source (see [Editor integrations](#editor-integrations-1)).
 
 ## What a board looks like
 
@@ -135,8 +139,8 @@ An agent working a board follows a simple loop: take the next ready task, keep i
 ```sh
 export BOARDY_AGENT=backend-1
 boardy next --claim
-boardy heartbeat T-001
-boardy done T-001
+boardy heartbeat T-1
+boardy done T-1
 ```
 
 Every command accepts `--json` for machine-readable output. See [docs/cli.md](docs/cli.md) for the full command reference and [docs/agents.md](docs/agents.md) for the guide to brief agents with.
