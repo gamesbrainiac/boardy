@@ -52,11 +52,14 @@ jobs:
           build-mode: ${{ matrix.build-mode }}
 
       # No daemons and no build cache, so the compiler really runs where CodeQL can see it.
-      # With the Kotlin daemon this step hangs under CodeQL.
+      # CodeQL runs inside the compiler and needs more than the default 512 MB heap.
       - name: Compile the JetBrains plugin
         if: matrix.language == 'java-kotlin'
         working-directory: packages/jetbrains
-        run: ./gradlew compileKotlin --no-daemon --no-build-cache --rerun-tasks -Pkotlin.compiler.execution.strategy=in-process
+        run: >-
+          ./gradlew compileKotlin --no-daemon --no-build-cache --rerun-tasks
+          -Pkotlin.compiler.execution.strategy=in-process
+          -Dorg.gradle.jvmargs=-Xmx4g
 
       - name: Analyze
         uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
