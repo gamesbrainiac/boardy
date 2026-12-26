@@ -109,17 +109,32 @@ const FRONTMATTER_CLOSE = /^---[ \t]*$/;
 const FENCE_OPEN = /^ {0,3}(`{3,}|~{3,})(.*)$/;
 const FENCE_CLOSE = /^ {0,3}(`{3,}|~{3,})[ \t]*$/;
 const ATX_HEADING = /^ {0,3}(#{1,6})(?=[ \t]|$)(.*)$/;
-const TASK_HEADING = /^([A-Za-z][A-Za-z0-9]*-[0-9]+)(?:[ \t]+(.*))?$/;
+const TASK_HEADING = /^([A-Za-z][A-Za-z0-9]*-[0-9]+)(?:[ \t](.*))?$/;
 const ACCEPTANCE_MARKER = /^Acceptance:[ \t]*$/;
 const LOG_MARKER = /^Log:[ \t]*$/;
 const LIST_ITEM = /^ {0,3}[-*+](?:[ \t]|$)/;
 const CONTINUATION = /^[ \t]+\S/;
 
+const isBlankChar = (ch: string | undefined): boolean => ch === ' ' || ch === '\t';
+
+/**
+ * Drop an ATX closing sequence: trailing `#`s that follow a blank or start the content.
+ * Scans from the end because an unanchored regex backtracks quadratically on long blank runs.
+ */
+function stripClosingHashes(content: string): string {
+  let end = content.length;
+  while (isBlankChar(content[end - 1])) end--;
+  let start = end;
+  while (content[start - 1] === '#') start--;
+  const closes = start < end && (start === 0 || isBlankChar(content[start - 1]));
+  return closes ? content.slice(0, start) : content;
+}
+
 /** Parse an ATX heading line (CommonMark rules, no container blocks). */
 export function matchHeading(text: string): { level: number; text: string } | undefined {
   const m = ATX_HEADING.exec(text);
   if (!m) return undefined;
-  const content = (m[2] as string).replace(/(?:^|[ \t]+)#+[ \t]*$/, '').trim();
+  const content = stripClosingHashes(m[2] as string).trim();
   return { level: (m[1] as string).length, text: content };
 }
 

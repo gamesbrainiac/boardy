@@ -45,6 +45,27 @@ describe('matchTaskHeading', () => {
   });
 });
 
+describe('headings with long runs of whitespace', () => {
+  const run = '\t'.repeat(100_000);
+  // Linear matching takes a few milliseconds; backtracking took over 20 seconds.
+  const timed = (fn: () => unknown) => {
+    const started = performance.now();
+    const result = fn();
+    expect(performance.now() - started).toBeLessThan(1000);
+    return result;
+  };
+
+  it('matches the heading in linear time', { timeout: 120_000 }, () => {
+    expect(timed(() => matchHeading(`# a${run}b`))).toEqual({ level: 1, text: `a${run}b` });
+    expect(timed(() => matchHeading(`# a${run}##${run}`))).toEqual({ level: 1, text: 'a' });
+  });
+
+  it('matches the task id in linear time', { timeout: 120_000 }, () => {
+    expect(timed(() => matchTaskHeading(`T-1${run}b`))).toEqual({ id: 'T-1', title: 'b' });
+    expect(timed(() => matchTaskHeading(`T-1${run}\u2028b`))).toBeUndefined();
+  });
+});
+
 describe('findFrontmatter', () => {
   it('finds the fenced block, tolerating a BOM and trailing spaces', () => {
     expect(findFrontmatter(doc('\uFEFF--- ', 'boardy: 1', '---\t', 'x'))).toEqual({
