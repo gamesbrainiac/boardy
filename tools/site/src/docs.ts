@@ -74,6 +74,13 @@ export function loadDocs(dir: string): Doc[] {
   return docs;
 }
 
+const escapeHtml = (text: string): string =>
+  text
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;');
+
 function renderDoc(file: string, markdown: string) {
   const slug = createSlugger();
   const anchors = new Set<string>();
@@ -100,16 +107,10 @@ function renderDoc(file: string, markdown: string) {
     renderer: {
       heading({ tokens, depth }) {
         const html = this.parser.parseInline(tokens);
-        const text = html
-          .replace(/<[^>]+>/g, '')
-          .replace(/&lt;/g, '<')
-          .replace(/&gt;/g, '>')
-          .replace(/&quot;/g, '"')
-          .replace(/&#39;/g, "'")
-          .replace(/&amp;/g, '&');
+        const text = this.parser.parseInline(tokens, this.parser.textRenderer);
         const id = slug(text);
         anchors.add(id);
-        if (depth === 1 && title === '') title = text;
+        if (depth === 1 && title === '') title = escapeHtml(text);
         if (depth === 2) sections.push({ id, html });
         return `<h${depth} id="${id}">${html}</h${depth}>\n`;
       },
