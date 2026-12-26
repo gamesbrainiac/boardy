@@ -11,6 +11,15 @@ The site build SHALL produce `index.html` with setup instructions and a link to 
 - **THEN** `index.html` has a section with id `setup` that contains `npm install --global @agentboardy/cli`
 - **AND** `index.html` links to `docs/format.html`, `docs/cli.html`, `docs/agents.html` and `docs/diagnostics.html`
 
+### Requirement: Replay animation
+The landing page SHALL show an animated recording of graph replay. Visitors who prefer reduced motion SHALL get a still image instead.
+
+#### Scenario: Landing page shows graph replay
+- **GIVEN** the repository's own `docs` directory
+- **WHEN** the site is built
+- **THEN** `index.html` has a section with id `replay` that contains `assets/images/replay.gif`
+- **AND** `index.html` offers `assets/images/replay.png` to visitors who prefer reduced motion
+
 ### Requirement: Documentation pages
 The site build SHALL produce one page under `docs/` for each markdown file in the documentation directory. Heading ids SHALL match the ones GitHub generates. Links between documentation files SHALL point at the generated pages, and links to other repository files SHALL point at GitHub.
 

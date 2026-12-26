@@ -30,13 +30,13 @@ Feature: Single verification command
 
 Feature files live at the repo root, one directory per capability. The runner depends on the capability:
 
-| Capability                                                                     | Feature path                 | Runner                                                                         | Command                              |
-| ------------------------------------------------------------------------------ | ---------------------------- | ------------------------------------------------------------------------------ | ------------------------------------ |
-| `dev-workflow`, `board-format`, `board-validation`, `board-concurrency`, `cli` | `features/<capability>/`     | Cucumber.js (strict)                                                           | `pnpm gherkin`                       |
-| `website`                                                                      | `features/<capability>/`     | Cucumber.js (strict)                                                           | `pnpm gherkin`                       |
-| `board-renderer`, `live-preview`                                               | `features/<capability>/`     | playwright-bdd (Chromium)                                                      | `pnpm --filter @boardy/renderer bdd` |
-| `vscode-extension`                                                             | `features/vscode-extension/` | Cucumber inside the VS Code extension host (planned in `add-vscode-extension`) | not yet wired                        |
-| `jetbrains-plugin`                                                             | `features/jetbrains-plugin/` | cucumber-jvm (planned in `add-jetbrains-plugin`)                               | not yet wired                        |
+| Capability                                                                     | Feature path                 | Runner                                     | Command                               |
+| ------------------------------------------------------------------------------ | ---------------------------- | ------------------------------------------ | ------------------------------------- |
+| `dev-workflow`, `board-format`, `board-validation`, `board-concurrency`, `cli` | `features/<capability>/`     | Cucumber.js (strict)                       | `pnpm gherkin`                        |
+| `website`                                                                      | `features/<capability>/`     | Cucumber.js (strict)                       | `pnpm gherkin`                        |
+| `board-renderer`, `live-preview`                                               | `features/<capability>/`     | playwright-bdd (Chromium)                  | `pnpm --filter @boardy/renderer bdd`  |
+| `vscode-extension`                                                             | `features/vscode-extension/` | Cucumber inside the VS Code extension host | `pnpm --filter boardy-vscode bdd`     |
+| `jetbrains-plugin`                                                             | `features/jetbrains-plugin/` | cucumber-jvm                               | `pnpm --filter boardy-jetbrains test` |
 
 Shared pieces:
 

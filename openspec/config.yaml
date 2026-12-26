@@ -16,7 +16,7 @@ context: |
     (backlog|ready|active|review|done|cancelled); flat tasks with optional `group:`;
     claims carry a lease extended by heartbeat.
   - The renderer is read-only and live-updating; it MUST NOT make network requests.
-  - Repo is local-only for now (no remote); CI is authored as GitHub Actions workflows and
+  - Repo is on GitHub (gamesbrainiac/boardy); CI runs as GitHub Actions workflows and
     must also be runnable locally via `pnpm ci:local`.
 
   BDD is mandatory: every OpenSpec scenario has a matching Gherkin scenario in

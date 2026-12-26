@@ -40,6 +40,25 @@ if (navigator.clipboard) {
   }
 }
 
+// The recording loops, so it can be stopped. Reduced motion starts on the still image.
+for (const root of document.querySelectorAll('[data-replay]')) {
+  const image = root.querySelector('img');
+  const button = root.querySelector('button');
+  const recording = image.getAttribute('src');
+  let playing = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const label = () => {
+    button.textContent = playing ? 'Pause' : 'Play';
+  };
+  button.addEventListener('click', () => {
+    playing = !playing;
+    root.querySelector('source')?.remove();
+    image.src = playing ? recording : image.dataset.still;
+    label();
+  });
+  label();
+  button.hidden = false;
+}
+
 // The table of contents starts open for wide screens; on narrow ones it would push the page down.
 if (matchMedia('(max-width: 1100px)').matches) {
   document.querySelector('.toc')?.removeAttribute('open');

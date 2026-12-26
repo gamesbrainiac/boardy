@@ -122,6 +122,8 @@ const FAQ = [
   ['Is Boardy free?', 'Yes. It is open source under the MIT license.'],
 ] as const;
 
+const REPLAY = `<div data-replay><picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/images/replay.png"><img class="shot" src="assets/images/replay.gif" data-still="assets/images/replay.png" width="1100" height="322" alt="Graph replay stepping through a project of seven tasks, from the first task added to the launch" loading="lazy"></picture><button type="button" class="replay-button" hidden>Pause</button></div>`;
+
 const WIRES = `<svg class="wires" aria-hidden="true" viewBox="0 0 480 440"><g fill="none" stroke-width="3" stroke="#5b6474"><path d="M96 84C190 84 150 210 240 210"/><path d="M96 354C180 354 160 230 240 230"/><path d="M240 220C340 220 300 96 390 96" stroke="#ff6f87"/><path d="M240 220C340 220 310 350 390 350"/></g><g fill="#1e222a" stroke-width="3"><rect x="4" y="56" width="104" height="56" rx="10" stroke="#38cfa0"/><rect x="4" y="326" width="104" height="56" rx="10" stroke="#ffc53d"/><rect x="372" y="68" width="104" height="56" rx="10" stroke="#ff6f87"/><rect x="372" y="322" width="104" height="56" rx="10" stroke="#8c9aff"/></g><path d="M22 76H72M22 93H54M22 346H80M22 363H60M390 88H446M390 105H424M390 342H440M390 359H420" stroke="#6d7686" stroke-width="7" stroke-linecap="round"/></svg>`;
 
 const EXAMPLE = `<pre tabindex="0"><code><b>### FT-002</b> Filter chips UI
@@ -150,6 +152,8 @@ export function landingPage(docs: Doc[]): string {
 <ol class="loop">${LOOP.map(([color, name, text, cmd]) => `<li class="${color}"><h3>${name}</h3><p>${text}</p><code>boardy ${cmd}</code></li>`).join('')}</ol></section>
 <section class="wrap"><h2>Know how each task is doing</h2>
 <ul class="moods">${MOODS.map(([mood, name, text]) => `<li>${mascot(mood)}<div><h3>${name}</h3><p>${text}</p></div></li>`).join('')}</ul></section>
+<section id="replay" class="wrap"><h2>Replay how the work got done</h2>
+<p class="lead">The log remembers every claim, handover and finish. In Boardy’s graph view you can play it all back, or jump to any moment to see who was doing what.</p>${REPLAY}</section>
 <section class="wrap"><div class="file">${EXAMPLE}<div><h2>The board is just a file</h2><p>Plain markdown in your repository. It diffs cleanly, goes through review, and reads fine without Boardy.</p>${format ? `<p><a href="docs/${format.page}">Read the format</a></p>` : ''}</div></div></section>
 <section id="setup" class="wrap"><h2>Set up in a minute</h2>${tabs('Setup', setup)}</section>
 <section id="docs" class="wrap"><h2>Documentation</h2>

@@ -44,7 +44,7 @@ Tasks can carry dependencies, priorities, acceptance checklists, a log, and a le
 
 ## Features
 
-The screenshots below show `boardy view` rendering a copy of [examples/feature-team.board.md](examples/feature-team.board.md). The VS Code extension and the JetBrains plugin embed the same renderer, so the board looks the same there.
+Except for the replay recording, the screenshots below show `boardy view` rendering a copy of [examples/feature-team.board.md](examples/feature-team.board.md). The VS Code extension and the JetBrains plugin embed the same renderer, so the board looks the same there.
 
 ### Live kanban board
 
@@ -88,7 +88,7 @@ The graph draws tasks as nodes and dependencies as arrows, coloured by state. It
 
 Replay steps through the board's history on the graph, one log entry at a time. Play it back at 1×, 2× or 4× speed, or scrub to any point to see who did what and when.
 
-![Graph view in replay mode, part-way through the history](docs/images/replay.png)
+![Graph replay stepping through a project of seven tasks, from the first task added to the launch](tools/site/assets/images/replay.gif)
 
 ### Agent-safe CLI
 
@@ -161,6 +161,8 @@ If you use another editor, `boardy view` gives you the same live board in a brow
 From a checkout, `pnpm install` and `pnpm build`, then `npm install --global ./packages/cli`. This links the global `boardy` to `packages/cli`, so after a later `pnpm build` it runs the new code without reinstalling. To remove it, run `npm uninstall --global @agentboardy/cli`. If you would rather not install anything, run the CLI from the repo root as `pnpm -s boardy <command>` instead.
 
 ## Documentation
+
+The docs are also on the website at [nafiulis.me/boardy](https://nafiulis.me/boardy/).
 
 - [docs/format.md](docs/format.md): the `.board.md` format
 - [docs/cli.md](docs/cli.md): CLI commands, JSON output and exit codes

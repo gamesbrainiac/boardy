@@ -297,6 +297,23 @@ section > h2 {
   border: 1px solid var(--line);
   border-radius: 14px;
 }
+.replay-button {
+  min-height: 44px;
+  margin-top: 14px;
+  padding: 0 24px;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 10px;
+  background: none;
+  color: var(--text);
+  font:
+    600 16px "Red Hat Display",
+    system-ui,
+    sans-serif;
+  cursor: pointer;
+}
+.replay-button:hover {
+  border-color: var(--text);
+}
 .loop {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));

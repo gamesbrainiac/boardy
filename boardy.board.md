@@ -2248,3 +2248,20 @@ Log:
 - 2026-12-26T16:55:21Z opus-1: claimed
 - 2026-12-26T16:55:21Z opus-1: done
 
+### AW-104 Add an animated recording of graph replay to the landing page, with a pause…
+status: done
+agent: opus-1
+depends: AW-103
+group: add-website
+updated: 2026-12-26T17:16:49Z
+x-model: opus
+x-openspec: add-website#1.4
+
+Add an animated recording of graph replay to the landing page, with a pause button and a still image for reduced motion
+
+verify: `pnpm gherkin --tags "@website"` and `pnpm verify` pass
+
+Log:
+- 2026-12-26T17:16:49Z opus-1: claimed
+- 2026-12-26T17:16:49Z opus-1: done
+

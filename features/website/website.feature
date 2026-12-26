@@ -11,6 +11,12 @@ Feature: Project website
     And "index.html" links to "docs/agents.html"
     And "index.html" links to "docs/diagnostics.html"
 
+  Scenario: Landing page shows graph replay
+    Given the repository's own "docs" directory
+    When the site is built
+    Then "index.html" has a section with id "replay" that contains "assets/images/replay.gif"
+    And "index.html" offers "assets/images/replay.png" to visitors who prefer reduced motion
+
   Scenario: Markdown file becomes a page
     Given a documentation file "guide.md" with the heading "Board discovery"
     When the site is built

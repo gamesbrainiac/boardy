@@ -69,6 +69,14 @@ Then(
   },
 );
 
+Then(
+  '{string} offers {string} to visitors who prefer reduced motion',
+  function (this: SiteWorld, file: string, src: string) {
+    const source = `<source media="(prefers-reduced-motion: reduce)" srcset="${src}">`;
+    assert.ok(output(this, file).includes(source), `${file} has no reduced motion ${src}`);
+  },
+);
+
 Then('{string} links to {string}', function (this: SiteWorld, file: string, href: string) {
   assert.ok(output(this, file).includes(`href="${href}"`), `${file} has no link to ${href}`);
 });
@@ -112,7 +120,9 @@ Then(
     };
     for (const page of htmlFiles(this)) {
       const html = output(this, page);
-      const urls = [...html.matchAll(/<(?:link|script|img)\b[^>]*?\b(?:href|src)="([^"]+)"/g)];
+      const urls = [
+        ...html.matchAll(/<(?:link|script|img|source)\b[^>]*?\b(?:href|src|srcset)="([^"]+)"/g),
+      ];
       assert.ok(urls.length > 0, `${page} loads no assets`);
       for (const [, url] of urls) check(page, url ?? '');
     }
