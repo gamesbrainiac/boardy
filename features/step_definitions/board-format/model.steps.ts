@@ -41,9 +41,7 @@ When('each is parsed to the JSON model with derived states', async function (thi
 Then(
   'every model validates against {string}',
   async function (this: BoardyWorld, schemaPath: string) {
-    const schema = JSON.parse(
-      await readFile(resolve(coreDir, schemaPath.replace(/^schema\//, 'schema/')), 'utf8'),
-    ) as object;
+    const schema = JSON.parse(await readFile(resolve(coreDir, schemaPath), 'utf8')) as object;
     const validateModel = new Ajv2020({ strict: true, allErrors: true }).compile(schema);
     for (const [name, model] of stateOf(this).models) {
       const copy: unknown = JSON.parse(JSON.stringify(model));
