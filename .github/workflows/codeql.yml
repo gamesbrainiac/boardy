@@ -19,6 +19,7 @@ jobs:
   analyze:
     name: analyze (${{ matrix.language }})
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       security-events: write
       packages: read
@@ -50,11 +51,12 @@ jobs:
           languages: ${{ matrix.language }}
           build-mode: ${{ matrix.build-mode }}
 
-      # No daemon and no build cache, so the compiler really runs where CodeQL can see it.
+      # No daemons and no build cache, so the compiler really runs where CodeQL can see it.
+      # With the Kotlin daemon this step hangs under CodeQL.
       - name: Compile the JetBrains plugin
         if: matrix.language == 'java-kotlin'
         working-directory: packages/jetbrains
-        run: ./gradlew compileKotlin --no-daemon --no-build-cache --rerun-tasks
+        run: ./gradlew compileKotlin --no-daemon --no-build-cache --rerun-tasks -Pkotlin.compiler.execution.strategy=in-process
 
       - name: Analyze
         uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
