@@ -1,7 +1,7 @@
 ---
 boardy: 1
 title: Boardy OpenSpec build
-x-prefixes: { add-agent-token-usage: AATU, add-board-format: ABF, add-cli: AC, add-graph-replay: AGR, add-jetbrains-plugin: AJP, add-renderer: AR, add-renderer-views: ARV, add-vscode-extension: AVE, add-zed-extension: AZE, bootstrap-dev-workflow: BDW, fix-dogfooding-gaps: FDG, harden-jetbrains-platform: HJP, isolate-partial-bdd-reports: IPBR, polish-renderer-design: PRD }
+x-prefixes: { add-agent-token-usage: AATU, add-board-format: ABF, add-cli: AC, add-graph-replay: AGR, add-jetbrains-plugin: AJP, add-renderer: AR, add-renderer-views: ARV, add-vscode-extension: AVE, add-website: AW, add-zed-extension: AZE, bootstrap-dev-workflow: BDW, fix-dogfooding-gaps: FDG, harden-jetbrains-platform: HJP, isolate-partial-bdd-reports: IPBR, polish-renderer-design: PRD }
 agents:
   haiku-1: { model: haiku, role: scaffolding, tokens: 181847 }
   sonnet-1: { model: sonnet, role: implementation, tokens: 423488 }
@@ -2197,4 +2197,48 @@ Log:
 - 2026-12-02T19:46:15Z orchestrator: heartbeat
 - 2026-12-02T19:52:38Z orchestrator: cancelled: Zed extension dropped by the user (Zed cannot show the board preview); work discarded, backup kept outside the repo
 - 2026-12-02T19:52:38Z orchestrator: moved to cancelled
+
+### AW-101 Add `tools/site`: the documentation generator, link checking, landing page…
+status: done
+agent: opus-1
+group: add-website
+updated: 2026-12-26T16:46:09Z
+x-model: opus
+x-openspec: add-website#1.1
+
+Add `tools/site`: the documentation generator, link checking, landing page, mascot and shared dark layout from the chosen mockup, with the `website` Gherkin scenarios first
+
+verify: `pnpm gherkin --tags "@website"` passes, the pages are checked in a browser at desktop and phone widths, and `pnpm verify` passes
+
+Log:
+- 2026-12-26T16:46:09Z opus-1: claimed
+- 2026-12-26T16:46:09Z opus-1: done
+
+### AW-102 Add `.github/workflows/pages.yml` to build and deploy the site on push to…
+status: done
+agent: opus-1
+depends: AW-101
+group: add-website
+updated: 2026-12-26T16:46:09Z
+x-model: haiku
+x-openspec: add-website#1.2
+
+Add `.github/workflows/pages.yml` to build and deploy the site on push to `main`, and document `pnpm site` in `CONTRIBUTING.md`
+
+verify: `pnpm pin-check` passes
+
+Log:
+- 2026-12-26T16:46:09Z opus-1: claimed
+- 2026-12-26T16:46:09Z opus-1: done
+
+### AW-103 Enable GitHub Pages with the workflow as its source and deploy
+status: ready
+depends: AW-102
+group: add-website
+x-model: haiku
+x-openspec: add-website#1.3
+
+Enable GitHub Pages with the workflow as its source and deploy
+
+verify: the live landing page and a documentation page return 200
 

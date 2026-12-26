@@ -1,0 +1,23 @@
+{
+  "name": "@boardy/site",
+  "version": "0.0.0",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "description": "Generates the Boardy website: the landing page and one page per file in docs/",
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@fontsource-variable/jetbrains-mono": "6.0.0",
+    "@fontsource-variable/red-hat-display": "6.0.0",
+    "marked": "18.4.4"
+  },
+  "devDependencies": {
+    "@boardy/vitest-preset": "workspace:*",
+    "@types/node": "24.19.4",
+    "typescript": "7.0.2",
+    "vitest": "5.1.2"
+  }
+}

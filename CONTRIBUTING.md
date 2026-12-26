@@ -33,6 +33,7 @@ Feature files live at the repo root, one directory per capability. The runner de
 | Capability                                                                     | Feature path                 | Runner                                                                         | Command                              |
 | ------------------------------------------------------------------------------ | ---------------------------- | ------------------------------------------------------------------------------ | ------------------------------------ |
 | `dev-workflow`, `board-format`, `board-validation`, `board-concurrency`, `cli` | `features/<capability>/`     | Cucumber.js (strict)                                                           | `pnpm gherkin`                       |
+| `website`                                                                      | `features/<capability>/`     | Cucumber.js (strict)                                                           | `pnpm gherkin`                       |
 | `board-renderer`, `live-preview`                                               | `features/<capability>/`     | playwright-bdd (Chromium)                                                      | `pnpm --filter @boardy/renderer bdd` |
 | `vscode-extension`                                                             | `features/vscode-extension/` | Cucumber inside the VS Code extension host (planned in `add-vscode-extension`) | not yet wired                        |
 | `jetbrains-plugin`                                                             | `features/jetbrains-plugin/` | cucumber-jvm (planned in `add-jetbrains-plugin`)                               | not yet wired                        |
@@ -56,6 +57,7 @@ Undefined or pending steps fail the run (`strict: true`).
 | `pnpm pin-check`                      | Rejects semver ranges in `package.json` and `uses:` lines not pinned to a 40-char SHA. Runs `pnpm audit --audit-level high` unless `--skip-audit` is passed.                             |
 | `pnpm gherkin --tags "@<capability>"` | Runs only the scenarios with that tag. Add `--dry-run` to check step wiring without executing.                                                                                           |
 | `pnpm bdd`                            | Runs the playwright-bdd suites through Turbo.                                                                                                                                            |
+| `pnpm site`                           | Builds the website (landing page plus one page per file in `docs/`) into `tools/site/dist`. Fails on broken links between docs.                                                          |
 
 ## Exact version pinning
 

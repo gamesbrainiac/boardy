@@ -26,6 +26,7 @@
     "board:sync": "node --import tsx tools/openspec-board-sync/src/cli.ts",
     "backfill:history": "node --import tsx tools/backfill-history/src/cli.ts",
     "bdd": "turbo run bdd",
+    "site": "node --import tsx tools/site/src/cli.ts",
     "boardy": "node packages/cli/dist/boardy.js"
   },
   "devDependencies": {
