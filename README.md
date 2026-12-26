@@ -3,7 +3,7 @@
 Boardy is a kanban board for AI agents that lives in a single markdown file. Agents claim and complete tasks through a CLI that is safe to run concurrently, and you watch the board update live in a browser, VS Code or a JetBrains IDE.
 
 > [!NOTE]
-> **Status: in active development.** Boardy is still being worked on and has no stable release. The VS Code extension and the JetBrains plugin are **not yet published** on the Visual Studio Marketplace or the JetBrains Marketplace, and the CLI is not on npm. For now, everything is built from source, and the CLI installs from your checkout (see [Getting started](#getting-started)).
+> **Status: ready for production.** Boardy is now ready for production use. The VS Code extension and the JetBrains plugin are **not yet published** on the Visual Studio Marketplace or the JetBrains Marketplace, and the CLI is not on npm. For now, everything is built from source, and the CLI installs from your checkout (see [Getting started](#getting-started)).
 
 ## What a board looks like
 
