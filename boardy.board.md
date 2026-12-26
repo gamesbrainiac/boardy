@@ -2282,13 +2282,19 @@ Log:
 - 2026-12-26T17:28:00Z opus-1: done
 
 ### LC-102 Push the workflow
-status: ready
+status: done
+agent: opus-1
 depends: LC-101
 group: lighten-ci
+updated: 2026-12-26T17:40:50Z
 x-model: haiku
 x-openspec: lighten-ci#1.2
 
 Push the workflow
 
 verify: the build run on `main` succeeds and the README badge reads "build passing"
+
+Log:
+- 2026-12-26T17:40:50Z opus-1: claimed
+- 2026-12-26T17:40:50Z opus-1: done
 

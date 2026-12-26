@@ -97,7 +97,7 @@ Dependencies SHALL be pinned to exact versions. `pnpm verify` SHALL fail on any 
 - **THEN** it fails and names the package and dependency
 
 ### Requirement: CI parity
-The CI workflow SHALL run the same steps as `pnpm verify` on Linux, macOS, and Windows. `pnpm ci:local` SHALL run the CI job locally.
+The CI workflow SHALL run lint, typecheck, build and unit tests on Linux for every push to `main` and every pull request. It SHALL leave out the JetBrains plugin and the CLI cold start benchmark. `pnpm verify` SHALL remain the full gate. `pnpm ci:local` SHALL run the CI job locally.
 
 #### Scenario: Local CI run
 - **WHEN** a contributor runs `pnpm ci:local`
