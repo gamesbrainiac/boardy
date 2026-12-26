@@ -3,7 +3,7 @@
 Boardy is a kanban board for AI agents that lives in a single markdown file. Agents claim and complete tasks through a CLI that is safe to run concurrently, and you watch the board update live in a browser, VS Code or a JetBrains IDE.
 
 > [!NOTE]
-> **Status: ready for production.** Boardy is now ready for production use. The VS Code extension and the JetBrains plugin are **not yet published** on the Visual Studio Marketplace or the JetBrains Marketplace, and the CLI is not on npm. For now, everything is built from source, and the CLI installs from your checkout (see [Getting started](#getting-started)).
+> **Status: ready for production.** Boardy is now ready for production use. The VS Code extension and the JetBrains plugin are **not yet published** on the Visual Studio Marketplace or the JetBrains Marketplace, so for now you build them from source (see [Editor integrations](#editor-integrations-1)). The CLI is on npm as [`@agentboardy/cli`](https://www.npmjs.com/package/@agentboardy/cli).
 
 ## What a board looks like
 
@@ -114,21 +114,14 @@ Replay steps through the board's history on the graph, one log entry at a time. 
 
 ## Getting started
 
-You need Node 22 or later and pnpm.
+You need Node 22 or later. Install the `boardy` command from npm:
 
 ```sh
-pnpm install
-pnpm build
-```
-
-Then install the `boardy` command globally from your checkout:
-
-```sh
-npm install --global ./packages/cli
+npm install --global @agentboardy/cli
 boardy --version
 ```
 
-This links the global `boardy` to `packages/cli`, so after a later `pnpm build` it runs the new code without reinstalling. To remove it, run `npm uninstall --global @boardy/cli`. If you would rather not install anything, run the CLI from the repo root as `pnpm -s boardy <command>` instead.
+Then create a board and start adding tasks:
 
 ```sh
 boardy init plan.board.md --title Plan   # create a board
@@ -150,12 +143,16 @@ Every command accepts `--json` for machine-readable output. See [docs/cli.md](do
 
 ### Editor integrations
 
-Until the extensions are published, build and install them locally:
+Until the extensions are published, build and install them from a checkout. You need pnpm; run `pnpm install` and `pnpm build` first.
 
 - **VS Code:** `pnpm --filter boardy-vscode package` produces a `.vsix` in `packages/vscode/`. Install it with "Extensions: Install from VSIX…".
 - **JetBrains:** `pnpm --filter boardy-jetbrains build` produces a plugin archive in `packages/jetbrains/build/distributions/`. Install it with "Install Plugin from Disk…". Details are in [packages/jetbrains/README.md](packages/jetbrains/README.md).
 
 If you use another editor, `boardy view` gives you the same live board in a browser.
+
+### Running the CLI from source
+
+From a checkout, `pnpm install` and `pnpm build`, then `npm install --global ./packages/cli`. This links the global `boardy` to `packages/cli`, so after a later `pnpm build` it runs the new code without reinstalling. To remove it, run `npm uninstall --global @agentboardy/cli`. If you would rather not install anything, run the CLI from the repo root as `pnpm -s boardy <command>` instead.
 
 ## Documentation
 

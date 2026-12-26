@@ -1,9 +1,27 @@
 {
-  "name": "@boardy/cli",
-  "version": "0.0.0",
+  "name": "@agentboardy/cli",
+  "version": "1.0.0",
   "license": "MIT",
-  "private": true,
   "description": "Boardy command-line tool: agent-safe read and write access to *.board.md files",
+  "keywords": [
+    "kanban",
+    "markdown",
+    "ai-agents",
+    "cli"
+  ],
+  "homepage": "https://github.com/gamesbrainiac/boardy#readme",
+  "bugs": "https://github.com/gamesbrainiac/boardy/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/gamesbrainiac/boardy.git",
+    "directory": "packages/cli"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
   "type": "module",
   "bin": {
     "boardy": "./dist/boardy.js"

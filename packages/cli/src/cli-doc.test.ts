@@ -129,7 +129,7 @@ describe('docs/cli.md', () => {
 describe('cold start', () => {
   it(`lists a 500-task board in under ${BUDGET_MS}ms (median of 7)`, () => {
     const cli = fileURLToPath(new URL('../dist/boardy.js', import.meta.url));
-    expect(existsSync(cli), 'build the CLI first: pnpm --filter @boardy/cli build').toBe(true);
+    expect(existsSync(cli), 'build the CLI first: pnpm --filter @agentboardy/cli build').toBe(true);
     const dir = mkdtempSync(join(tmpdir(), 'boardy-bench-'));
     writeFileSync(join(dir, 'bench.board.md'), bigBoard(500));
     const env = { PATH: process.env.PATH ?? '', BOARDY_NOW: NOW };

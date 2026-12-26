@@ -1,8 +1,15 @@
-# @boardy/cli
+# @agentboardy/cli
 
-The `boardy` command-line tool for `.board.md` files. This README covers `boardy view`, the live preview server. The full command reference is in [docs/cli.md](../../docs/cli.md).
+The `boardy` command-line tool for `.board.md` files. This README covers `boardy view`, the live preview server. The full command reference is in [docs/cli.md](https://github.com/gamesbrainiac/boardy/blob/main/docs/cli.md).
 
-To put `boardy` on your `PATH`, build the repository and run `npm install --global ./packages/cli` from its root. See [Installation](../../docs/cli.md#installation) for details.
+Install it with Node 22 or later:
+
+```sh
+npm install --global @agentboardy/cli
+boardy --version
+```
+
+To run it from a checkout instead, see [Installation](https://github.com/gamesbrainiac/boardy/blob/main/docs/cli.md#installation).
 
 ## boardy view
 

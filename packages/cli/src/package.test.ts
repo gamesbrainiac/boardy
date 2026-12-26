@@ -1,15 +1,21 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { VERSION } from './program.js';
 
-// `npm install --global` of a packed @boardy/cli fetches its runtime dependencies from the
+// `npm install --global` of a packed @agentboardy/cli fetches its runtime dependencies from the
 // registry. Workspace packages are not published, so they must be bundled into dist
 // (see tsup.config.ts) and listed only as devDependencies.
 const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')) as {
+  version: string;
   bin?: Record<string, string>;
   dependencies?: Record<string, string>;
 };
 
-describe('@boardy/cli package', () => {
+describe('@agentboardy/cli package', () => {
+  it('reports the manifest version', () => {
+    expect(VERSION).toBe(pkg.version);
+  });
+
   it('exposes the boardy bin', () => {
     expect(pkg.bin).toEqual({ boardy: './dist/boardy.js' });
   });

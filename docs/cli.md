@@ -6,7 +6,13 @@ The file format itself is documented in [format.md](format.md) and diagnostic co
 
 ## Installation
 
-Boardy is not on npm yet. Build it from a checkout of this repository, then install the `boardy` command globally with npm:
+Install the `boardy` command from npm. It needs Node 22 or later:
+
+```text
+npm install --global @agentboardy/cli
+```
+
+To run unreleased code, build a checkout of this repository and install from it:
 
 ```text
 pnpm install
@@ -14,9 +20,9 @@ pnpm build
 npm install --global ./packages/cli
 ```
 
-npm links the global `boardy` to `packages/cli`, so rebuilding picks up changes without reinstalling. Remove it with `npm uninstall --global @boardy/cli`. Without a global install, run `pnpm -s boardy <command>` from the repository root. The examples below assume `boardy` is on `PATH`.
+npm links the global `boardy` to `packages/cli`, so rebuilding picks up changes without reinstalling. Remove it with `npm uninstall --global @agentboardy/cli`. Without a global install, run `pnpm -s boardy <command>` from the repository root. The examples below assume `boardy` is on `PATH`.
 
-The CLI bundles the board parser into `dist/boardy.js` and copies the preview assets next to it, so its only runtime dependency is `commander`. A tarball from `pnpm pack` in `packages/cli` installs the same way: `npm install --global ./boardy-cli-0.0.0.tgz`.
+The CLI bundles the board parser into `dist/boardy.js` and copies the preview assets next to it, so its only runtime dependency is `commander`. A tarball from `pnpm pack` in `packages/cli` installs the same way: `npm install --global ./agentboardy-cli-1.0.0.tgz`.
 
 ## Conventions
 

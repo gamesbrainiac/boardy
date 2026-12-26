@@ -19,7 +19,7 @@ import { createReporter, type Reporter, type Writable } from './reporter.js';
 import { failureDiagnostics } from './transaction.js';
 
 /** Placeholder version; replaced when the CLI is released. */
-export const VERSION = '0.0.0';
+export const VERSION = '1.0.0';
 
 export interface RunIo {
   stdout: Writable;
