@@ -1,7 +1,7 @@
 ---
 boardy: 1
 title: Boardy OpenSpec build
-x-prefixes: { add-agent-token-usage: AATU, add-board-format: ABF, add-cli: AC, add-graph-replay: AGR, add-jetbrains-plugin: AJP, add-renderer: AR, add-renderer-views: ARV, add-vscode-extension: AVE, add-website: AW, add-zed-extension: AZE, bootstrap-dev-workflow: BDW, fix-dogfooding-gaps: FDG, harden-jetbrains-platform: HJP, isolate-partial-bdd-reports: IPBR, polish-renderer-design: PRD }
+x-prefixes: { add-agent-token-usage: AATU, add-board-format: ABF, add-cli: AC, add-graph-replay: AGR, add-jetbrains-plugin: AJP, add-renderer: AR, add-renderer-views: ARV, add-vscode-extension: AVE, add-website: AW, add-zed-extension: AZE, bootstrap-dev-workflow: BDW, fix-dogfooding-gaps: FDG, harden-jetbrains-platform: HJP, isolate-partial-bdd-reports: IPBR, lighten-ci: LC, polish-renderer-design: PRD }
 agents:
   haiku-1: { model: haiku, role: scaffolding, tokens: 181847 }
   sonnet-1: { model: sonnet, role: implementation, tokens: 423488 }
@@ -2264,4 +2264,31 @@ verify: `pnpm gherkin --tags "@website"` and `pnpm verify` pass
 Log:
 - 2026-12-26T17:16:49Z opus-1: claimed
 - 2026-12-26T17:16:49Z opus-1: done
+
+### LC-101 Reduce CI to one Linux job, match `pnpm ci:local` to it, and add the build…
+status: done
+agent: opus-1
+group: lighten-ci
+updated: 2026-12-26T17:28:00Z
+x-model: haiku
+x-openspec: lighten-ci#1.1
+
+Reduce CI to one Linux job, match `pnpm ci:local` to it, and add the build badge to the README
+
+verify: `pnpm ci:local` and `pnpm verify` pass
+
+Log:
+- 2026-12-26T17:28:00Z opus-1: claimed
+- 2026-12-26T17:28:00Z opus-1: done
+
+### LC-102 Push the workflow
+status: ready
+depends: LC-101
+group: lighten-ci
+x-model: haiku
+x-openspec: lighten-ci#1.2
+
+Push the workflow
+
+verify: the build run on `main` succeeds and the README badge reads "build passing"
 

@@ -27,59 +27,30 @@ export function hasCommand(name: string, env: NodeJS.ProcessEnv = process.env): 
   return false;
 }
 
-export function scriptedSteps(jdk: boolean): LocalStep[] {
-  const steps: LocalStep[] = [
-    { name: 'install', command: 'pnpm', args: ['install', '--frozen-lockfile'] },
-    {
-      name: 'playwright',
-      command: 'pnpm',
-      args: [
-        '--filter',
-        '@boardy/renderer',
-        'exec',
-        'playwright',
-        'install',
-        '--with-deps',
-        'chromium',
-      ],
-    },
-    { name: 'verify', command: 'pnpm', args: ['verify'] },
+/** The run steps of the build job in .github/workflows/ci.yml. */
+export function scriptedSteps(): LocalStep[] {
+  const pnpm = (name: string, ...args: string[]): LocalStep => ({ name, command: 'pnpm', args });
+  const noPlugin = '--filter=!boardy-jetbrains';
+  return [
+    pnpm('install', 'install', '--frozen-lockfile'),
+    pnpm('lint', 'exec', 'biome', 'ci', '.'),
+    pnpm('typecheck', 'typecheck'),
+    pnpm('build', 'exec', 'turbo', 'run', 'build', noPlugin),
+    pnpm('test', 'exec', 'turbo', 'run', 'test', noPlugin, '--filter=!@agentboardy/cli'),
+    pnpm('test-cli', '--filter', '@agentboardy/cli', 'test', '-t', '^(?!cold start)'),
   ];
-  if (jdk) {
-    steps.push(
-      { name: 'jetbrains-test', command: 'pnpm', args: ['--filter', 'boardy-jetbrains', 'test'] },
-      {
-        name: 'jetbrains-verify-plugin',
-        command: 'pnpm',
-        args: ['--filter', 'boardy-jetbrains', 'verify-plugin'],
-      },
-    );
-  }
-  return steps;
 }
 
-/** One act run per CI job; the verify matrix is pinned to Linux because act runs containers. */
-export function actSteps(jdk: boolean): LocalStep[] {
-  const base = ['push', '-W', '.github/workflows/ci.yml', '--env', 'CI=true'];
-  const steps: LocalStep[] = [
-    {
-      name: 'act-verify',
-      command: 'act',
-      args: [...base, '-j', 'verify', '--matrix', 'os:ubuntu-latest'],
-    },
-  ];
-  if (jdk) {
-    steps.push({ name: 'act-jetbrains', command: 'act', args: [...base, '-j', 'jetbrains'] });
-  }
-  return steps;
+export function actSteps(): LocalStep[] {
+  const args = ['push', '-W', '.github/workflows/ci.yml', '--env', 'CI=true', '-j', 'build'];
+  return [{ name: 'act-build', command: 'act', args }];
 }
 
 function selectPlan(env: NodeJS.ProcessEnv): { runner: string; steps: LocalStep[] } {
   const injected = env.BOARDY_CI_LOCAL_STEPS;
   if (injected) return { runner: 'injected', steps: JSON.parse(injected) as LocalStep[] };
-  const jdk = hasCommand('javac', env);
-  if (hasCommand('act', env)) return { runner: 'act', steps: actSteps(jdk) };
-  return { runner: 'scripted', steps: scriptedSteps(jdk) };
+  if (hasCommand('act', env)) return { runner: 'act', steps: actSteps() };
+  return { runner: 'scripted', steps: scriptedSteps() };
 }
 
 function main(): void {

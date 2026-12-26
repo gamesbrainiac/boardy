@@ -97,7 +97,13 @@ Lefthook runs on commit:
 - `pre-commit`: Biome check on staged files, then `pnpm typecheck`. Target under 10 seconds.
 - `commit-msg`: commitlint.
 
-The heavy gates run in `pnpm verify` and in CI.
+The heavy gates run in `pnpm verify`, on your machine.
+
+## CI
+
+GitHub Actions runs one light Linux job on every push to `main` and every pull request: lint, typecheck, build and unit tests. It leaves out the Gherkin, browser, VS Code and JetBrains tests, the spec checks and the CLI cold start benchmark, so a green build does not replace `pnpm verify`. Run `pnpm verify` before you push.
+
+`pnpm ci:local` runs the same steps as the CI job.
 
 ## OpenSpec workflow
 
