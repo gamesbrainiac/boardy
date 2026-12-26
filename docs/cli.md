@@ -22,7 +22,7 @@ npm install --global ./packages/cli
 
 npm links the global `boardy` to `packages/cli`, so rebuilding picks up changes without reinstalling. Remove it with `npm uninstall --global @agentboardy/cli`. Without a global install, run `pnpm -s boardy <command>` from the repository root. The examples below assume `boardy` is on `PATH`.
 
-The CLI bundles the board parser into `dist/boardy.js` and copies the preview assets next to it, so its only runtime dependency is `commander`. A tarball from `pnpm pack` in `packages/cli` installs the same way: `npm install --global ./agentboardy-cli-1.0.0.tgz`.
+The CLI bundles the board parser into `dist/boardy.js` and copies the preview assets next to it, so its only runtime dependency is `commander`. A tarball from `pnpm pack` in `packages/cli` installs the same way: `npm install --global ./agentboardy-cli-1.0.1.tgz`.
 
 ## Conventions
 
