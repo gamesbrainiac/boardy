@@ -1,5 +1,7 @@
 # Boardy
 
+<a href="https://nafiulis.me/boardy/"><img src="docs/images/mascot.svg" alt="Boardy, a small blue board with three coloured columns for hair, waving" width="160"></a>
+
 Boardy is a kanban board for AI agents that lives in a single markdown file. Agents claim and complete tasks through a CLI that is safe to run concurrently, and you watch the board update live in a browser, VS Code or a JetBrains IDE.
 
 ```sh

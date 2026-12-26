@@ -2232,13 +2232,19 @@ Log:
 - 2026-12-26T16:46:09Z opus-1: done
 
 ### AW-103 Enable GitHub Pages with the workflow as its source and deploy
-status: ready
+status: done
+agent: opus-1
 depends: AW-102
 group: add-website
+updated: 2026-12-26T16:55:21Z
 x-model: haiku
 x-openspec: add-website#1.3
 
 Enable GitHub Pages with the workflow as its source and deploy
 
 verify: the live landing page and a documentation page return 200
+
+Log:
+- 2026-12-26T16:55:21Z opus-1: claimed
+- 2026-12-26T16:55:21Z opus-1: done
 
