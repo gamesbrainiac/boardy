@@ -180,7 +180,7 @@ function addTaskCommands(program: Command, io: RunIo, reporter: Reporter): void 
     .argument('<title>', 'task title (single line)')
     .option('--depends <ids>', 'comma-separated task ids this task depends on')
     .option('--group <g>', 'group name')
-    .option('--priority <p>', 'priority (p0..p3)')
+    .option('--priority <p>', 'priority (low, medium, high or urgent)')
     .option('--status <column>', 'column id (default: the first backlog column)')
     .option('--id <id>', 'explicit task id (default: generated)')
     .option('--prefix <P>', 'id prefix for the generated id (default: the board id_prefix)')
