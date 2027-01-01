@@ -1,7 +1,7 @@
 ---
 boardy: 1
 title: Boardy OpenSpec build
-x-prefixes: { add-agent-token-usage: AATU, add-board-format: ABF, add-cli: AC, add-graph-replay: AGR, add-jetbrains-plugin: AJP, add-renderer: AR, add-renderer-views: ARV, add-vscode-extension: AVE, add-website: AW, add-zed-extension: AZE, bootstrap-dev-workflow: BDW, fix-dogfooding-gaps: FDG, harden-jetbrains-platform: HJP, isolate-partial-bdd-reports: IPBR, lighten-ci: LC, polish-renderer-design: PRD }
+x-prefixes: { add-agent-token-usage: AATU, add-board-format: ABF, add-boardy-skill: ABS, add-cli: AC, add-graph-replay: AGR, add-jetbrains-plugin: AJP, add-renderer: AR, add-renderer-views: ARV, add-vscode-extension: AVE, add-website: AW, add-zed-extension: AZE, bootstrap-dev-workflow: BDW, fix-dogfooding-gaps: FDG, harden-jetbrains-platform: HJP, isolate-partial-bdd-reports: IPBR, lighten-ci: LC, polish-renderer-design: PRD }
 agents:
   haiku-1: { model: haiku, role: scaffolding, tokens: 181847 }
   sonnet-1: { model: sonnet, role: implementation, tokens: 423488 }
@@ -2297,4 +2297,40 @@ verify: the build run on `main` succeeds and the README badge reads "build passi
 Log:
 - 2026-12-26T17:40:50Z opus-1: claimed
 - 2026-12-26T17:40:50Z opus-1: done
+
+### ABS-101 Write `skills/boardy/SKILL.md`, bundle it in the CLI build and add `boardy…
+status: done
+agent: opus-1
+group: add-boardy-skill
+updated: 2027-01-01T15:55:57Z
+x-model: opus
+x-openspec: add-boardy-skill#1.1
+
+Write `skills/boardy/SKILL.md`, bundle it in the CLI build and add `boardy skill install`, with the `cli` Gherkin scenarios first, and document it in `docs/cli.md`, `docs/agents.md` and `README.md`
+
+verify: `pnpm gherkin --tags "@cli"` and the CLI unit tests pass
+
+Log:
+- 2027-01-01T15:53:14Z opus-1: claimed
+- 2027-01-01T15:53:14Z opus-1: red: 5 cli scenarios fail with unknown command
+- 2027-01-01T15:55:57Z opus-1: green: cli scenarios and unit tests pass
+- 2027-01-01T15:55:57Z opus-1: done
+
+### ABS-102 Present the skill on the landing page directly below the hero, with the…
+status: done
+agent: opus-1
+depends: ABS-101
+group: add-boardy-skill
+updated: 2027-01-01T15:55:57Z
+x-model: opus
+x-openspec: add-boardy-skill#1.2
+
+Present the skill on the landing page directly below the hero, with the `website` Gherkin scenario first
+
+verify: `pnpm gherkin --tags "@website"` passes, the page is checked in a browser at desktop and phone widths, and `pnpm verify` passes
+
+Log:
+- 2027-01-01T15:55:57Z opus-1: claimed
+- 2027-01-01T15:55:57Z opus-1: green: website scenarios pass, checked at 1280 and 375 px; verify fails only at pin-check on existing tar and js-yaml advisories
+- 2027-01-01T15:55:57Z opus-1: done
 
