@@ -11,6 +11,14 @@ Feature: Project website
     And "index.html" links to "docs/agents.html"
     And "index.html" links to "docs/diagnostics.html"
 
+  Scenario: Landing page presents the agent skill
+    Given the repository's own "docs" directory
+    When the site is built
+    Then "index.html" has a section with id "skill" that contains "npx skills add gamesbrainiac/boardy --skill boardy"
+    And the section "skill" is the first section in "index.html"
+    And the hero of "index.html" links to "#skill"
+    And the header of every page links "Skill" to the section "skill"
+
   Scenario: Landing page shows graph replay
     Given the repository's own "docs" directory
     When the site is built

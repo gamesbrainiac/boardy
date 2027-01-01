@@ -70,6 +70,32 @@ Then(
 );
 
 Then(
+  'the section {string} is the first section in {string}',
+  function (this: SiteWorld, id: string, file: string) {
+    assert.equal(output(this, file).match(/<section\b[^>]*?\bid="([^"]+)"|<section\b/)?.[1], id);
+  },
+);
+
+Then(
+  'the hero of {string} links to {string}',
+  function (this: SiteWorld, file: string, href: string) {
+    const hero = output(this, file).split('<div class="wrap hero">')[1]?.split('<section')[0] ?? '';
+    assert.ok(hero.includes(`href="${href}"`), `the hero has no link to ${href}`);
+  },
+);
+
+Then(
+  'the header of every page links {string} to the section {string}',
+  function (this: SiteWorld, label: string, id: string) {
+    for (const page of htmlFiles(this)) {
+      const header = output(this, page).split('</header>')[0] ?? '';
+      const href = page === 'index.html' ? `#${id}` : `../index.html#${id}`;
+      assert.ok(header.includes(`href="${href}">${label}</a>`), `${page} header lacks ${label}`);
+    }
+  },
+);
+
+Then(
   '{string} offers {string} to visitors who prefer reduced motion',
   function (this: SiteWorld, file: string, src: string) {
     const source = `<source media="(prefers-reduced-motion: reduce)" srcset="${src}">`;

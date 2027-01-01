@@ -39,13 +39,13 @@ export function layout({ title, description, root, body, docs }: Page): string {
 <a class="skip" href="#content">Skip to content</a>
 <header class="wrap site-header">
 <a class="brand" href="${root}index.html">${MARK}Boardy</a>
-<nav aria-label="Main"><a class="nav-link" href="${home}#features">Features</a><a class="nav-link" href="${home}#setup">Setup</a><a class="nav-link" href="${home}#docs">Docs</a><a class="nav-link" href="${home}#faq">FAQ</a><a class="nav-link" href="${REPO_URL}">GitHub</a><a class="pill small" href="${home}#setup">Install</a></nav>
+<nav aria-label="Main"><a class="nav-link" href="${home}#skill">Skill</a><a class="nav-link" href="${home}#features">Features</a><a class="nav-link" href="${home}#setup">Setup</a><a class="nav-link" href="${home}#docs">Docs</a><a class="nav-link" href="${home}#faq">FAQ</a><a class="nav-link" href="${REPO_URL}">GitHub</a><a class="pill small" href="${home}#setup">Install</a></nav>
 </header>
 ${body}
 <footer>
 <div class="wrap footer">
 <a class="brand" href="${root}index.html">${MARK}Boardy</a>
-<div><h2>Product</h2><ul><li><a class="footer-link" href="${home}#features">Features</a></li><li><a class="footer-link" href="${home}#setup">Setup</a></li><li><a class="footer-link" href="${NPM_URL}">npm package</a></li></ul></div>
+<div><h2>Product</h2><ul><li><a class="footer-link" href="${home}#skill">Agent skill</a></li><li><a class="footer-link" href="${home}#features">Features</a></li><li><a class="footer-link" href="${home}#setup">Setup</a></li><li><a class="footer-link" href="${NPM_URL}">npm package</a></li></ul></div>
 <div><h2>Docs</h2><ul>${docLinks}</ul></div>
 <div><h2>Project</h2><ul><li><a class="footer-link" href="${REPO_URL}">GitHub</a></li><li><a class="footer-link" href="${REPO_URL}/blob/main/CONTRIBUTING.md">Contributing</a></li><li><a class="footer-link" href="${REPO_URL}/blob/main/LICENSE">License</a></li><li><a class="footer-link" href="${ABOUT_URL}">About me</a></li></ul></div>
 </div>
