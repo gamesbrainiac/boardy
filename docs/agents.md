@@ -4,6 +4,12 @@ This guide is for AI agents (and the orchestrators that brief them) that pick up
 
 The examples below assume `boardy` is on `PATH`. See [Installation](cli.md#installation) to install it. Without a global install, run the CLI from the repository root as `pnpm -s boardy <command>`.
 
+Agents that support skills can load a short version of this guide by themselves. Install the [Boardy skill](https://github.com/gamesbrainiac/boardy/blob/main/skills/boardy/SKILL.md) in your project:
+
+```sh
+npx skills add gamesbrainiac/boardy --skill boardy
+```
+
 ## 1. Environment
 
 Set these before you run any command:

@@ -455,6 +455,32 @@ orchestrator	-	orchestrator	-
 haiku-1	haiku	backend	Haiku One
 ```
 
+## boardy skill
+
+Manage the Boardy agent skill, a `SKILL.md` file that teaches a coding agent how to work a board. Added after version 1.0.1. With an older version, run `npx skills add gamesbrainiac/boardy --skill boardy` instead.
+
+### boardy skill install
+
+Write the skill bundled with the CLI to `<dir>/boardy/SKILL.md`, creating missing directories. The command needs neither a board nor an agent id.
+
+Options:
+
+- `--dir <path>`: skills directory, relative to the current directory (default: `.claude/skills`, where Claude Code looks). Use `.agents/skills` for agents that read that directory.
+- `--force`: replace an existing skill that differs from the bundled one. Use it to update the skill after you upgrade the CLI.
+
+Exit codes: 0 on success, including when the skill is already up to date; 2 when the file exists with different content and `--force` is missing, or when it cannot be written.
+
+JSON `data`: `{file, status}`, the absolute path and one of `created`, `updated` or `unchanged`.
+
+```sh
+boardy skill install
+boardy skill install --dir .agents/skills --json
+```
+
+```text
+created .claude/skills/boardy/SKILL.md
+```
+
 ## boardy validate
 
 Check the board and print every diagnostic. The board is the one chosen by [board discovery](#board-discovery); `validate` takes no file argument, so use `--file` for another board.

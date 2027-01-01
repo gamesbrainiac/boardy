@@ -25,6 +25,8 @@ export default defineConfig({
     for (const f of ['boardy-renderer.iife.js', 'boardy-renderer.css']) {
       cpSync(resolve(rendererDist, f), resolve('dist/assets', f));
     }
+    // `boardy skill install` writes this file; the repository root holds the only copy.
+    cpSync(resolve('../../skills'), resolve('dist/skills'), { recursive: true });
   },
   banner: {
     // The bundled core pulls in CommonJS `yaml`, whose `require('process')` needs a real require.

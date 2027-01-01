@@ -12,6 +12,7 @@ import { runMove } from './commands/move.js';
 import { runNext } from './commands/next.js';
 import { runRelease } from './commands/release.js';
 import { runShow } from './commands/show.js';
+import { DEFAULT_SKILLS_DIR, runSkillInstall } from './commands/skill.js';
 import { runValidate } from './commands/validate.js';
 import { defaultAssetsDir, startViewServer } from './commands/view.js';
 import { ExitCode, toCliError, usageError } from './errors.js';
@@ -258,6 +259,17 @@ function addAgentCommands(program: Command, io: RunIo, reporter: Reporter): void
     .action(() => runAgentList(globals().file, io, reporter));
 }
 
+/** `skill install`: the agent skill bundled with the CLI. */
+function addSkillCommands(program: Command, io: RunIo, reporter: Reporter): void {
+  const skill = program.command('skill').description('manage the Boardy agent skill');
+  skill
+    .command('install')
+    .description('write the Boardy agent skill into this project')
+    .option('--dir <path>', `skills directory (default: ${DEFAULT_SKILLS_DIR})`)
+    .option('--force', 'replace an existing skill that differs')
+    .action((opts: { dir?: string; force?: boolean }) => runSkillInstall(opts, io, reporter));
+}
+
 /** `move`, `release` and `done`: column changes of a task the caller owns (or nobody does). */
 function addFlowCommands(program: Command, io: RunIo, reporter: Reporter): void {
   const globals = () => program.opts<{ file?: string; agent?: string }>();
@@ -295,20 +307,27 @@ function addFlowCommands(program: Command, io: RunIo, reporter: Reporter): void 
     });
 }
 
-/** Runs the CLI and returns the process exit code. Never throws. */
-export async function runCli(argv: readonly string[], io: RunIo): Promise<number> {
-  const json = argv.includes('--json');
-  const reporter = createReporter({ json, stdout: io.stdout, stderr: io.stderr });
+/** The program with every command registered. Commands report their exit code in `outcome`. */
+export function buildProgram(io: RunIo, reporter: Reporter, outcome: { code: number }): Command {
   const program = createProgram();
   addViewCommand(program, io, reporter);
   addReadCommands(program, io, reporter);
-  const outcome = { code: ExitCode.ok as number };
   addBoardCommands(program, io, reporter, outcome);
   addMutatingCommands(program, io, reporter);
   addTaskCommands(program, io, reporter);
   addLeaseCommands(program, io, reporter);
   addFlowCommands(program, io, reporter);
   addAgentCommands(program, io, reporter);
+  addSkillCommands(program, io, reporter);
+  return program;
+}
+
+/** Runs the CLI and returns the process exit code. Never throws. */
+export async function runCli(argv: readonly string[], io: RunIo): Promise<number> {
+  const json = argv.includes('--json');
+  const reporter = createReporter({ json, stdout: io.stdout, stderr: io.stderr });
+  const outcome = { code: ExitCode.ok as number };
+  const program = buildProgram(io, reporter, outcome);
   program.exitOverride();
   program.configureOutput({
     writeOut: (s) => io.stdout.write(s),

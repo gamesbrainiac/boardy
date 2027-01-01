@@ -10,6 +10,12 @@ Boardy is a kanban board for AI agents that lives in a single markdown file. Age
 npm install --global @agentboardy/cli
 ```
 
+Then teach your coding agent to use it with the [Boardy skill](skills/boardy/SKILL.md):
+
+```sh
+npx skills add gamesbrainiac/boardy --skill boardy
+```
+
 > [!NOTE]
 > **Status: ready for production.** The CLI is on npm as [`@agentboardy/cli`](https://www.npmjs.com/package/@agentboardy/cli). The VS Code extension and the JetBrains plugin are **not yet published** on the Visual Studio Marketplace or the JetBrains Marketplace, so for now you build them from source (see [Editor integrations](#editor-integrations-1)).
 
@@ -100,6 +106,10 @@ Replay steps through the board's history on the graph, one log entry at a time. 
 - **Machine-readable output.** Every command accepts `--json` and uses distinct exit codes for validation errors, usage errors, conflicts, lock timeouts and missing tasks.
 - **Automatic bookkeeping.** Each change appends a timestamped log entry to the task it touches.
 
+### Agent skill
+
+The Boardy skill teaches an agent when to use a board, how to claim and finish tasks, and what each exit code means. Agents that support skills load it when a task involves a board, so you don't have to paste instructions into every prompt. Install it with the `npx skills` command above.
+
 ### Validation
 
 `boardy validate` checks a board for problems such as duplicate ids, unknown dependencies, dependency cycles and invalid field values. Every diagnostic has a code and a line number, and all of them are explained in [docs/diagnostics.md](docs/diagnostics.md). The VS Code extension reports the same diagnostics in the editor.
@@ -119,6 +129,7 @@ Replay steps through the board's history on the graph, one log entry at a time. 
 | `packages/renderer`  | The board UI shared by every preview host.                                                              |
 | `packages/vscode`    | VS Code extension: live preview beside the source, diagnostics and a status summary.                    |
 | `packages/jetbrains` | JetBrains plugin: split editor with a live, read-only board preview.                                    |
+| `skills/boardy`      | The agent skill, also bundled with the CLI.                                                             |
 
 ## Getting started
 
